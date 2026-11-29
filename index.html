@@ -417,6 +417,27 @@ html[lang="ar"] .footer-grid{direction:rtl}
 @media(max-width:760px){#mosaic-plants .mosaic-lamp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}#mosaic-plants .mosaic-lamp-photo{height:205px;padding:8px}#mosaic-plants .mosaic-photo-cleanup{left:8px;right:8px;bottom:8px}}
 </style>
 
+
+<style id="mta-brand-film-styles">
+#mta-brand-film{position:relative;isolation:isolate;overflow:hidden;margin:30px auto 34px;width:89%;min-height:300px;border:1px solid #d9bd80;border-radius:18px;background:linear-gradient(110deg,#071f35 0%,#123b55 54%,#6f5530 100%);box-shadow:0 16px 38px rgba(8,36,60,.16);color:#fff}
+#mta-brand-film .film-glow{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 78% 48%,rgba(222,177,94,.35),transparent 48%),linear-gradient(90deg,rgba(4,22,38,.98) 0%,rgba(4,22,38,.82) 43%,rgba(4,22,38,.12) 100%)}
+#mta-brand-film .film-copy{position:relative;z-index:2;width:52%;padding:42px 5.5% 38px}
+#mta-brand-film .film-eyebrow{font-size:10px;letter-spacing:3px;color:#e6c27f;font-weight:700;margin-bottom:13px}
+#mta-brand-film h2{font:700 clamp(27px,3.2vw,42px)/1.08 Georgia,serif;margin:0 0 13px;color:#fff}
+#mta-brand-film p{font-size:13px;line-height:1.7;color:#e7e3d9;max-width:390px;margin:0 0 21px}
+#mta-brand-film .film-cta{display:inline-flex;align-items:center;gap:10px;padding:12px 22px;border-radius:30px;background:linear-gradient(135deg,#e8c77f,#bd8b3c);color:#102b43;font-weight:700;font-size:12px;box-shadow:0 5px 18px rgba(0,0,0,.18)}
+#mta-brand-film .film-mark{margin-top:23px;font:italic 16px Georgia,serif;letter-spacing:1.5px;color:#e6c27f}
+#mta-brand-film .film-visual{position:absolute;inset:0 0 0 43%;z-index:0;overflow:hidden}
+#mta-brand-film .film-shot{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transform:scale(1.08);animation:mtaFilmShow 16s infinite}
+#mta-brand-film .film-shot.one{background-image:url('/1795778164788.jpg');animation-delay:0s}
+#mta-brand-film .film-shot.two{background-image:url('/images/handbags/1795378025562.webp?v=6');animation-delay:8s}
+#mta-brand-film .film-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(7,31,53,.8),rgba(7,31,53,.04) 65%),linear-gradient(0deg,rgba(7,31,53,.28),transparent 45%)}
+#mta-brand-film .film-orbit{position:absolute;z-index:1;right:7%;top:12%;width:190px;height:190px;border:1px solid rgba(235,201,133,.45);border-radius:50%;box-shadow:0 0 0 18px rgba(235,201,133,.06),0 0 0 38px rgba(235,201,133,.04);pointer-events:none}
+@keyframes mtaFilmShow{0%{opacity:0;transform:scale(1.08)}8%{opacity:1}43%{opacity:1;transform:scale(1)}52%{opacity:0}100%{opacity:0;transform:scale(1)}}
+@media(max-width:700px){#mta-brand-film{width:92%;min-height:390px;margin:22px auto 26px}#mta-brand-film .film-visual{inset:0;height:57%;}#mta-brand-film .film-visual:after{background:linear-gradient(0deg,#071f35 0%,rgba(7,31,53,.12) 65%)}#mta-brand-film .film-copy{width:100%;padding:190px 24px 25px}#mta-brand-film h2{font-size:30px}#mta-brand-film p{font-size:12px;margin-bottom:14px}#mta-brand-film .film-mark{margin-top:13px}#mta-brand-film .film-orbit{width:115px;height:115px;right:8%;top:8%}}
+@media(prefers-reduced-motion:reduce){#mta-brand-film .film-shot{animation:none;opacity:0}#mta-brand-film .film-shot.one{opacity:1}}
+</style>
+
 </head>
 <body>
 <header class="header">
@@ -436,6 +457,22 @@ html[lang="ar"] .footer-grid{direction:rtl}
     <h1>Turkish Art,<br>Timeless Beauty</h1>
     <p>Discover authentic Turkish handcrafts, mosaic lamps, glass art, silverware and more — directly from Istanbul to your doorstep.</p>
     <a class="cta" href="#products">Shop Now →</a>
+  </div>
+</section>
+
+<section id="mta-brand-film" aria-label="Discover MTA Istanbul">
+  <div class="film-glow"></div>
+  <div class="film-visual" aria-hidden="true">
+    <div class="film-shot one"></div>
+    <div class="film-shot two"></div>
+    <div class="film-orbit"></div>
+  </div>
+  <div class="film-copy">
+    <div class="film-eyebrow">A LITTLE OF ISTANBUL, DELIVERED TO YOU</div>
+    <h2>Discover the Beauty<br>of Turkish Craftsmanship</h2>
+    <p>From glowing handmade mosaic lamps to beautiful tea traditions, explore carefully selected treasures that bring the spirit of Istanbul into your home.</p>
+    <a class="film-cta" href="#mosaic-lamps">Explore the Collection <span aria-hidden="true">→</span></a>
+    <div class="film-mark">MTA ISTANBUL TRADING</div>
   </div>
 </section>
 
