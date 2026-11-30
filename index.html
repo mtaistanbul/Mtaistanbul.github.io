@@ -521,6 +521,23 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 }
 </style>
 
+
+<style id="mta-basket-language-layout-fix">
+.header .icons{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;column-gap:10px;row-gap:7px}
+.header .icons>span{order:1}
+.header .icons .language-label{order:2;margin-left:0}
+.header .icons .language-select{order:3}
+.header .icons #mta-basket-header{position:static!important;right:auto!important;bottom:auto!important;order:4;flex:0 0 auto;margin:0 0 0 auto;align-self:flex-end}
+@media(max-width:850px){
+ .header .icons{max-width:none;width:auto;flex:0 1 auto}
+ .header .icons #mta-basket-header{margin-top:2px}
+}
+@media(max-width:520px){
+ .header .icons{max-width:68%;column-gap:7px;row-gap:6px}
+ .header .icons #mta-basket-header{font-size:12px;padding:9px 14px}
+}
+</style>
+
 </head>
 <body>
 <header class="header">
