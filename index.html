@@ -1309,11 +1309,11 @@ function addToCart(name){
     if(menu)menu.hidden=false;
   }
 
-  function closeCollections(){
+  function closeCollections(shouldScroll=true){
     sections.forEach(section=>section.classList.remove("mta-collection-open"));
     resetTurkishDelights();
     if(location.hash && ids.includes(location.hash.slice(1))) history.replaceState(null,"",location.pathname+location.search);
-    if(categoryBar) categoryBar.scrollIntoView({behavior:"smooth",block:"start"});
+    if(shouldScroll && categoryBar) categoryBar.scrollIntoView({behavior:"smooth",block:"start"});
   }
 
   function openCollection(id,updateHash){
@@ -1386,7 +1386,7 @@ function addToCart(name){
   resetTurkishDelights();
   const initial=location.hash.slice(1);
   if(ids.includes(initial)) openCollection(initial,false);
-  else closeCollections();
+  else closeCollections(false);
 })();
 </script>
 
