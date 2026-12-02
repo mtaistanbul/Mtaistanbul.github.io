@@ -2393,6 +2393,55 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         'Price: $'+amount,
         'Quantity: '+(card.querySelector('.mta-product-quantity input')?.value || '1'),
         'Total: 
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*(Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1)))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1))).toFixed(2)
       ].join('\n');
 
       order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
