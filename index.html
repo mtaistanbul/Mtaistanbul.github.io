@@ -2833,7 +2833,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     };
     function cardHTML(key,file,index){
       const count=key==='four'?4:(key==='five'?5:7);
-      const word=key==='four'?'Four':(key==='five'?'Five':'Seven');
+      const word=count===4?'Four':(count===5?'Five':'Seven');
       const title='MTA Istanbul – Handmade '+word+'-Globe Mosaic Floor Lamp — Design '+(index+1);
       const alt='Handmade '+count+'-globe mosaic floor lamp — Design '+(index+1);
       return '<article class="mosaic-lamp-card" style="margin:0 0 24px;">'+
@@ -2857,7 +2857,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     }
     ['four','five','seven'].forEach(function(key){
       const count=key==='four'?4:(key==='five'?5:7);
-      const word=key==='four'?'Four':(key==='five'?'Five':'Seven');
+      const word=count===4?'Four':(count===5?'Five':'Seven');
       const section=document.createElement('div');
       section.className='mta-floor-globe-category';
       section.setAttribute('data-floor-category',key);
@@ -2885,23 +2885,22 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     panel.addEventListener('change',function(e){if(e.target.matches('.mta-runtime-size'))update(e.target.closest('.mosaic-lamp-card'));});
     panel.addEventListener('click',function(e){
       const button=e.target.closest('.mta-runtime-add');
-      if(!button)return;
-      const card=button.closest('.mosaic-lamp-card');
-      const size=card&&card.querySelector('.mta-runtime-size');
-      const qty=card&&card.querySelector('.mta-runtime-qty');
-      if(!size||!qty)return;
-      const option=size.options[size.selectedIndex];
-      const unit=Number(option.dataset.price||0);
-      const count=Math.max(1,Math.min(999,Math.floor(Number(qty.value)||1)));
-      const product=(card.querySelector('h3')?.textContent||'MTA mosaic floor lamp')+' — '+option.value;
-      document.dispatchEvent(new CustomEvent('mta:add-to-basket',{detail:{name:product,price:unit,qty:count}}));
-    });
-    panel.querySelectorAll('.mta-runtime-size').forEach(function(el){update(el.closest('.mosaic-lamp-card'));});
-    panel.addEventListener('click',function(event){
-      const open=event.target.closest('#mta-floor-globe-menu button[data-floor-open]');
-      const back=event.target.closest('.mta-floor-globe-category .mta-floor-back');
+      if(button){
+        const card=button.closest('.mosaic-lamp-card');
+        const size=card&&card.querySelector('.mta-runtime-size');
+        const qty=card&&card.querySelector('.mta-runtime-qty');
+        if(!size||!qty)return;
+        const option=size.options[size.selectedIndex];
+        const unit=Number(option.dataset.price||0);
+        const count=Math.max(1,Math.min(999,Math.floor(Number(qty.value)||1)));
+        const product=(card.querySelector('h3')?.textContent||'MTA mosaic floor lamp')+' — '+option.value;
+        document.dispatchEvent(new CustomEvent('mta:add-to-basket',{detail:{name:product,price:unit,qty:count}}));
+        return;
+      }
+      const open=e.target.closest('#mta-floor-globe-menu button[data-floor-open]');
+      const back=e.target.closest('.mta-floor-globe-category .mta-floor-back');
       if(!open&&!back)return;
-      event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+      e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
       if(open){
         const key=open.getAttribute('data-floor-open');
         const target=panel.querySelector('.mta-floor-globe-category[data-floor-category="'+key+'"]');
@@ -2914,6 +2913,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         menu.hidden=false;menu.scrollIntoView({behavior:'smooth',block:'start'});
       }
     },true);
+    panel.querySelectorAll('.mta-runtime-size').forEach(function(el){update(el.closest('.mosaic-lamp-card'));});
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
