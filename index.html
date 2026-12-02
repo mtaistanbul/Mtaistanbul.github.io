@@ -1909,8 +1909,21 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
       const unitAmount=parseFloat(String(details.price).replace(/[^0-9.]/g,''));
       if(Number.isFinite(unitAmount)){
         const count=readQty();
-        const total=(unitAmount*count).toFixed(2).replace(/\\.00$/,'');
-        priceElement.textContent='Total: 
+        const total=(unitAmount*count).toFixed(2).replace(/\.00$/,'');
+        priceElement.textContent='Total: $'+total+(count>1?' ('+count+' pcs)':'');
+      } else {
+        priceElement.textContent=details.price;
+      }
+    }
+    function syncVariant(){
+      const details=selectedDetails();
+      updateDisplayedTotal();
+      if(selector||threeGlobeSelector){
+        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I would like to order: '+details.name+' | Unit price: '+details.price+' | Quantity: '+readQty());
+      } else if(globeSelector){
+        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I would like to order: '+details.name+' | Quantity: '+readQty()+' | Please confirm price.');
+      }
+    }
     if(selector){selector.addEventListener('change',syncVariant);syncVariant();}
     if(globeSelector){globeSelector.addEventListener('change',syncVariant);syncVariant();}
     if(threeGlobeSelector){threeGlobeSelector.addEventListener('change',syncVariant);syncVariant();}
