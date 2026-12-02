@@ -14218,6 +14218,29 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+
+<script id="mta-remove-stray-end-code-text-v2">
+(function(){
+  function removeStrayCodeText(){
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    const remove=[];
+    while(walker.nextNode()){
+      const node=walker.currentNode;
+      const value=(node.nodeValue||'').trim();
+      if(!value)continue;
+      if(/(?:\.toFixed\s*\(|order\.href\s*=|category\.querySelectorAll\s*\(|category\.addEventListener\s*\(|panel\.querySelectorAll\s*\(|document\.dispatchEvent\s*\(|const\s+product\s*=|\+\s*(?:total|unit)\.toFixed\s*\()/i.test(value) ||
+         /^(?:\+\s*(?:unit|total)|'Unit Price:|'Quantity:|'Total Price:)/i.test(value) ||
+         /^(?:if\s*\(document\.readyState|function\s+update\s*\(|order\.href)/i.test(value)){
+        remove.push(node);
+      }
+    }
+    remove.forEach(node=>node.remove());
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',removeStrayCodeText,{once:true});
+  else removeStrayCodeText();
+})();
+</script>
+
 </body>
 </html>
 
