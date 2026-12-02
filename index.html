@@ -2329,28 +2329,55 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 <script id="mta-three-globe-price-sync">
 (function(){
-  const root=document.querySelector('#mosaic-lamps [data-mosaic-panel="ceiling-lamps"]');
-  if(!root)return;
-  root.addEventListener('change',function(event){
-    const select=event.target.closest('.mta-three-globe-size');
-    if(!select)return;
-    const card=select.closest('.mosaic-lamp-card');
-    if(!card)return;
-    const option=select.options[select.selectedIndex];
-    const size=option.value;
-    const amount=option.getAttribute('data-price');
-    const price=card.querySelector('.mta-three-globe-price');
-    const order=card.querySelector('a.wa');
-    if(price)price.textContent='
-</html>
-+amount;
-    if(order){
-      const product=(card.querySelector('h3')?.textContent||'Handmade Mosaic Three-Globe Ceiling Lamp').trim();
-      order.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I am interested in '+product+'. Size: '+size+'. Price: 
-</html>
-+amount+'.');
+  function init(){
+    const root=document.querySelector('#mosaic-lamps [data-mosaic-panel="ceiling-lamps"]');
+    if(!root || root.dataset.threeGlobePriceSyncReady==='true') return;
+    root.dataset.threeGlobePriceSyncReady='true';
+
+    function updateCard(card){
+      if(!card) return;
+      const select=card.querySelector('.mta-three-globe-size');
+      const price=card.querySelector('.mta-three-globe-price');
+      const order=card.querySelector('a.wa');
+      if(!select || !price || !order) return;
+
+      const option=select.options[select.selectedIndex];
+      if(!option) return;
+      const globeOption=(option.value || option.textContent).trim();
+      const optionDetails=option.textContent.trim();
+      const amount=option.getAttribute('data-price') || '';
+      const product=(card.querySelector('h3')?.textContent || 'Handmade Mosaic Three-Globe Ceiling Lamp').trim();
+
+      if(amount) price.textContent='$'+amount;
+
+      const message=[
+        'Hello MTA Istanbul, I would like to order:',
+        'Product: '+product,
+        'Globe Size / Option: '+globeOption,
+        'Selected Option: '+optionDetails,
+        'Price: $'+amount,
+        'Quantity: 1',
+        'Total: $'+amount
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
     }
-  });
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
 })();
 </script>
 </body>
