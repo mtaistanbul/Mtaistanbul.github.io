@@ -2822,16 +2822,19 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     const panel=menu&&menu.closest('.mosaic-category-panel');
     if(!menu||!panel||panel.dataset.floorFourFiveReady==='true')return;
     panel.dataset.floorFourFiveReady='true';
-    ['four','five'].forEach(function(key){
+    ['four','five','seven'].forEach(function(key){
       panel.querySelectorAll('[data-floor-category="'+key+'"]').forEach(function(el){el.remove();});
     });
+    const fiveImages=['IMG-20261202-WA0029(1).jpg','IMG-20261202-WA0030.jpg','IMG-20261202-WA0031.jpg','IMG-20261202-WA0033.jpg','IMG-20261202-WA0035.jpg'];
     const products={
       four:['IMG-20261202-WA0037.jpg','IMG-20261202-WA0039.jpg'],
-      five:['IMG-20261202-WA0029(1).jpg','IMG-20261202-WA0030.jpg','IMG-20261202-WA0031.jpg','IMG-20261202-WA0033.jpg','IMG-20261202-WA0035.jpg']
+      five:fiveImages,
+      seven:fiveImages.slice()
     };
     function cardHTML(key,file,index){
-      const count=key==='four'?4:5;
-      const title='MTA Istanbul – Handmade '+(key==='four'?'Four':'Five')+'-Globe Mosaic Floor Lamp — Design '+(index+1);
+      const count=key==='four'?4:(key==='five'?5:7);
+      const word=key==='four'?'Four':(key==='five'?'Five':'Seven');
+      const title='MTA Istanbul – Handmade '+word+'-Globe Mosaic Floor Lamp — Design '+(index+1);
       const alt='Handmade '+count+'-globe mosaic floor lamp — Design '+(index+1);
       return '<article class="mosaic-lamp-card" style="margin:0 0 24px;">'+
         '<div class="mosaic-lamp-photo" style="width:100%;max-width:760px;margin:0 auto;"><img src="Product-Images/'+file+'" alt="'+alt+'" loading="lazy" decoding="async" style="width:100%;height:auto;object-fit:contain;display:block;"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>'+
@@ -2852,13 +2855,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         '<a class="wa mta-runtime-order" href="https://wa.me/905344921008" target="_blank" rel="noopener">Order via WhatsApp</a>'+
         '<button type="button" class="mta-add-basket mta-runtime-add" style="display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #d6a84d;border-radius:24px;background:#f7f3e9;color:#102f50;font-size:12px;font-weight:700;cursor:pointer;">＋ Add to Basket</button></div></article>';
     }
-    ['four','five'].forEach(function(key){
-      const count=key==='four'?4:5;
+    ['four','five','seven'].forEach(function(key){
+      const count=key==='four'?4:(key==='five'?5:7);
+      const word=key==='four'?'Four':(key==='five'?'Five':'Seven');
       const section=document.createElement('div');
       section.className='mta-floor-globe-category';
       section.setAttribute('data-floor-category',key);
       section.hidden=true;
-      section.innerHTML='<button type="button" class="mta-floor-back">← Back to Globe Options</button><div class="section-title"><h2>'+(count===4?'Four':'Five')+' Globes</h2></div><div class="mosaic-lamp-grid" style="display:grid;grid-template-columns:minmax(0,1fr);gap:22px;max-width:820px;margin:24px auto 0;">'+products[key].map(function(file,index){return cardHTML(key,file,index);}).join('')+'</div>';
+      section.innerHTML='<button type="button" class="mta-floor-back">← Back to Globe Options</button><div class="section-title"><h2>'+word+' Globes</h2></div><div class="mosaic-lamp-grid" style="display:grid;grid-template-columns:minmax(0,1fr);gap:22px;max-width:820px;margin:24px auto 0;">'+products[key].map(function(file,index){return cardHTML(key,file,index);}).join('')+'</div>';
       panel.appendChild(section);
     });
     function update(card){
@@ -2873,7 +2877,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       qtyInput.value=qty;
       const total=unit*qty;
       totalNode.textContent='$'+total.toFixed(2).replace(/\.00$/,'');
-      const section=card.closest('[data-floor-category]');
       const title=card.querySelector('h3')?.textContent||'MTA mosaic floor lamp';
       const msg='Hello MTA Istanbul, I would like to order: '+title+'. Globe size: '+option.value+'. Unit price: $'+unit+'. Quantity: '+qty+'. Total: $'+total+'.';
       order.href='https://wa.me/905344921008?text='+encodeURIComponent(msg);
@@ -2891,7 +2894,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       const unit=Number(option.dataset.price||0);
       const count=Math.max(1,Math.min(999,Math.floor(Number(qty.value)||1)));
       const product=(card.querySelector('h3')?.textContent||'MTA mosaic floor lamp')+' — '+option.value;
-      document.dispatchEvent(new CustomEvent('mta:add-to-basket',{detail:{name:product,price:'
+      document.dispatchEvent(new CustomEvent('mta:add-to-basket',{detail:{name:product,price:unit,qty:count}}));
+    });
     panel.querySelectorAll('.mta-runtime-size').forEach(function(el){update(el.closest('.mosaic-lamp-card'));});
     panel.addEventListener('click',function(event){
       const open=event.target.closest('#mta-floor-globe-menu button[data-floor-open]');
