@@ -939,6 +939,28 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 <a class="wa" href="https://wa.me/905344921008?text=Hello%20MTA%20Istanbul%2C%20I'm%20interested%20in%20the%20Colourful%20Mosaic%20Seven-Globe%20Chandelier.%20Please%20share%20the%20price%20and%20availability.">Order via WhatsApp</a></div></article></div>
 </div>
 </div></section>
+<script id="mta-ceiling-each-photo-own-card">
+(function(){
+  const panel=document.querySelector('#mosaic-lamps [data-mosaic-panel="ceiling-lamps"]');
+  if(!panel)return;
+  panel.querySelectorAll('.mosaic-lamp-card').forEach(function(card){
+    const photoGroup=card.querySelector(':scope > .mta-ceiling-photo-pair');
+    const info=card.querySelector(':scope > .mosaic-lamp-info');
+    if(!photoGroup||!info)return;
+    const photos=Array.from(photoGroup.children).filter(function(el){return el.classList.contains('mosaic-lamp-photo');});
+    if(!photos.length)return;
+    const fragment=document.createDocumentFragment();
+    photos.forEach(function(photo){
+      const individualCard=document.createElement('article');
+      individualCard.className='mosaic-lamp-card';
+      individualCard.appendChild(photo.cloneNode(true));
+      individualCard.appendChild(info.cloneNode(true));
+      fragment.appendChild(individualCard);
+    });
+    card.replaceWith(fragment);
+  });
+})();
+</script>
 <style id="mta-ceiling-globe-menu-styles">
 #mosaic-lamps .mta-ceiling-globe-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
 #mosaic-lamps .mta-ceiling-globe-menu button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;min-height:112px;padding:17px;background:#fffdf8;border:1px solid #e5d6bb;border-radius:14px;color:#17334a;text-align:left;cursor:pointer;box-shadow:0 5px 16px #33210b0d}
