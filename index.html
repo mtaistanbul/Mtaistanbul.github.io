@@ -2894,6 +2894,29 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
+
+<script id="mta-floor-three-specs-heading-order-fix">
+(function(){
+  function apply(){
+    document.querySelectorAll('#mosaic-lamps .mta-floor-globe-category[data-floor-category="three"] .mosaic-lamp-card').forEach(function(card){
+      const info=card.querySelector('.mosaic-lamp-info');
+      if(!info)return;
+      const heading=info.querySelector('h3');
+      if(heading) heading.textContent=heading.textContent.replace(/\\s*[—–-]\\s*Design\\s*\\d+\\s*$/i,'').trim();
+      const button=info.querySelector('.mosaic-spec-toggle');
+      const price=info.querySelector('.mta-globe-price-choice');
+      const specs=button&&button.nextElementSibling;
+      if(button&&price&&specs&&specs.classList.contains('mosaic-spec-panel')){
+        info.insertBefore(button,price);
+        info.insertBefore(specs,price);
+      }
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});
+  else apply();
+})();
+</script>
+
 </body>
 </html>+total.toFixed(2).replace(/\\.00$/,'')+(qty>1?' ('+qty+' pcs)':'');
    const product=(card.querySelector('h3')?.textContent||'MTA Istanbul Three-Globe Mosaic Floor Lamp').trim();
