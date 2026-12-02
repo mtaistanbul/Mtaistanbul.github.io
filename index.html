@@ -3244,7 +3244,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     function update(){
       const option=select.options[select.selectedIndex];
       const unit=Number(option?.dataset.price||0);
-      const qty=Math.max(1,Math.floor(Number(quantityInput()?.value||1)));
+      const rawQty=Number(quantityInput()?.value||1);
+      const qty=Number.isFinite(rawQty)&&rawQty>0?Math.min(999,Math.floor(rawQty)):1;
       const total=unit*qty;
       price.textContent='Total: $'+total.toFixed(2)+(qty>1?' ('+qty+' pcs)':'');
       const message=[
