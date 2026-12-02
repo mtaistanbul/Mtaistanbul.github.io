@@ -8320,3 +8320,34 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 </body>
 </html>
+
+<script id="mta-floor-globe-navigation-repair">
+(function(){
+  if(window.__mtaFloorGlobeNavigationRepair) return;
+  window.__mtaFloorGlobeNavigationRepair = true;
+  function closeCategories(){
+    document.querySelectorAll('#mosaic-lamps .mta-floor-globe-category, .mta-floor-globe-category').forEach(function(el){el.hidden=true;});
+  }
+  document.addEventListener('click',function(event){
+    const openButton=event.target.closest('#mta-floor-globe-menu button[data-floor-open]');
+    if(openButton){
+      const key=openButton.getAttribute('data-floor-open');
+      const category=document.querySelector('.mta-floor-globe-category[data-floor-category="'+key+'"]');
+      if(!category) return;
+      closeCategories();
+      const menu=document.getElementById('mta-floor-globe-menu');
+      if(menu) menu.hidden=true;
+      category.hidden=false;
+      category.scrollIntoView({behavior:'smooth',block:'start'});
+      event.preventDefault();
+      return;
+    }
+    if(event.target.closest('.mta-floor-globe-category .mta-floor-back')){
+      closeCategories();
+      const menu=document.getElementById('mta-floor-globe-menu');
+      if(menu){menu.hidden=false;menu.scrollIntoView({behavior:'smooth',block:'start'});}
+      event.preventDefault();
+    }
+  },true);
+})();
+</script>
