@@ -1855,44 +1855,79 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
   function toggleBasket(){const open=!panel.classList.contains('open');panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',String(!open))}
   fab.addEventListener('click',toggleBasket);
   document.querySelectorAll('a.wa').forEach(link=>{
-    const card=link.closest('article')||link.closest('.product')||link.parentElement;
+    const card=link.closest('article')||link.closest('.product')||link.closest('.mosaic-lamp-card')||link.parentElement;
     if(!card||card.querySelector('.mta-add-basket'))return;
     const name=(card.querySelector('h3')||card.querySelector('h2'))?.textContent.trim()||'MTA product';
-    const priceElement=card.querySelector('.price,.handbag-price,.tea-price')||card.querySelector('strong');
+    const priceElement=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price')||card.querySelector('strong');
     const selector=card.querySelector('.cezve-size-select');
     const globeSelector=card.querySelector('.mta-globe-select');
+    const threeGlobeSelector=card.querySelector('.mta-three-globe-size');
+
+    const quantity=document.createElement('div');
+    quantity.className='mta-product-quantity';
+    quantity.style.cssText='display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:10px 0 8px;font-size:12px;color:#18304a;font-weight:700';
+    const quantityLabel=document.createElement('span');quantityLabel.textContent='Quantity';
+    const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Decrease quantity');
+    const qty=document.createElement('input');qty.type='number';qty.min='1';qty.step='1';qty.value='1';qty.inputMode='numeric';qty.setAttribute('aria-label','Product quantity');
+    const plus=document.createElement('button');plus.type='button';plus.textContent='+ ';plus.setAttribute('aria-label','Increase quantity');
+    [minus,plus].forEach(b=>b.style.cssText='width:30px;height:30px;border:1px solid #d6a84d;border-radius:50%;background:#f7f3e9;color:#102f50;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0');
+    qty.style.cssText='width:48px;height:30px;text-align:center;border:1px solid #d8cfbf;border-radius:7px;background:#fff;color:#18304a;font-size:13px;font-weight:700;padding:2px';
+    const readQty=()=>{const n=Math.floor(Number(qty.value));return Number.isFinite(n)&&n>0?Math.min(n,999):1};
+    const normalizeQty=()=>{qty.value=String(readQty())};
+    minus.addEventListener('click',()=>{qty.value=String(Math.max(1,readQty()-1))});
+    plus.addEventListener('click',()=>{qty.value=String(Math.min(999,readQty()+1))});
+    qty.addEventListener('change',normalizeQty);
+    quantity.append(quantityLabel,minus,qty,plus);
+    link.insertAdjacentElement('beforebegin',quantity);
+
     function selectedDetails(){
       let productName=name;
       let productPrice=priceElement?.textContent.trim()||'Price on request';
       if(selector){
         const option=selector.options[selector.selectedIndex];
-        const amount=Number(option.dataset.price);
+        const amount=Number(option?.dataset.price);
         const unit=selector.dataset.unit||'Persons';
-        productName+=' — '+option.value+' '+unit;
-        productPrice='$'+amount.toFixed(2).replace(/\.00$/,'');
+        productName+=' — '+(option?.value||'')+' '+unit;
+        if(Number.isFinite(amount)&&amount>0)productPrice='$'+amount.toFixed(2).replace(/\.00$/,'');
       }
       if(globeSelector && globeSelector.value) productName+=' — Globe '+globeSelector.value;
+      if(threeGlobeSelector){
+        const option=threeGlobeSelector.options[threeGlobeSelector.selectedIndex];
+        if(option){
+          productName+=' — '+(option.value||option.textContent.trim());
+          const amount=Number(option.getAttribute('data-price'));
+          if(Number.isFinite(amount)&&amount>0)productPrice='$'+amount.toFixed(2).replace(/\.00$/,'');
+        }
+      }
       return {name:productName,price:productPrice};
     }
     function syncVariant(){
-      if(!selector && !globeSelector)return;
+      if(!selector && !globeSelector && !threeGlobeSelector)return;
       const details=selectedDetails();
-      if(selector){
-        if(priceElement)priceElement.textContent=details.price;
-        const option=selector.options[selector.selectedIndex];
-        const unit=selector.dataset.unit||'persons';
-        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA, I am interested in the '+details.name+' - '+details.price);
+      if(priceElement && (selector||threeGlobeSelector))priceElement.textContent=details.price;
+      if(selector||threeGlobeSelector){
+        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I would like to order: '+details.name+' | Price: '+details.price+' | Quantity: '+readQty());
       } else if(globeSelector){
-        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I am interested in the '+details.name+'. Please confirm availability and price.');
+        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I would like to order: '+details.name+' | Quantity: '+readQty()+' | Please confirm price.');
       }
     }
     if(selector){selector.addEventListener('change',syncVariant);syncVariant();}
     if(globeSelector){globeSelector.addEventListener('change',syncVariant);syncVariant();}
+    if(threeGlobeSelector){threeGlobeSelector.addEventListener('change',syncVariant);syncVariant();}
+    qty.addEventListener('change',syncVariant);
+    minus.addEventListener('click',syncVariant);
+    plus.addEventListener('click',syncVariant);
+    link.addEventListener('click',()=>{
+      const details=selectedDetails();
+      const message='Hello MTA Istanbul, I would like to order:\nProduct: '+details.name+'\nPrice: '+details.price+'\nQuantity: '+readQty()+'\nEstimated product total: '+(function(){const n=parseFloat(String(details.price).replace(/[^0-9.]/g,''));return Number.isFinite(n)?'$'+(n*readQty()).toFixed(2):'To be confirmed'})();
+      link.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    });
     const btn=document.createElement('button');btn.type='button';btn.className='mta-add-basket';btn.textContent='＋ Add to Basket';
     btn.addEventListener('click',()=>{
-      const details=selectedDetails();
+      normalizeQty();
+      const details=selectedDetails(),count=readQty();
       const found=items.find(x=>x.name===details.name&&x.price===details.price);
-      if(found)found.qty++;else items.push({name:details.name,price:details.price,qty:1});
+      if(found)found.qty+=count;else items.push({name:details.name,price:details.price,qty:count});
       save();panel.classList.add('open');panel.setAttribute('aria-hidden','false');
     });
     link.insertAdjacentElement('afterend',btn);
@@ -2356,8 +2391,33 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         'Globe Size / Option: '+globeOption,
         'Selected Option: '+optionDetails,
         'Price: $'+amount,
-        'Quantity: 1',
-        'Total: $'+amount
+        'Quantity: '+(card.querySelector('.mta-product-quantity input')?.value || '1'),
+        'Total: 
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*(Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1)))).toFixed(2)
       ].join('\n');
 
       order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
