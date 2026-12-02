@@ -2392,7 +2392,8 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
         'Selected Option: '+optionDetails,
         'Price: $'+amount,
         'Quantity: '+(card.querySelector('.mta-product-quantity input')?.value || '1'),
-        'Total: 
+        'Total: $'+(Number(amount)*Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1))).toFixed(2)
+      ].join('\\n');
 
       order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
     }
