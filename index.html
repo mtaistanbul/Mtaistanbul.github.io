@@ -3297,5 +3297,34 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   else init();
 })();
 </script>
+
+<!-- MTA cleanup: remove lamp chooser and preview controls as requested -->
+<style id="mta-remove-lamp-preview-controls">
+#mosaic-lamps .mta-preview-button,
+#mosaic-lamps .mta-live-preview-button,
+#mosaic-lamps [class*="preview-button"] { display:none!important; }
+</style>
+<script id="mta-remove-lamp-preview-controls-js">
+(function(){
+  function removeUnwanted(){
+    const root=document.getElementById('mosaic-lamps')||document;
+    root.querySelectorAll('button,a,[role="button"]').forEach(el=>{
+      const label=(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim().toLowerCase();
+      const cls=String(el.className||'').toLowerCase();
+      if(/choose\\s+(your\\s+)?lamp/.test(label) ||
+         /preview\\s+(your|my)\\s+lamp/.test(label) ||
+         cls.includes('mta-preview-button') || cls.includes('mta-live-preview-button')){
+        el.remove();
+      }
+    });
+    ['mta-globe-preview-modal','mta-live-globe-modal'].forEach(id=>document.getElementById(id)?.remove());
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',removeUnwanted,{once:true});
+  else removeUnwanted();
+  const observer=new MutationObserver(removeUnwanted);
+  observer.observe(document.documentElement,{childList:true,subtree:true});
+  setTimeout(()=>observer.disconnect(),10000);
+})();
+</script>
 </body>
 </html>
