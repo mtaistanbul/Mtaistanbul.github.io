@@ -14193,6 +14193,31 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   },true);
 })();
 </script>
+
+<script id="mta-homepage-duplicate-footer-cleanup">
+(function(){
+  function clean(){
+    const about=[...document.querySelectorAll('section.about')];
+    about.slice(1).forEach(el=>el.remove());
+    const features=[...document.querySelectorAll('section.features')];
+    features.slice(1).forEach(el=>el.remove());
+    const footers=[...document.querySelectorAll('footer.footer')];
+    footers.slice(1).forEach(el=>el.remove());
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    const junk=[];
+    while(walker.nextNode()){
+      const n=walker.currentNode, t=(n.nodeValue||'').trim();
+      if(/^\+\s*(?:total|unit)\.toFixed\(/i.test(t) ||
+         /^(?:const product=|order\.href=|category\.querySelectorAll\(|category\.addEventListener\(|if\(document\.readyState)/i.test(t) ||
+         /^(?:'Quantity: |'Total Price: |'Unit Price: )/.test(t)) junk.push(n);
+    }
+    junk.forEach(n=>n.remove());
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clean,{once:true});
+  else clean();
+})();
+</script>
+
 </body>
 </html>
 
