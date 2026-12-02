@@ -1859,6 +1859,8 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
     if(!card||card.querySelector('.mta-add-basket'))return;
     const name=(card.querySelector('h3')||card.querySelector('h2'))?.textContent.trim()||'MTA product';
     const priceElement=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price')||card.querySelector('strong');
+    const initialPriceText=priceElement?.textContent.trim()||'Price on request';
+    if(priceElement && !priceElement.dataset.mtaUnitPrice)priceElement.dataset.mtaUnitPrice=initialPriceText;
     const selector=card.querySelector('.cezve-size-select');
     const globeSelector=card.querySelector('.mta-globe-select');
     const threeGlobeSelector=card.querySelector('.mta-three-globe-size');
@@ -1882,7 +1884,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
 
     function selectedDetails(){
       let productName=name;
-      let productPrice=priceElement?.textContent.trim()||'Price on request';
+      let productPrice=priceElement?.dataset.mtaUnitPrice||initialPriceText;
       if(selector){
         const option=selector.options[selector.selectedIndex];
         const amount=Number(option?.dataset.price);
@@ -1901,12 +1903,1313 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
       }
       return {name:productName,price:productPrice};
     }
-    function syncVariant(){
-      if(!selector && !globeSelector && !threeGlobeSelector)return;
+    function updateDisplayedTotal(){
+      if(!priceElement)return;
       const details=selectedDetails();
-      if(priceElement && (selector||threeGlobeSelector))priceElement.textContent=details.price;
+      const unitAmount=parseFloat(String(details.price).replace(/[^0-9.]/g,''));
+      if(Number.isFinite(unitAmount)){
+        const count=readQty();
+        const total=(unitAmount*count).toFixed(2).replace(/\\.00$/,'');
+        priceElement.textContent='Total: 
+    if(selector){selector.addEventListener('change',syncVariant);syncVariant();}
+    if(globeSelector){globeSelector.addEventListener('change',syncVariant);syncVariant();}
+    if(threeGlobeSelector){threeGlobeSelector.addEventListener('change',syncVariant);syncVariant();}
+    qty.addEventListener('change',()=>{normalizeQty();syncVariant()});
+    minus.addEventListener('click',syncVariant);
+    plus.addEventListener('click',syncVariant);
+    syncVariant();
+    link.addEventListener('click',()=>{
+      const details=selectedDetails();
+      const message='Hello MTA Istanbul, I would like to order:\nProduct: '+details.name+'\nPrice: '+details.price+'\nQuantity: '+readQty()+'\nEstimated product total: '+(function(){const n=parseFloat(String(details.price).replace(/[^0-9.]/g,''));return Number.isFinite(n)?'$'+(n*readQty()).toFixed(2):'To be confirmed'})();
+      link.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    });
+    const btn=document.createElement('button');btn.type='button';btn.className='mta-add-basket';btn.textContent='＋ Add to Basket';
+    btn.addEventListener('click',()=>{
+      normalizeQty();
+      const details=selectedDetails(),count=readQty();
+      const found=items.find(x=>x.name===details.name&&x.price===details.price);
+      if(found)found.qty+=count;else items.push({name:details.name,price:details.price,qty:count});
+      save();panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+    });
+    link.insertAdjacentElement('afterend',btn);
+  });
+  render();
+})();
+</script>
+
+
+<style id="mta-image-protection">
+/* Light-touch image protection: visible brand watermark without blocking product details */
+.mta-protected-image{
+  position:relative!important;
+}
+.mta-protected-image::after{
+  content:"MTA ISTANBUL";
+  position:absolute;
+  z-index:4;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) rotate(-24deg);
+  color:rgba(255,255,255,.30);
+  font:300 clamp(13px,2vw,21px)/1 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing:3px;
+  white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,.10);
+  pointer-events:none;
+  user-select:none;
+}
+#mta-image-lightbox .mta-lightbox-image{
+  -webkit-user-drag:none;
+  user-select:none;
+}
+</style>
+<style id="mta-lightbox-watermark">
+#mta-image-lightbox::after{
+  content:"MTA ISTANBUL";
+  position:absolute;
+  z-index:10002;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) rotate(-24deg);
+  color:rgba(255,255,255,.30);
+  font:300 clamp(15px,3vw,25px)/1 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing:3px;
+  white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,.10);
+  pointer-events:none;
+  user-select:none;
+}
+</style>
+<script id="mta-image-protection-script">
+(function(){
+  function protectProductImages(){
+    const selector="#tea-coffee img,#handbags img,#textile img,#silver img,#stone-art img,#mosaic-lamps img,.product img,.product-card img";
+    document.querySelectorAll(selector).forEach(function(img){
+      if(img.closest("#mta-image-lightbox")) return;
+      const host=img.parentElement;
+      if(!host) return;
+      host.classList.add("mta-protected-image");
+      img.setAttribute("draggable","false");
+      img.style.webkitUserDrag="none";
+    });
+  }
+  document.addEventListener("contextmenu",function(event){
+    if(event.target.closest("#tea-coffee img,#handbags img,#textile img,#silver img,#stone-art img,#mosaic-lamps img,.product img,.product-card img,#mta-image-lightbox img")){
+      event.preventDefault();
+    }
+  });
+  document.addEventListener("dragstart",function(event){
+    if(event.target.matches("img")) event.preventDefault();
+  });
+  document.addEventListener("DOMContentLoaded",protectProductImages);
+  protectProductImages();
+  window.addEventListener("load",protectProductImages);
+})();
+</script>
+
+
+<script id="mta-turkish-delights-subcategory-navigation">
+(function(){
+  const section=document.getElementById("turkish-delights");
+  if(!section)return;
+  const menu=section.querySelector(".td-subcategory-menu");
+  const panels=Array.from(section.querySelectorAll(".td-subcategory-panel"));
+  function showMenu(){
+    panels.forEach(panel=>panel.hidden=true);
+    menu.hidden=false;
+    menu.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function showPanel(target){
+    menu.hidden=true;
+    panels.forEach(panel=>panel.hidden=panel.dataset.tdPanel!==target);
+    const active=panels.find(panel=>panel.dataset.tdPanel===target);
+    if(active)active.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  section.addEventListener("click",function(event){
+    const category=event.target.closest("[data-td-category]");
+    if(category){
+      const target=category.dataset.tdCategory;
+      // Add a separate browser-history step so Android Back returns to the
+      // three Turkish Delights choices instead of leaving the collection.
+      history.pushState({mtaCollection:"turkish-delights",mtaTdCategory:target},"", "#turkish-delights");
+      showPanel(target);
+      return;
+    }
+    if(event.target.closest(".td-subcategory-back")){
+      if(history.state && history.state.mtaTdCategory) history.back();
+      else showMenu();
+    }
+  });
+})();
+</script>
+
+<style id="mta-mosaic-subcategories">
+#mosaic-lamps .mosaic-subcategory-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1200px;margin:28px auto 8px;padding:0 16px}
+#mosaic-lamps .mosaic-subcategory-menu button{min-height:145px;border:1px solid #dfc58e;border-radius:16px;background:linear-gradient(145deg,#fffefa,#f3eadb);color:#18304a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 8px 22px rgba(25,43,62,.09)}
+#mosaic-lamps .mosaic-subcategory-menu button>span{font-size:30px}
+#mosaic-lamps .mosaic-subcategory-menu strong{font:700 18px Georgia,serif}
+#mosaic-lamps .mosaic-subcategory-menu small{font-size:12px;color:#6b6255}
+#mosaic-lamps [data-mosaic-panel][hidden]{display:none!important}
+#mosaic-lamps .mosaic-sub-back{display:inline-flex;margin:0 0 18px;padding:10px 16px;border:1px solid #d6c39f;border-radius:24px;background:#fffdf8;color:#18304a;font-weight:700;cursor:pointer}
+#mosaic-lamps .mosaic-category-panel>.section-title{margin-top:12px}
+@media(max-width:760px){#mosaic-lamps .mosaic-subcategory-menu{grid-template-columns:1fr;gap:12px}#mosaic-lamps .mosaic-subcategory-menu button{min-height:112px}}
+</style>
+<script id="mta-mosaic-subcategory-navigation">
+(function(){
+  function initMosaicNavigation(){
+    const root=document.getElementById("mosaic-lamps");
+    if(!root || root.dataset.mosaicNavigationReady==="true") return;
+    const menu=root.querySelector(".mosaic-subcategory-menu");
+    const buttons=Array.from(root.querySelectorAll("button[data-mosaic-open]"));
+    const panels=Array.from(root.querySelectorAll(".mosaic-category-panel[data-mosaic-panel]"));
+    if(!menu || !buttons.length || !panels.length) return;
+    root.dataset.mosaicNavigationReady="true";
+
+    function showMenu(scroll){
+      panels.forEach(panel=>{panel.hidden=true;panel.style.display="none";});
+      menu.hidden=false;
+      menu.style.display="grid";
+      if(scroll) root.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    function showPanel(target,scroll){
+      const active=panels.find(panel=>panel.dataset.mosaicPanel===target);
+      if(!active){showMenu(false);return;}
+      menu.hidden=true;
+      menu.style.display="none";
+      panels.forEach(panel=>{
+        const selected=panel===active;
+        panel.hidden=!selected;
+        panel.style.display=selected?"block":"none";
+      });
+      if(scroll) active.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+    buttons.forEach(button=>{
+      button.addEventListener("click",function(event){
+        event.preventDefault();
+        event.stopPropagation();
+        const target=button.getAttribute("data-mosaic-open");
+        if(!panels.some(panel=>panel.dataset.mosaicPanel===target)) return;
+        history.pushState({mtaCollection:"mosaic-lamps",mtaMosaicCategory:target},"","#mosaic-lamps");
+        showPanel(target,true);
+      });
+    });
+    root.querySelectorAll(".mosaic-sub-back").forEach(button=>{
+      button.addEventListener("click",function(event){
+        event.preventDefault();
+        event.stopPropagation();
+        if(history.state && history.state.mtaCollection==="mosaic-lamps" && history.state.mtaMosaicCategory) history.back();
+        else showMenu(true);
+      });
+    });
+    window.addEventListener("popstate",function(){
+      const state=history.state;
+      if(location.hash==="#mosaic-lamps" && state && state.mtaCollection==="mosaic-lamps" && state.mtaMosaicCategory) showPanel(state.mtaMosaicCategory,true);
+      else showMenu(false);
+    });
+    showMenu(false);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initMosaicNavigation,{once:true});
+  else initMosaicNavigation();
+})();
+</script>
+<style id="mta-globe-preview-styles">
+#mta-globe-preview-modal{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,20,32,.78)}
+#mta-globe-preview-modal.is-open{display:flex}
+#mta-globe-preview-modal .mta-preview-dialog{position:relative;width:min(920px,100%);max-height:92vh;overflow:auto;background:#fffdf8;border:1px solid #d6a84d;border-radius:18px;padding:22px;box-shadow:0 22px 70px #0006}
+#mta-globe-preview-modal .mta-preview-close{position:absolute;top:12px;right:14px;border:0;background:#102f50;color:white;width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer}
+#mta-globe-preview-modal h2{margin:0 42px 6px 0;text-align:center;font:700 26px Georgia,serif;color:#102f50}
+#mta-globe-preview-modal .mta-preview-note{text-align:center;color:#70685c;font-size:13px;margin:0 0 18px}
+#mta-globe-preview-modal .mta-preview-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#mta-globe-preview-modal .mta-preview-item{min-width:0;background:#f4ecdf;border:1px solid #e5d5b8;border-radius:13px;padding:12px;text-align:center}
+#mta-globe-preview-modal .mta-preview-item img{width:100%;height:300px;object-fit:contain;background:#fff;border-radius:9px}
+#mta-globe-preview-modal .mta-preview-item strong{display:block;margin:10px 0 2px;color:#18304a}
+#mta-globe-preview-modal .mta-preview-caption{font-size:12px;color:#71695d}
+#mta-globe-preview-modal .mta-preview-disclaimer{margin:15px 0 0;padding:10px 12px;border-radius:9px;background:#f7f3e9;color:#6b6255;font-size:12px;line-height:1.5;text-align:center}
+#mosaic-lamps .mta-preview-button{display:block;width:100%;margin:9px 0;padding:11px 14px;border:1px solid #d6a84d;border-radius:24px;background:#f7f3e9;color:#102f50;font-weight:700;font-size:13px;cursor:pointer}
+#mosaic-lamps .mta-preview-button:hover{background:#efe3c9}
+@media(max-width:600px){#mta-globe-preview-modal .mta-preview-dialog{padding:16px}#mta-globe-preview-modal .mta-preview-pair{grid-template-columns:1fr}#mta-globe-preview-modal .mta-preview-item img{height:220px}#mta-globe-preview-modal h2{font-size:21px}}
+</style>
+<div id="mta-globe-preview-modal" aria-hidden="true">
+ <div class="mta-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="mta-preview-title">
+  <button type="button" class="mta-preview-close" aria-label="Close preview">×</button>
+  <h2 id="mta-preview-title">Your Lamp Selection</h2>
+  <p class="mta-preview-note">Review the lamp and the exact globe number you selected.</p>
+  <div class="mta-preview-pair">
+   <div class="mta-preview-item"><img class="mta-preview-lamp-image" alt="Selected mosaic lamp"><strong class="mta-preview-lamp-name">Your lamp</strong><span class="mta-preview-caption">Lamp design</span></div>
+   <div class="mta-preview-item"><img class="mta-preview-globe-image" alt="Selected mosaic globe"><strong class="mta-preview-globe-name">Globe</strong><span class="mta-preview-caption">Chosen from Globes Guide</span></div>
+  </div>
+  <p class="mta-preview-disclaimer">This preview shows your chosen lamp together with the selected globe reference. It is a selection preview, not a photorealistic composite of the assembled lamp.</p>
+ </div>
+</div>
+<script id="mta-globe-preview-feature">
+(function(){
+ function init(){
+  const root=document.getElementById('mosaic-lamps');
+  const modal=document.getElementById('mta-globe-preview-modal');
+  if(!root||!modal||root.dataset.globePreviewReady==='true')return;
+  root.dataset.globePreviewReady='true';
+  const guide=root.querySelector('[data-mosaic-panel="globes-guide"]');
+  const close=modal.querySelector('.mta-preview-close');
+  function hide(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+  function show(card,number){
+   const lamp=card.querySelector('.mosaic-lamp-photo img');
+   const guideCards=guide?Array.from(guide.querySelectorAll('.mosaic-lamp-card')):[];
+   const globeCard=guideCards.find((item,index)=>{const title=item.querySelector('h3')?.textContent||'';return title.trim()==='Globe '+number||index===Number(number)-1;});
+   const globe=globeCard?.querySelector('.mosaic-lamp-photo img');
+   if(!lamp||!globe){alert('The selected globe image is not available in the guide yet.');return;}
+   modal.querySelector('.mta-preview-lamp-image').src=lamp.currentSrc||lamp.src;
+   modal.querySelector('.mta-preview-globe-image').src=globe.currentSrc||globe.src;
+   modal.querySelector('.mta-preview-lamp-name').textContent=(card.querySelector('.mosaic-lamp-info h3')?.textContent||'Your lamp').trim();
+   modal.querySelector('.mta-preview-globe-name').textContent='Globe '+number;
+   modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  }
+  root.querySelectorAll('.mosaic-category-panel:not([data-mosaic-panel="globes-guide"]) .mosaic-lamp-card').forEach(card=>{
+   const select=card.querySelector('.mta-globe-select');
+   const info=card.querySelector('.mosaic-lamp-info');
+   if(!select||!info||info.querySelector('.mta-preview-button'))return;
+   const button=document.createElement('button');
+   button.type='button';button.className='mta-preview-button';button.textContent='Preview My Lamp';
+   button.addEventListener('click',()=>{if(!select.value){select.focus();alert('Please choose a globe number first.');return;}show(card,select.value);});
+   const order=info.querySelector('a.wa');
+   info.insertBefore(button,order||null);
+  });
+  close.addEventListener('click',hide);
+  modal.addEventListener('click',event=>{if(event.target===modal)hide();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('is-open'))hide();});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+
+<style id="mta-live-globe-composite-style">
+#mta-live-globe-modal{position:fixed;inset:0;z-index:21000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,18,30,.82)}
+#mta-live-globe-modal.is-open{display:flex}
+#mta-live-globe-modal .live-dialog{position:relative;width:min(760px,100%);max-height:94vh;overflow:auto;background:#fffdf8;border:1px solid #d6a84d;border-radius:18px;padding:18px;box-shadow:0 22px 70px #0007}
+#mta-live-globe-modal .live-close{position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#102f50;color:#fff;font-size:23px;cursor:pointer}
+#mta-live-globe-modal h2{text-align:center;color:#102f50;font:700 24px Georgia,serif;margin:4px 44px 5px}
+#mta-live-globe-modal .live-caption{text-align:center;color:#756b5b;font-size:13px;margin:0 0 12px}
+#mta-live-globe-modal .live-stage{position:relative;width:min(100%,560px);margin:auto;line-height:0}
+#mta-live-globe-modal .live-stage>img{display:block;width:100%;height:auto;border-radius:10px}
+#mta-live-globe-modal .live-texture{display:none!important}
+#mta-live-globe-modal .live-note{text-align:center;font-size:12px;line-height:1.5;color:#766d60;margin:12px 5px 0}
+#mosaic-lamps [data-mosaic-panel="table-lamps"] .mta-live-preview-button{display:block;width:100%;margin:9px 0;padding:12px 14px;border:1px solid #c99a3e;border-radius:24px;background:#102f50;color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:560px){#mta-live-globe-modal .live-dialog{padding:14px}#mta-live-globe-modal h2{font-size:20px}}
+</style>
+<div id="mta-live-globe-modal" aria-hidden="true">
+ <div class="live-dialog" role="dialog" aria-modal="true" aria-labelledby="mta-live-title">
+  <button type="button" class="live-close" aria-label="Close">×</button>
+  <h2 id="mta-live-title">Your Mosaic Lamp</h2>
+  <p class="live-caption">Live preview with your selected Globe</p>
+  <div class="live-stage"><img class="live-lamp" alt="Mosaic lamp with selected globe"><img class="live-texture" alt="" aria-hidden="true"></div>
+  <p class="live-note">Preview concept: the selected globe texture is fitted over the lamp's glass shade. Final handmade glass placement may vary slightly.</p>
+ </div>
+</div>
+<script id="mta-first-lamp-live-composite">
+(function(){
+ function init(){
+  const root=document.getElementById('mosaic-lamps');
+  const modal=document.getElementById('mta-live-globe-modal');
+  if(!root||!modal||root.dataset.firstLampCompositeReady==='true')return;
+  root.dataset.firstLampCompositeReady='true';
+  const panel=root.querySelector('[data-mosaic-panel="table-lamps"]');
+  const card=panel?.querySelector('.mosaic-lamp-card');
+  const select=card?.querySelector('.mta-globe-select');
+  const lamp=card?.querySelector('.mosaic-lamp-photo img');
+  const guide=root.querySelector('[data-mosaic-panel="globes-guide"]');
+  const sheets=guide?Array.from(guide.querySelectorAll('.mosaic-lamp-card img')):[];
+  const button=card?.querySelector('.mta-preview-button');
+  if(!card||!select||!lamp||sheets.length<3||!button)return;
+  const liveButton=button.cloneNode(true);
+  liveButton.className='mta-live-preview-button';
+  liveButton.textContent='Preview My Lamp';
+  button.replaceWith(liveButton);
+  const texture=modal.querySelector('.live-texture');
+  const lampPreview=modal.querySelector('.live-lamp');
+  let activeUrl='';
+  function makeGlobeTexture(number){
+   return new Promise((resolve,reject)=>{
+    const sheetIndex=Math.floor((number-1)/18),cellIndex=(number-1)%18,source=sheets[sheetIndex];
+    if(!source){reject(new Error('Globe sheet unavailable'));return;}
+    const sheet=new Image();sheet.crossOrigin='anonymous';
+    sheet.onload=()=>{
+     try{
+      const cols=3,rows=6,cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/rows;
+      const col=cellIndex%cols,row=Math.floor(cellIndex/cols);
+      const sx=col*cw+cw*.025,sy=row*ch+ch*.025,sw=cw*.95,sh=ch*.95;
+      const cell=document.createElement('canvas');cell.width=360;cell.height=300;
+      const cc=cell.getContext('2d',{willReadFrequently:true});cc.drawImage(sheet,sx,sy,sw,sh,0,0,360,300);
+      // Geometric globe-only mask: remove the wooden square corners without color-keying the glass.
+      // Color-keying was damaging warm reds, browns and gold mosaic pieces.
+      const mask=document.createElement('canvas');mask.width=360;mask.height=300;
+      const mc=mask.getContext('2d');
+      // Extract a wide oval matching the lamp's original glass-shade proportions.
+      mc.save();mc.beginPath();mc.ellipse(180,150,177,107,0,0,Math.PI*2);mc.clip();
+      mc.drawImage(cell,0,0);mc.restore();
+      // Preserve the original shade's approximately 1.66:1 width-to-height ratio.
+      const crop=document.createElement('canvas');crop.width=354;crop.height=214;
+      crop.getContext('2d').drawImage(mask,3,43,354,214,0,0,354,214);
+      const base=new Image();base.crossOrigin='anonymous';
+      base.onload=()=>{
+       const out=document.createElement('canvas');out.width=base.naturalWidth;out.height=base.naturalHeight;
+       const ctx=out.getContext('2d');ctx.drawImage(base,0,0);
+       // Cover only the original glass globe, leaving the brass collars and lamp base untouched.
+       // Replace the complete original glass shade: wider bounds remove the old-glass rim,
+       // while the brass collars above and below remain visible.
+       // Calibrated to the visible original-globe boundary in this lamp photo.
+       // Match the full original glass shade: its visible bounds are about 38% of
+       // the photo width and 23% of its height. Slightly generous bounds remove the
+       // old mosaic rim while staying clear of the upper and lower brass collars.
+       const x=base.naturalWidth*.317,y=base.naturalHeight*.302,gw=base.naturalWidth*.382,gh=base.naturalHeight*.235;
+       // Apply the extra lower extension only to the white-background globe sheet
+       // (references 19–35). Keep the wooden-background sheets unchanged.
+       const extraWhiteSheetStretch=sheetIndex===1;
+       const fullH=extraWhiteSheetStretch?gh*1.16:gh;
+       ctx.save();
+       if(extraWhiteSheetStretch){
+        // Apply the oval mask and lower extension only to white-background references 19–35.
+        ctx.beginPath();ctx.ellipse(x+gw*.5,y+fullH*.5,gw*.5,fullH*.5,0,0,Math.PI*2);ctx.clip();
+       }else{
+        // Preserve the original crop behavior for wooden-background globe sheets.
+        ctx.beginPath();ctx.rect(x,y,gw,gh);ctx.clip();
+       }
+       // Keep the backing tone inside the globe silhouette; never leave a brown square.
+       const bg=ctx.createRadialGradient(x+gw*.48,y+fullH*.3,gw*.04,x+gw*.5,y+fullH*.5,gw*.62);
+       bg.addColorStop(0,'#bda985');bg.addColorStop(.75,'#806747');bg.addColorStop(1,'#463729');
+       ctx.fillStyle=bg;ctx.fillRect(x,y,gw,fullH);
+       ctx.drawImage(crop,0,0,crop.width,crop.height*.5,x,y,gw,gh*.5);
+       ctx.drawImage(crop,0,crop.height*.5,crop.width,crop.height*.5,
+         x,y+gh*.5,gw,extraWhiteSheetStretch?fullH-gh*.5:gh*.59);
+       ctx.restore();
+       resolve(out.toDataURL('image/png'));
+      };
+      base.onerror=reject;base.src=lamp.currentSrc||lamp.src;
+     }catch(e){reject(e);}
+    };
+    sheet.onerror=reject;sheet.src=source.currentSrc||source.src;
+   });
+  }
+  function close(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+  liveButton.addEventListener('click',async()=>{
+   const number=Number(select.value);
+   if(!number){select.focus();alert('Please choose a globe number first.');return;}
+   try{
+    liveButton.disabled=true;liveButton.textContent='Preparing your lamp…';
+    const url=await makeGlobeTexture(number);
+    activeUrl=url;lampPreview.src=url;texture.style.display='none';
+    modal.querySelector('#mta-live-title').textContent='Your Mosaic Lamp — Globe '+number;
+    modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+   }catch(e){alert('This globe image could not be prepared. Please try again.');}
+   finally{liveButton.disabled=false;liveButton.textContent='Preview My Lamp';}
+  });
+  modal.querySelector('.live-close').addEventListener('click',close);
+  modal.addEventListener('click',e=>{if(e.target===modal)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open'))close();});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+<style id="mta-basket-match-language">
+/* Match the basket control's dimensions and finish to the language selector */
+.header .icons #mta-basket-header{
+  padding:7px 10px!important;min-height:34px!important;height:34px!important;
+  border:1px solid #e1d2b7!important;border-radius:18px!important;
+  font-size:13px!important;line-height:18px!important;box-shadow:none!important;
+  margin:0!important;align-self:center!important;
+}
+.header .icons .mta-basket-count{
+  min-width:16px!important;height:16px!important;margin-left:4px!important;
+  font-size:10px!important;line-height:16px!important;
+}
+@media(max-width:520px){
+  .header .icons #mta-basket-header{padding:7px 10px!important;font-size:13px!important}
+}
+</style>
+
+<style id="mta-floor-globe-menu-styles">
+#mosaic-lamps .mta-floor-globe-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+#mosaic-lamps .mta-floor-globe-menu button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;min-height:112px;padding:17px;background:#fffdf8;border:1px solid #e5d6bb;border-radius:14px;color:#17334a;text-align:left;cursor:pointer;box-shadow:0 5px 16px #33210b0d}
+#mosaic-lamps .mta-floor-globe-menu button span{font-size:22px}
+#mosaic-lamps .mta-floor-globe-menu button strong{font-size:16px}
+#mosaic-lamps .mta-floor-globe-menu button small{font-size:12px;color:#777064}
+#mosaic-lamps .mta-floor-globe-category[hidden]{display:none!important}
+#mosaic-lamps .mta-floor-back{display:inline-block;margin:4px 0 16px;padding:9px 16px;border:1px solid #d6a84d;border-radius:22px;background:#102f50;color:#fff;font-weight:700;cursor:pointer}
+#mosaic-lamps .mta-floor-coming{padding:24px;text-align:center;color:#70685c;background:#fffdf8;border:1px solid #eadcc2;border-radius:12px}
+@media(max-width:760px){#mosaic-lamps .mta-floor-globe-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#mosaic-lamps .mta-floor-globe-menu button{min-height:100px;padding:13px}}
+</style>
+<script id="mta-floor-globe-navigation">
+(function(){
+function init(){
+const root=document.getElementById("mosaic-lamps");
+const panel=root&&root.querySelector('[data-mosaic-panel="floor-lamps"]');
+if(!panel||panel.dataset.floorGlobeMenuReady==="true")return;
+panel.dataset.floorGlobeMenuReady="true";
+const menu=panel.querySelector("#mta-floor-globe-menu");
+const categories=[...panel.querySelectorAll(".mta-floor-globe-category")];
+function showMenu(){menu.hidden=false;categories.forEach(x=>x.hidden=true);}
+menu.addEventListener("click",e=>{
+const b=e.target.closest("button[data-floor-open]");
+if(!b)return;
+const chosen=categories.find(x=>x.dataset.floorCategory===b.dataset.floorOpen);
+if(!chosen)return;
+menu.hidden=true;categories.forEach(x=>x.hidden=x!==chosen);
+chosen.scrollIntoView({behavior:"smooth",block:"start"});
+});
+panel.addEventListener("click",e=>{if(e.target.closest(".mta-floor-back"))showMenu();});
+showMenu();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+<script id="mta-three-globe-price-sync">
+(function(){
+  function init(){
+    const root=document.querySelector('#mosaic-lamps [data-mosaic-panel="ceiling-lamps"]');
+    if(!root || root.dataset.threeGlobePriceSyncReady==='true') return;
+    root.dataset.threeGlobePriceSyncReady='true';
+
+    function updateCard(card){
+      if(!card) return;
+      const select=card.querySelector('.mta-three-globe-size');
+      const price=card.querySelector('.mta-three-globe-price');
+      const order=card.querySelector('a.wa');
+      if(!select || !price || !order) return;
+
+      const option=select.options[select.selectedIndex];
+      if(!option) return;
+      const globeOption=(option.value || option.textContent).trim();
+      const optionDetails=option.textContent.trim();
+      const amount=option.getAttribute('data-price') || '';
+      const product=(card.querySelector('h3')?.textContent || 'Handmade Mosaic Three-Globe Ceiling Lamp').trim();
+
+      const quantity=Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1));
+      if(amount) price.textContent='Total: 
+        'Hello MTA Istanbul, I would like to order:',
+        'Product: '+product,
+        'Globe Size / Option: '+globeOption,
+        'Selected Option: '+optionDetails,
+        'Price: $'+amount,
+        'Quantity: '+(card.querySelector('.mta-product-quantity input')?.value || '1'),
+        'Total: $'+(Number(amount)*Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const quantityInput=card.querySelector('.mta-product-quantity input');
+      if(quantityInput)quantityInput.addEventListener('input',function(){updateCard(card)});
+      const quantityButtons=card.querySelectorAll('.mta-product-quantity button');
+      quantityButtons.forEach(button=>button.addEventListener('click',function(){updateCard(card)}));
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*(Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1)))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*(Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1)))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++total+(count>1?' ('+count+' pcs)':'');
+      } else {
+        priceElement.textContent=details.price;
+      }
+    }
+    function syncVariant(){
+      const details=selectedDetails();
+      updateDisplayedTotal();
       if(selector||threeGlobeSelector){
-        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I would like to order: '+details.name+' | Price: '+details.price+' | Quantity: '+readQty());
+        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I would like to order: '+details.name+' | Unit price: '+details.price+' | Quantity: '+readQty());
+      } else if(globeSelector){
+        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I would like to order: '+details.name+' | Quantity: '+readQty()+' | Please confirm price.');
+      }
+    }
+    if(selector){selector.addEventListener('change',syncVariant);syncVariant();}
+    if(globeSelector){globeSelector.addEventListener('change',syncVariant);syncVariant();}
+    if(threeGlobeSelector){threeGlobeSelector.addEventListener('change',syncVariant);syncVariant();}
+    qty.addEventListener('change',syncVariant);
+    minus.addEventListener('click',syncVariant);
+    plus.addEventListener('click',syncVariant);
+    link.addEventListener('click',()=>{
+      const details=selectedDetails();
+      const message='Hello MTA Istanbul, I would like to order:\nProduct: '+details.name+'\nPrice: '+details.price+'\nQuantity: '+readQty()+'\nEstimated product total: '+(function(){const n=parseFloat(String(details.price).replace(/[^0-9.]/g,''));return Number.isFinite(n)?'$'+(n*readQty()).toFixed(2):'To be confirmed'})();
+      link.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    });
+    const btn=document.createElement('button');btn.type='button';btn.className='mta-add-basket';btn.textContent='＋ Add to Basket';
+    btn.addEventListener('click',()=>{
+      normalizeQty();
+      const details=selectedDetails(),count=readQty();
+      const found=items.find(x=>x.name===details.name&&x.price===details.price);
+      if(found)found.qty+=count;else items.push({name:details.name,price:details.price,qty:count});
+      save();panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+    });
+    link.insertAdjacentElement('afterend',btn);
+  });
+  render();
+})();
+</script>
+
+
+<style id="mta-image-protection">
+/* Light-touch image protection: visible brand watermark without blocking product details */
+.mta-protected-image{
+  position:relative!important;
+}
+.mta-protected-image::after{
+  content:"MTA ISTANBUL";
+  position:absolute;
+  z-index:4;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) rotate(-24deg);
+  color:rgba(255,255,255,.30);
+  font:300 clamp(13px,2vw,21px)/1 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing:3px;
+  white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,.10);
+  pointer-events:none;
+  user-select:none;
+}
+#mta-image-lightbox .mta-lightbox-image{
+  -webkit-user-drag:none;
+  user-select:none;
+}
+</style>
+<style id="mta-lightbox-watermark">
+#mta-image-lightbox::after{
+  content:"MTA ISTANBUL";
+  position:absolute;
+  z-index:10002;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%) rotate(-24deg);
+  color:rgba(255,255,255,.30);
+  font:300 clamp(15px,3vw,25px)/1 "Helvetica Neue",Arial,sans-serif;
+  letter-spacing:3px;
+  white-space:nowrap;
+  text-shadow:0 1px 2px rgba(0,0,0,.10);
+  pointer-events:none;
+  user-select:none;
+}
+</style>
+<script id="mta-image-protection-script">
+(function(){
+  function protectProductImages(){
+    const selector="#tea-coffee img,#handbags img,#textile img,#silver img,#stone-art img,#mosaic-lamps img,.product img,.product-card img";
+    document.querySelectorAll(selector).forEach(function(img){
+      if(img.closest("#mta-image-lightbox")) return;
+      const host=img.parentElement;
+      if(!host) return;
+      host.classList.add("mta-protected-image");
+      img.setAttribute("draggable","false");
+      img.style.webkitUserDrag="none";
+    });
+  }
+  document.addEventListener("contextmenu",function(event){
+    if(event.target.closest("#tea-coffee img,#handbags img,#textile img,#silver img,#stone-art img,#mosaic-lamps img,.product img,.product-card img,#mta-image-lightbox img")){
+      event.preventDefault();
+    }
+  });
+  document.addEventListener("dragstart",function(event){
+    if(event.target.matches("img")) event.preventDefault();
+  });
+  document.addEventListener("DOMContentLoaded",protectProductImages);
+  protectProductImages();
+  window.addEventListener("load",protectProductImages);
+})();
+</script>
+
+
+<script id="mta-turkish-delights-subcategory-navigation">
+(function(){
+  const section=document.getElementById("turkish-delights");
+  if(!section)return;
+  const menu=section.querySelector(".td-subcategory-menu");
+  const panels=Array.from(section.querySelectorAll(".td-subcategory-panel"));
+  function showMenu(){
+    panels.forEach(panel=>panel.hidden=true);
+    menu.hidden=false;
+    menu.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  function showPanel(target){
+    menu.hidden=true;
+    panels.forEach(panel=>panel.hidden=panel.dataset.tdPanel!==target);
+    const active=panels.find(panel=>panel.dataset.tdPanel===target);
+    if(active)active.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+  section.addEventListener("click",function(event){
+    const category=event.target.closest("[data-td-category]");
+    if(category){
+      const target=category.dataset.tdCategory;
+      // Add a separate browser-history step so Android Back returns to the
+      // three Turkish Delights choices instead of leaving the collection.
+      history.pushState({mtaCollection:"turkish-delights",mtaTdCategory:target},"", "#turkish-delights");
+      showPanel(target);
+      return;
+    }
+    if(event.target.closest(".td-subcategory-back")){
+      if(history.state && history.state.mtaTdCategory) history.back();
+      else showMenu();
+    }
+  });
+})();
+</script>
+
+<style id="mta-mosaic-subcategories">
+#mosaic-lamps .mosaic-subcategory-menu{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;max-width:1200px;margin:28px auto 8px;padding:0 16px}
+#mosaic-lamps .mosaic-subcategory-menu button{min-height:145px;border:1px solid #dfc58e;border-radius:16px;background:linear-gradient(145deg,#fffefa,#f3eadb);color:#18304a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;box-shadow:0 8px 22px rgba(25,43,62,.09)}
+#mosaic-lamps .mosaic-subcategory-menu button>span{font-size:30px}
+#mosaic-lamps .mosaic-subcategory-menu strong{font:700 18px Georgia,serif}
+#mosaic-lamps .mosaic-subcategory-menu small{font-size:12px;color:#6b6255}
+#mosaic-lamps [data-mosaic-panel][hidden]{display:none!important}
+#mosaic-lamps .mosaic-sub-back{display:inline-flex;margin:0 0 18px;padding:10px 16px;border:1px solid #d6c39f;border-radius:24px;background:#fffdf8;color:#18304a;font-weight:700;cursor:pointer}
+#mosaic-lamps .mosaic-category-panel>.section-title{margin-top:12px}
+@media(max-width:760px){#mosaic-lamps .mosaic-subcategory-menu{grid-template-columns:1fr;gap:12px}#mosaic-lamps .mosaic-subcategory-menu button{min-height:112px}}
+</style>
+<script id="mta-mosaic-subcategory-navigation">
+(function(){
+  function initMosaicNavigation(){
+    const root=document.getElementById("mosaic-lamps");
+    if(!root || root.dataset.mosaicNavigationReady==="true") return;
+    const menu=root.querySelector(".mosaic-subcategory-menu");
+    const buttons=Array.from(root.querySelectorAll("button[data-mosaic-open]"));
+    const panels=Array.from(root.querySelectorAll(".mosaic-category-panel[data-mosaic-panel]"));
+    if(!menu || !buttons.length || !panels.length) return;
+    root.dataset.mosaicNavigationReady="true";
+
+    function showMenu(scroll){
+      panels.forEach(panel=>{panel.hidden=true;panel.style.display="none";});
+      menu.hidden=false;
+      menu.style.display="grid";
+      if(scroll) root.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+    function showPanel(target,scroll){
+      const active=panels.find(panel=>panel.dataset.mosaicPanel===target);
+      if(!active){showMenu(false);return;}
+      menu.hidden=true;
+      menu.style.display="none";
+      panels.forEach(panel=>{
+        const selected=panel===active;
+        panel.hidden=!selected;
+        panel.style.display=selected?"block":"none";
+      });
+      if(scroll) active.scrollIntoView({behavior:"smooth",block:"start"});
+    }
+
+    buttons.forEach(button=>{
+      button.addEventListener("click",function(event){
+        event.preventDefault();
+        event.stopPropagation();
+        const target=button.getAttribute("data-mosaic-open");
+        if(!panels.some(panel=>panel.dataset.mosaicPanel===target)) return;
+        history.pushState({mtaCollection:"mosaic-lamps",mtaMosaicCategory:target},"","#mosaic-lamps");
+        showPanel(target,true);
+      });
+    });
+    root.querySelectorAll(".mosaic-sub-back").forEach(button=>{
+      button.addEventListener("click",function(event){
+        event.preventDefault();
+        event.stopPropagation();
+        if(history.state && history.state.mtaCollection==="mosaic-lamps" && history.state.mtaMosaicCategory) history.back();
+        else showMenu(true);
+      });
+    });
+    window.addEventListener("popstate",function(){
+      const state=history.state;
+      if(location.hash==="#mosaic-lamps" && state && state.mtaCollection==="mosaic-lamps" && state.mtaMosaicCategory) showPanel(state.mtaMosaicCategory,true);
+      else showMenu(false);
+    });
+    showMenu(false);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",initMosaicNavigation,{once:true});
+  else initMosaicNavigation();
+})();
+</script>
+<style id="mta-globe-preview-styles">
+#mta-globe-preview-modal{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,20,32,.78)}
+#mta-globe-preview-modal.is-open{display:flex}
+#mta-globe-preview-modal .mta-preview-dialog{position:relative;width:min(920px,100%);max-height:92vh;overflow:auto;background:#fffdf8;border:1px solid #d6a84d;border-radius:18px;padding:22px;box-shadow:0 22px 70px #0006}
+#mta-globe-preview-modal .mta-preview-close{position:absolute;top:12px;right:14px;border:0;background:#102f50;color:white;width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer}
+#mta-globe-preview-modal h2{margin:0 42px 6px 0;text-align:center;font:700 26px Georgia,serif;color:#102f50}
+#mta-globe-preview-modal .mta-preview-note{text-align:center;color:#70685c;font-size:13px;margin:0 0 18px}
+#mta-globe-preview-modal .mta-preview-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#mta-globe-preview-modal .mta-preview-item{min-width:0;background:#f4ecdf;border:1px solid #e5d5b8;border-radius:13px;padding:12px;text-align:center}
+#mta-globe-preview-modal .mta-preview-item img{width:100%;height:300px;object-fit:contain;background:#fff;border-radius:9px}
+#mta-globe-preview-modal .mta-preview-item strong{display:block;margin:10px 0 2px;color:#18304a}
+#mta-globe-preview-modal .mta-preview-caption{font-size:12px;color:#71695d}
+#mta-globe-preview-modal .mta-preview-disclaimer{margin:15px 0 0;padding:10px 12px;border-radius:9px;background:#f7f3e9;color:#6b6255;font-size:12px;line-height:1.5;text-align:center}
+#mosaic-lamps .mta-preview-button{display:block;width:100%;margin:9px 0;padding:11px 14px;border:1px solid #d6a84d;border-radius:24px;background:#f7f3e9;color:#102f50;font-weight:700;font-size:13px;cursor:pointer}
+#mosaic-lamps .mta-preview-button:hover{background:#efe3c9}
+@media(max-width:600px){#mta-globe-preview-modal .mta-preview-dialog{padding:16px}#mta-globe-preview-modal .mta-preview-pair{grid-template-columns:1fr}#mta-globe-preview-modal .mta-preview-item img{height:220px}#mta-globe-preview-modal h2{font-size:21px}}
+</style>
+<div id="mta-globe-preview-modal" aria-hidden="true">
+ <div class="mta-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="mta-preview-title">
+  <button type="button" class="mta-preview-close" aria-label="Close preview">×</button>
+  <h2 id="mta-preview-title">Your Lamp Selection</h2>
+  <p class="mta-preview-note">Review the lamp and the exact globe number you selected.</p>
+  <div class="mta-preview-pair">
+   <div class="mta-preview-item"><img class="mta-preview-lamp-image" alt="Selected mosaic lamp"><strong class="mta-preview-lamp-name">Your lamp</strong><span class="mta-preview-caption">Lamp design</span></div>
+   <div class="mta-preview-item"><img class="mta-preview-globe-image" alt="Selected mosaic globe"><strong class="mta-preview-globe-name">Globe</strong><span class="mta-preview-caption">Chosen from Globes Guide</span></div>
+  </div>
+  <p class="mta-preview-disclaimer">This preview shows your chosen lamp together with the selected globe reference. It is a selection preview, not a photorealistic composite of the assembled lamp.</p>
+ </div>
+</div>
+<script id="mta-globe-preview-feature">
+(function(){
+ function init(){
+  const root=document.getElementById('mosaic-lamps');
+  const modal=document.getElementById('mta-globe-preview-modal');
+  if(!root||!modal||root.dataset.globePreviewReady==='true')return;
+  root.dataset.globePreviewReady='true';
+  const guide=root.querySelector('[data-mosaic-panel="globes-guide"]');
+  const close=modal.querySelector('.mta-preview-close');
+  function hide(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+  function show(card,number){
+   const lamp=card.querySelector('.mosaic-lamp-photo img');
+   const guideCards=guide?Array.from(guide.querySelectorAll('.mosaic-lamp-card')):[];
+   const globeCard=guideCards.find((item,index)=>{const title=item.querySelector('h3')?.textContent||'';return title.trim()==='Globe '+number||index===Number(number)-1;});
+   const globe=globeCard?.querySelector('.mosaic-lamp-photo img');
+   if(!lamp||!globe){alert('The selected globe image is not available in the guide yet.');return;}
+   modal.querySelector('.mta-preview-lamp-image').src=lamp.currentSrc||lamp.src;
+   modal.querySelector('.mta-preview-globe-image').src=globe.currentSrc||globe.src;
+   modal.querySelector('.mta-preview-lamp-name').textContent=(card.querySelector('.mosaic-lamp-info h3')?.textContent||'Your lamp').trim();
+   modal.querySelector('.mta-preview-globe-name').textContent='Globe '+number;
+   modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+  }
+  root.querySelectorAll('.mosaic-category-panel:not([data-mosaic-panel="globes-guide"]) .mosaic-lamp-card').forEach(card=>{
+   const select=card.querySelector('.mta-globe-select');
+   const info=card.querySelector('.mosaic-lamp-info');
+   if(!select||!info||info.querySelector('.mta-preview-button'))return;
+   const button=document.createElement('button');
+   button.type='button';button.className='mta-preview-button';button.textContent='Preview My Lamp';
+   button.addEventListener('click',()=>{if(!select.value){select.focus();alert('Please choose a globe number first.');return;}show(card,select.value);});
+   const order=info.querySelector('a.wa');
+   info.insertBefore(button,order||null);
+  });
+  close.addEventListener('click',hide);
+  modal.addEventListener('click',event=>{if(event.target===modal)hide();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('is-open'))hide();});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+
+<style id="mta-live-globe-composite-style">
+#mta-live-globe-modal{position:fixed;inset:0;z-index:21000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,18,30,.82)}
+#mta-live-globe-modal.is-open{display:flex}
+#mta-live-globe-modal .live-dialog{position:relative;width:min(760px,100%);max-height:94vh;overflow:auto;background:#fffdf8;border:1px solid #d6a84d;border-radius:18px;padding:18px;box-shadow:0 22px 70px #0007}
+#mta-live-globe-modal .live-close{position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#102f50;color:#fff;font-size:23px;cursor:pointer}
+#mta-live-globe-modal h2{text-align:center;color:#102f50;font:700 24px Georgia,serif;margin:4px 44px 5px}
+#mta-live-globe-modal .live-caption{text-align:center;color:#756b5b;font-size:13px;margin:0 0 12px}
+#mta-live-globe-modal .live-stage{position:relative;width:min(100%,560px);margin:auto;line-height:0}
+#mta-live-globe-modal .live-stage>img{display:block;width:100%;height:auto;border-radius:10px}
+#mta-live-globe-modal .live-texture{display:none!important}
+#mta-live-globe-modal .live-note{text-align:center;font-size:12px;line-height:1.5;color:#766d60;margin:12px 5px 0}
+#mosaic-lamps [data-mosaic-panel="table-lamps"] .mta-live-preview-button{display:block;width:100%;margin:9px 0;padding:12px 14px;border:1px solid #c99a3e;border-radius:24px;background:#102f50;color:#fff;font-weight:700;cursor:pointer}
+@media(max-width:560px){#mta-live-globe-modal .live-dialog{padding:14px}#mta-live-globe-modal h2{font-size:20px}}
+</style>
+<div id="mta-live-globe-modal" aria-hidden="true">
+ <div class="live-dialog" role="dialog" aria-modal="true" aria-labelledby="mta-live-title">
+  <button type="button" class="live-close" aria-label="Close">×</button>
+  <h2 id="mta-live-title">Your Mosaic Lamp</h2>
+  <p class="live-caption">Live preview with your selected Globe</p>
+  <div class="live-stage"><img class="live-lamp" alt="Mosaic lamp with selected globe"><img class="live-texture" alt="" aria-hidden="true"></div>
+  <p class="live-note">Preview concept: the selected globe texture is fitted over the lamp's glass shade. Final handmade glass placement may vary slightly.</p>
+ </div>
+</div>
+<script id="mta-first-lamp-live-composite">
+(function(){
+ function init(){
+  const root=document.getElementById('mosaic-lamps');
+  const modal=document.getElementById('mta-live-globe-modal');
+  if(!root||!modal||root.dataset.firstLampCompositeReady==='true')return;
+  root.dataset.firstLampCompositeReady='true';
+  const panel=root.querySelector('[data-mosaic-panel="table-lamps"]');
+  const card=panel?.querySelector('.mosaic-lamp-card');
+  const select=card?.querySelector('.mta-globe-select');
+  const lamp=card?.querySelector('.mosaic-lamp-photo img');
+  const guide=root.querySelector('[data-mosaic-panel="globes-guide"]');
+  const sheets=guide?Array.from(guide.querySelectorAll('.mosaic-lamp-card img')):[];
+  const button=card?.querySelector('.mta-preview-button');
+  if(!card||!select||!lamp||sheets.length<3||!button)return;
+  const liveButton=button.cloneNode(true);
+  liveButton.className='mta-live-preview-button';
+  liveButton.textContent='Preview My Lamp';
+  button.replaceWith(liveButton);
+  const texture=modal.querySelector('.live-texture');
+  const lampPreview=modal.querySelector('.live-lamp');
+  let activeUrl='';
+  function makeGlobeTexture(number){
+   return new Promise((resolve,reject)=>{
+    const sheetIndex=Math.floor((number-1)/18),cellIndex=(number-1)%18,source=sheets[sheetIndex];
+    if(!source){reject(new Error('Globe sheet unavailable'));return;}
+    const sheet=new Image();sheet.crossOrigin='anonymous';
+    sheet.onload=()=>{
+     try{
+      const cols=3,rows=6,cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/rows;
+      const col=cellIndex%cols,row=Math.floor(cellIndex/cols);
+      const sx=col*cw+cw*.025,sy=row*ch+ch*.025,sw=cw*.95,sh=ch*.95;
+      const cell=document.createElement('canvas');cell.width=360;cell.height=300;
+      const cc=cell.getContext('2d',{willReadFrequently:true});cc.drawImage(sheet,sx,sy,sw,sh,0,0,360,300);
+      // Geometric globe-only mask: remove the wooden square corners without color-keying the glass.
+      // Color-keying was damaging warm reds, browns and gold mosaic pieces.
+      const mask=document.createElement('canvas');mask.width=360;mask.height=300;
+      const mc=mask.getContext('2d');
+      // Extract a wide oval matching the lamp's original glass-shade proportions.
+      mc.save();mc.beginPath();mc.ellipse(180,150,177,107,0,0,Math.PI*2);mc.clip();
+      mc.drawImage(cell,0,0);mc.restore();
+      // Preserve the original shade's approximately 1.66:1 width-to-height ratio.
+      const crop=document.createElement('canvas');crop.width=354;crop.height=214;
+      crop.getContext('2d').drawImage(mask,3,43,354,214,0,0,354,214);
+      const base=new Image();base.crossOrigin='anonymous';
+      base.onload=()=>{
+       const out=document.createElement('canvas');out.width=base.naturalWidth;out.height=base.naturalHeight;
+       const ctx=out.getContext('2d');ctx.drawImage(base,0,0);
+       // Cover only the original glass globe, leaving the brass collars and lamp base untouched.
+       // Replace the complete original glass shade: wider bounds remove the old-glass rim,
+       // while the brass collars above and below remain visible.
+       // Calibrated to the visible original-globe boundary in this lamp photo.
+       // Match the full original glass shade: its visible bounds are about 38% of
+       // the photo width and 23% of its height. Slightly generous bounds remove the
+       // old mosaic rim while staying clear of the upper and lower brass collars.
+       const x=base.naturalWidth*.317,y=base.naturalHeight*.302,gw=base.naturalWidth*.382,gh=base.naturalHeight*.235;
+       // Apply the extra lower extension only to the white-background globe sheet
+       // (references 19–35). Keep the wooden-background sheets unchanged.
+       const extraWhiteSheetStretch=sheetIndex===1;
+       const fullH=extraWhiteSheetStretch?gh*1.16:gh;
+       ctx.save();
+       if(extraWhiteSheetStretch){
+        // Apply the oval mask and lower extension only to white-background references 19–35.
+        ctx.beginPath();ctx.ellipse(x+gw*.5,y+fullH*.5,gw*.5,fullH*.5,0,0,Math.PI*2);ctx.clip();
+       }else{
+        // Preserve the original crop behavior for wooden-background globe sheets.
+        ctx.beginPath();ctx.rect(x,y,gw,gh);ctx.clip();
+       }
+       // Keep the backing tone inside the globe silhouette; never leave a brown square.
+       const bg=ctx.createRadialGradient(x+gw*.48,y+fullH*.3,gw*.04,x+gw*.5,y+fullH*.5,gw*.62);
+       bg.addColorStop(0,'#bda985');bg.addColorStop(.75,'#806747');bg.addColorStop(1,'#463729');
+       ctx.fillStyle=bg;ctx.fillRect(x,y,gw,fullH);
+       ctx.drawImage(crop,0,0,crop.width,crop.height*.5,x,y,gw,gh*.5);
+       ctx.drawImage(crop,0,crop.height*.5,crop.width,crop.height*.5,
+         x,y+gh*.5,gw,extraWhiteSheetStretch?fullH-gh*.5:gh*.59);
+       ctx.restore();
+       resolve(out.toDataURL('image/png'));
+      };
+      base.onerror=reject;base.src=lamp.currentSrc||lamp.src;
+     }catch(e){reject(e);}
+    };
+    sheet.onerror=reject;sheet.src=source.currentSrc||source.src;
+   });
+  }
+  function close(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
+  liveButton.addEventListener('click',async()=>{
+   const number=Number(select.value);
+   if(!number){select.focus();alert('Please choose a globe number first.');return;}
+   try{
+    liveButton.disabled=true;liveButton.textContent='Preparing your lamp…';
+    const url=await makeGlobeTexture(number);
+    activeUrl=url;lampPreview.src=url;texture.style.display='none';
+    modal.querySelector('#mta-live-title').textContent='Your Mosaic Lamp — Globe '+number;
+    modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
+   }catch(e){alert('This globe image could not be prepared. Please try again.');}
+   finally{liveButton.disabled=false;liveButton.textContent='Preview My Lamp';}
+  });
+  modal.querySelector('.live-close').addEventListener('click',close);
+  modal.addEventListener('click',e=>{if(e.target===modal)close();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open'))close();});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
+<style id="mta-basket-match-language">
+/* Match the basket control's dimensions and finish to the language selector */
+.header .icons #mta-basket-header{
+  padding:7px 10px!important;min-height:34px!important;height:34px!important;
+  border:1px solid #e1d2b7!important;border-radius:18px!important;
+  font-size:13px!important;line-height:18px!important;box-shadow:none!important;
+  margin:0!important;align-self:center!important;
+}
+.header .icons .mta-basket-count{
+  min-width:16px!important;height:16px!important;margin-left:4px!important;
+  font-size:10px!important;line-height:16px!important;
+}
+@media(max-width:520px){
+  .header .icons #mta-basket-header{padding:7px 10px!important;font-size:13px!important}
+}
+</style>
+
+<style id="mta-floor-globe-menu-styles">
+#mosaic-lamps .mta-floor-globe-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
+#mosaic-lamps .mta-floor-globe-menu button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;min-height:112px;padding:17px;background:#fffdf8;border:1px solid #e5d6bb;border-radius:14px;color:#17334a;text-align:left;cursor:pointer;box-shadow:0 5px 16px #33210b0d}
+#mosaic-lamps .mta-floor-globe-menu button span{font-size:22px}
+#mosaic-lamps .mta-floor-globe-menu button strong{font-size:16px}
+#mosaic-lamps .mta-floor-globe-menu button small{font-size:12px;color:#777064}
+#mosaic-lamps .mta-floor-globe-category[hidden]{display:none!important}
+#mosaic-lamps .mta-floor-back{display:inline-block;margin:4px 0 16px;padding:9px 16px;border:1px solid #d6a84d;border-radius:22px;background:#102f50;color:#fff;font-weight:700;cursor:pointer}
+#mosaic-lamps .mta-floor-coming{padding:24px;text-align:center;color:#70685c;background:#fffdf8;border:1px solid #eadcc2;border-radius:12px}
+@media(max-width:760px){#mosaic-lamps .mta-floor-globe-menu{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#mosaic-lamps .mta-floor-globe-menu button{min-height:100px;padding:13px}}
+</style>
+<script id="mta-floor-globe-navigation">
+(function(){
+function init(){
+const root=document.getElementById("mosaic-lamps");
+const panel=root&&root.querySelector('[data-mosaic-panel="floor-lamps"]');
+if(!panel||panel.dataset.floorGlobeMenuReady==="true")return;
+panel.dataset.floorGlobeMenuReady="true";
+const menu=panel.querySelector("#mta-floor-globe-menu");
+const categories=[...panel.querySelectorAll(".mta-floor-globe-category")];
+function showMenu(){menu.hidden=false;categories.forEach(x=>x.hidden=true);}
+menu.addEventListener("click",e=>{
+const b=e.target.closest("button[data-floor-open]");
+if(!b)return;
+const chosen=categories.find(x=>x.dataset.floorCategory===b.dataset.floorOpen);
+if(!chosen)return;
+menu.hidden=true;categories.forEach(x=>x.hidden=x!==chosen);
+chosen.scrollIntoView({behavior:"smooth",block:"start"});
+});
+panel.addEventListener("click",e=>{if(e.target.closest(".mta-floor-back"))showMenu();});
+showMenu();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
+})();
+</script>
+<script id="mta-three-globe-price-sync">
+(function(){
+  function init(){
+    const root=document.querySelector('#mosaic-lamps [data-mosaic-panel="ceiling-lamps"]');
+    if(!root || root.dataset.threeGlobePriceSyncReady==='true') return;
+    root.dataset.threeGlobePriceSyncReady='true';
+
+    function updateCard(card){
+      if(!card) return;
+      const select=card.querySelector('.mta-three-globe-size');
+      const price=card.querySelector('.mta-three-globe-price');
+      const order=card.querySelector('a.wa');
+      if(!select || !price || !order) return;
+
+      const option=select.options[select.selectedIndex];
+      if(!option) return;
+      const globeOption=(option.value || option.textContent).trim();
+      const optionDetails=option.textContent.trim();
+      const amount=option.getAttribute('data-price') || '';
+      const product=(card.querySelector('h3')?.textContent || 'Handmade Mosaic Three-Globe Ceiling Lamp').trim();
+
+      if(amount) price.textContent='$'+amount;
+
+      const message=[
+        'Hello MTA Istanbul, I would like to order:',
+        'Product: '+product,
+        'Globe Size / Option: '+globeOption,
+        'Selected Option: '+optionDetails,
+        'Price: $'+amount,
+        'Quantity: '+(card.querySelector('.mta-product-quantity input')?.value || '1'),
+        'Total: $'+(Number(amount)*Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*(Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1)))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*(Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1)))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*quantity).toFixed(2)+(quantity>1?' ('+quantity+' pcs)':'');
+
+      const message=[
+        'Hello MTA Istanbul, I would like to order:',
+        'Product: '+product,
+        'Globe Size / Option: '+globeOption,
+        'Selected Option: '+optionDetails,
+        'Price: $'+amount,
+        'Quantity: '+(card.querySelector('.mta-product-quantity input')?.value || '1'),
+        'Total: $'+(Number(amount)*Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*(Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1)))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++(Number(amount)*(Math.max(1,Number(card.querySelector('.mta-product-quantity input')?.value || 1)))).toFixed(2)
+      ].join('\n');
+
+      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    }
+
+    const card=root.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"] .mosaic-lamp-card');
+    if(card){
+      updateCard(card);
+      const select=card.querySelector('.mta-three-globe-size');
+      if(select){
+        select.addEventListener('change',function(){ updateCard(card); });
+      }
+      const order=card.querySelector('a.wa');
+      if(order){
+        order.addEventListener('click',function(){ updateCard(card); });
+      }
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>
+</body>
+</html>
++total+(count>1?' ('+count+' pcs)':'');
+      } else {
+        priceElement.textContent=details.price;
+      }
+    }
+    function syncVariant(){
+      const details=selectedDetails();
+      updateDisplayedTotal();
+      if(selector||threeGlobeSelector){
+        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I would like to order: '+details.name+' | Unit price: '+details.price+' | Quantity: '+readQty());
       } else if(globeSelector){
         link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I would like to order: '+details.name+' | Quantity: '+readQty()+' | Please confirm price.');
       }
