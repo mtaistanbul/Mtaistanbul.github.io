@@ -1007,25 +1007,10 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
     if(changed) category.classList.add('mta-independent-lamp-layout');
     return changed;
   }
-  function start(){
-    splitThreeGlobeDesigns();
-    const panel=document.querySelector('#mosaic-lamps [data-mosaic-panel="ceiling-lamps"]');
-    const category=panel&&panel.querySelector('.mta-ceiling-globe-category[data-ceiling-category="three"]');
-    if(!category) return;
-    const observer=new MutationObserver(function(){
-      splitThreeGlobeDesigns();
-      if(!category.querySelector('.mta-ceiling-photo-pair')) observer.disconnect();
-    });
-    observer.observe(category,{childList:true,subtree:true});
-    window.addEventListener('load',function(){
-      splitThreeGlobeDesigns();
-      if(!category.querySelector('.mta-ceiling-photo-pair')) observer.disconnect();
-    },{once:true});
-  }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
-  else start();
+  // Run immediately after the ceiling markup is parsed, before basket controls are attached.
+  // This lets every independent lamp receive its own working quantity and basket handlers.
+  splitThreeGlobeDesigns();
 })();
-</script>
 <style id="mta-ceiling-globe-menu-styles">
 #mosaic-lamps .mta-ceiling-globe-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
 #mosaic-lamps .mta-ceiling-globe-menu button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;min-height:112px;padding:17px;background:#fffdf8;border:1px solid #e5d6bb;border-radius:14px;color:#17334a;text-align:left;cursor:pointer;box-shadow:0 5px 16px #33210b0d}
