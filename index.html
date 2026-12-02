@@ -999,9 +999,7 @@ data-floor-category="four" hidden><button type="button" class="mta-floor-back">�
     <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0031.jpg" alt="MTA Istanbul handmade five-globe mosaic floor lamp – product photo 3" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
     <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0033.jpg" alt="MTA Istanbul handmade five-globe mosaic floor lamp – product photo 4" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
     <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0035.jpg" alt="MTA Istanbul handmade five-globe mosaic floor lamp – product photo 5" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
-    <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0037.jpg" alt="MTA Istanbul handmade five-globe mosaic floor lamp – product photo 6" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
-    <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0039.jpg" alt="MTA Istanbul handmade five-globe mosaic floor lamp – product photo 7" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
-  </div>
+</div>
   <div class="mosaic-lamp-info">
     <h3>MTA Istanbul – Handmade Five-Globe Mosaic Glass Floor Lamp</h3>
     <p class="mosaic-lamp-description">Bring vibrant Turkish-inspired artistry into your home with this elegant Bohemian floor lamp. It features five individually handcrafted multicolour mosaic glass globes set on a vintage-style bronze-finish base. The warm, colourful light creates a welcoming atmosphere and makes a striking accent for living rooms, bedrooms, offices and reading corners. A distinctive decorative piece and a thoughtful gift for lovers of handcrafted design.</p>
@@ -2814,7 +2812,69 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </html>+total.toFixed(2).replace(/\\.00$/,'')+(qty>1?' ('+qty+' pcs)':'');
    const product=(card.querySelector('h3')?.textContent||'MTA Istanbul Three-Globe Mosaic Floor Lamp').trim();
    const message=['Hello MTA Istanbul, I would like to order:','Product: '+product,'Globe Size / Option: '+(option?.textContent.trim()||''),'Unit Price: 
-<div class="mta-floor-globe-category" data-floor-category="four" hidden><button type="button" class="mta-floor-back">← Back to Globe Options</button><div class="section-title"><h2>Four Globes</h2></div><p class="mta-floor-coming">New four globes floor lamp designs are coming soon. Please contact MTA Istanbul for availability.</p></div>
+<div class="mta-floor-globe-category" data-floor-category="four" hidden>
+<button type="button" class="mta-floor-back">← Back to Globe Options</button>
+<div class="section-title"><h2>Four Globes</h2></div>
+<div class="mosaic-lamp-grid"><article class="mosaic-lamp-card">
+  <div class="mta-floor-four-gallery" style="display:grid;grid-template-columns:1fr;gap:14px;max-width:760px;margin:0 auto;">
+    <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0037.jpg" alt="MTA Istanbul handmade four-globe mosaic floor lamp – Design 1" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
+    <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0039.jpg" alt="MTA Istanbul handmade four-globe mosaic floor lamp – Design 2" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
+  </div>
+  <div class="mosaic-lamp-info">
+    <h3>MTA Istanbul – Handmade Four-Globe Mosaic Glass Floor Lamp</h3>
+    <p class="mosaic-lamp-description">Bring vibrant Turkish-inspired artistry into your home with this elegant Bohemian floor lamp. It features five individually handcrafted multicolour mosaic glass globes set on a vintage-style bronze-finish base. The warm, colourful light creates a welcoming atmosphere and makes a striking accent for living rooms, bedrooms, offices and reading corners. A distinctive decorative piece and a thoughtful gift for lovers of handcrafted design.</p>
+    <button class="mosaic-spec-toggle" type="button" aria-expanded="false">View Specifications</button>
+    <div class="mosaic-spec-panel" hidden><ul class="mosaic-lamp-specs">
+      <li><strong>Finish:</strong> Bronze-finish base with handmade mosaic glass globes</li>
+      <li><strong>Base Material:</strong> Bronze</li>
+      <li><strong>Globe Shade:</strong> Multicolour glass</li>
+      <li><strong>Number of Globes:</strong> 4</li>
+      <li><strong>Bulb Base:</strong> E12 (US candelabra standard)</li>
+      <li><strong>Bulb Sockets:</strong> 4</li>
+      <li><strong>Dimensions:</strong> 11.5&quot; D × 11.5&quot; W × 35&quot; H (approx. 29.2 × 29.2 × 89 cm)</li>
+      <li><strong>Globe Diameter:</strong> Depends on selected option; No.3 uses 6.5&quot; (16.5 cm) per globe.</li>
+      <li><strong>Switch:</strong> ON/OFF switch</li>
+      <li><strong>Assembly:</strong> Ready to assemble; easy-to-follow instructions included</li>
+      <li><strong>Power Cord:</strong> UL/CE-certified cord, as supplied by the manufacturer</li>
+    </ul><p class="mosaic-lamp-gift">Carefully packaged and designed for straightforward assembly without special tools. Bulbs are not specified as included.</p></div>
+
+    <div class="mta-globe-price-choice" style="margin:14px 0;padding:14px;border:1px solid #eadcc2;border-radius:12px;background:rgba(255,255,255,.75);text-align:left;">
+      <label style="display:block;margin-bottom:8px;font-weight:700;color:#18304a;">Choose Globe Size &amp; Price</label>
+      <select class="mta-three-globe-size" aria-label="Choose globe size and price" style="width:100%;padding:11px;border:1px solid #d6a84d;border-radius:9px;background:#fff;color:#18304a;font-size:15px;">
+        <option value="No.2" data-price="200">No.2 — $200</option>
+        <option value="No.3" data-price="250">No.3 — 3 × 6.5 inches — $250</option>
+      </select>
+      <p style="margin:10px 0 0;color:#9a6c20;font-size:20px;font-weight:700;"><span class="mta-three-globe-price">Total: $200</span></p>
+    </div>
+    <a class="wa" href="https://wa.me/905344921008?text=Hello%20MTA%20Istanbul%2C%20I%20am%20interested%20in%20the%20Handmade%20Mosaic%20Floor%20Lamp.%20Please%20share%20the%20price%20and%20details.">Order via WhatsApp</a>
+  </div>
+</article></div>
+</div>
+<script id="mta-floor-four-globe-independent-cards">
+(function(){
+ const category=document.querySelector('#mosaic-lamps [data-floor-category="four"]');
+ if(!category||category.dataset.independentCardsReady==='true')return;
+ const original=category.querySelector('.mosaic-lamp-grid > .mosaic-lamp-card');
+ const gallery=original&&original.querySelector('.mta-floor-four-gallery');
+ if(!original||!gallery)return;
+ const photos=Array.from(gallery.querySelectorAll('.mosaic-lamp-photo'));
+ if(!photos.length)return;
+ const grid=original.parentElement;
+ const cards=photos.map((photo,index)=>{
+  const card=original.cloneNode(true);
+  const single=photo.cloneNode(true);
+  card.querySelector('.mta-floor-four-gallery').replaceWith(single);
+  const h=card.querySelector('h3');
+  if(h)h.textContent='MTA Istanbul – Handmade Four-Globe Mosaic Floor Lamp — Design '+(index+1);
+  const img=single.querySelector('img');
+  if(img)img.alt='Handmade four-globe mosaic floor lamp — Design '+(index+1);
+  card.dataset.floorFourDesign=String(index+1);
+  return card;
+ });
+ original.remove();cards.forEach(card=>grid.appendChild(card));
+ category.dataset.independentCardsReady='true';
+})();
+</script><p class="mta-floor-coming">New four globes floor lamp designs are coming soon. Please contact MTA Istanbul for availability.</p></div>
 <div class="mta-floor-globe-category" data-floor-category="five" hidden><button type="button" class="mta-floor-back">← Back to Globe Options</button><div class="section-title"><h2>Five Globes</h2></div><div class="mosaic-lamp-grid"><article class="mosaic-lamp-card">
   <div class="mta-floor-five-gallery" style="display:grid;grid-template-columns:1fr;gap:14px;max-width:760px;margin:0 auto;">
     <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0029(1).jpg" alt="MTA Istanbul handmade five-globe mosaic floor lamp – product photo 1" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
