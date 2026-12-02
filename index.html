@@ -812,10 +812,12 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
   <article class="mosaic-lamp-card"><div class="mosaic-lamp-photo"><img src="/1795783721895.jpg" alt="Handmade Turkish mosaic glass globe on a wooden background" loading="lazy"></div><div class="mosaic-lamp-info"><h3>Globe 3</h3><p class="mosaic-lamp-description">Choose this handmade Turkish glass globe by its reference number when ordering any mosaic lamp.</p></div></article>
 </div></div>
 <style id="mta-ceiling-lamp-paired-images">
-#mosaic-lamps [data-mosaic-panel="ceiling-lamps"] .mta-ceiling-photo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch}
+/* Ceiling lamp products are displayed one per row, never side by side. */
+#mosaic-lamps [data-mosaic-panel="ceiling-lamps"] .mosaic-lamp-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:760px;margin:30px auto 0}
+#mosaic-lamps [data-mosaic-panel="ceiling-lamps"] .mosaic-lamp-card{min-width:0;width:100%}
+#mosaic-lamps [data-mosaic-panel="ceiling-lamps"] .mta-ceiling-photo-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch}
 #mosaic-lamps [data-mosaic-panel="ceiling-lamps"] .mta-ceiling-photo-pair .mosaic-lamp-photo{min-width:0;aspect-ratio:1/1;overflow:hidden;border-radius:10px;background:#f7f3eb}
 #mosaic-lamps [data-mosaic-panel="ceiling-lamps"] .mta-ceiling-photo-pair .mosaic-lamp-photo img{width:100%;height:100%;object-fit:contain;display:block}
-#mosaic-lamps [data-mosaic-panel="ceiling-lamps"] .mosaic-lamp-card{min-width:0}
 </style>
 <div class="mosaic-category-panel" data-mosaic-panel="ceiling-lamps" hidden>
 <button type="button" class="mosaic-sub-back">← Back to Mosaic collections</button>
