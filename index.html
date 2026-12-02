@@ -798,6 +798,31 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
     <a class="wa" href="https://wa.me/905344921008?text=Hello%20MTA%20Istanbul%2C%20I%20am%20interested%20in%20the%20Handmade%20Mosaic%20Floor%20Lamp.%20Please%20share%20the%20price%20and%20details.">Order via WhatsApp</a>
   </div>
 </article></div></div>
+<script id="mta-floor-five-globe-independent-cards">
+(function(){
+ const category=document.querySelector('#mosaic-lamps [data-floor-category="five"]');
+ if(!category||category.dataset.independentCardsReady==='true')return;
+ const original=category.querySelector('.mosaic-lamp-grid > .mosaic-lamp-card');
+ const gallery=original&&original.querySelector('.mta-floor-five-gallery');
+ if(!original||!gallery)return;
+ const photos=Array.from(gallery.querySelectorAll('.mosaic-lamp-photo'));
+ if(!photos.length)return;
+ const grid=original.parentElement;
+ const cards=photos.map((photo,index)=>{
+  const card=original.cloneNode(true);
+  const single=photo.cloneNode(true);
+  card.querySelector('.mta-floor-five-gallery').replaceWith(single);
+  const h=card.querySelector('h3');
+  if(h)h.textContent='MTA Istanbul – Handmade Five-Globe Mosaic Floor Lamp — Design '+(index+1);
+  const img=single.querySelector('img');
+  if(img)img.alt='Handmade five-globe mosaic floor lamp — Design '+(index+1);
+  card.dataset.floorFiveDesign=String(index+1);
+  return card;
+ });
+ original.remove();cards.forEach(card=>grid.appendChild(card));
+ category.dataset.independentCardsReady='true';
+})();
+</script>
 <div class="mta-floor-globe-category" data-floor-category="seven" hidden>
 <button type="button" class="mta-floor-back">← Back to Globe Options</button>
 <div class="section-title"><h2>Seven Globes</h2><p>Handmade seven-globe mosaic floor lamp — explore the available colour designs.</p></div>
@@ -2531,41 +2556,28 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 <script id="mta-floor-five-globe-price-sync">
 (function(){
-  function init(){
-    const card=document.querySelector('#mosaic-lamps [data-floor-category="five"] .mosaic-lamp-card');
-    if(!card || card.dataset.floorFivePriceReady==='true') return;
-    card.dataset.floorFivePriceReady='true';
-    const select=card.querySelector('.mta-three-globe-size');
-    const price=card.querySelector('.mta-three-globe-price');
-    const order=card.querySelector('a.wa');
-    if(!select || !price || !order) return;
-    const quantityInput=()=>card.querySelector('.mta-product-quantity input');
-    function update(){
-      const option=select.options[select.selectedIndex];
-      const unit=Number(option?.dataset.price||0);
-      const rawQty=Number(quantityInput()?.value||1);
-      const qty=Number.isFinite(rawQty)&&rawQty>0?Math.min(999,Math.floor(rawQty)):1;
-      const total=unit*qty;
-      price.textContent='Total: $'+total.toFixed(2)+(qty>1?' ('+qty+' pcs)':'');
-      const message=[
-        'Hello MTA Istanbul, I would like to order:',
-        'Product: '+(card.querySelector('h3')?.textContent.trim()||'MTA Istanbul Five-Globe Mosaic Floor Lamp'),
-        'Globe Size / Option: '+(option?.textContent.trim()||''),
-        'Unit Price: $'+unit.toFixed(2),
-        'Quantity: '+qty,
-        'Total Price: $'+total.toFixed(2)
-      ].join('\n');
-      order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
-    }
-    select.addEventListener('change',update);
-    card.addEventListener('input',event=>{if(event.target.matches('.mta-product-quantity input')) update();});
-    card.addEventListener('change',event=>{if(event.target.matches('.mta-product-quantity input')) update();});
-    card.addEventListener('click',event=>{if(event.target.closest('.mta-product-quantity button')) setTimeout(update,0);});
-    order.addEventListener('click',update);
-    update();
+ function init(){
+  const category=document.querySelector('#mosaic-lamps [data-floor-category="five"]');
+  if(!category||category.dataset.floorFivePriceReady==='true')return;
+  category.dataset.floorFivePriceReady='true';
+  function update(card){
+   if(!card)return;
+   const select=card.querySelector('.mta-three-globe-size'),price=card.querySelector('.mta-three-globe-price'),order=card.querySelector('a.wa');
+   if(!select||!price||!order)return;
+   const option=select.options[select.selectedIndex],unit=Number(option?.dataset.price||0);
+   const raw=Number(card.querySelector('.mta-product-quantity input')?.value||1);
+   const qty=Number.isFinite(raw)&&raw>0?Math.min(999,Math.floor(raw)):1,total=unit*qty;
+   price.textContent='Total: $'+total.toFixed(2)+(qty>1?' ('+qty+' pcs)':'');
+   const product=(card.querySelector('h3')?.textContent||'MTA Istanbul Five-Globe Mosaic Floor Lamp').trim();
+   const message=['Hello MTA Istanbul, I would like to order:','Product: '+product,'Globe Size / Option: '+(option?.textContent.trim()||''),'Unit Price: $'+unit.toFixed(2),'Quantity: '+qty,'Total Price: $'+total.toFixed(2)].join('\\n');
+   order.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
-  else init();
+  category.querySelectorAll('.mosaic-lamp-card').forEach(update);
+  category.addEventListener('input',e=>{if(e.target.matches('.mta-product-quantity input'))update(e.target.closest('.mosaic-lamp-card'));});
+  category.addEventListener('change',e=>{if(e.target.matches('.mta-three-globe-size,.mta-product-quantity input'))update(e.target.closest('.mosaic-lamp-card'));});
+  category.addEventListener('click',e=>{const card=e.target.closest('.mosaic-lamp-card');if(card&&e.target.closest('a.wa'))update(card);});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
 </script>
 <style id="mta-remove-lamp-preview-controls">
