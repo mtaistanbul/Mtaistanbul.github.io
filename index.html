@@ -972,29 +972,50 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 (function(){
   function splitCeilingPhotos(){
     const panel=document.querySelector('#mosaic-lamps [data-mosaic-panel="ceiling-lamps"]');
-    if(!panel || panel.dataset.individualPhotosReady==='true') return;
-    panel.dataset.individualPhotosReady='true';
-    panel.querySelectorAll('.mosaic-lamp-card').forEach(function(card){
-      const photoGroup=Array.from(card.children).find(function(el){return el.classList.contains('mta-ceiling-photo-pair');});
-      const info=Array.from(card.children).find(function(el){return el.classList.contains('mosaic-lamp-info');});
+    if(!panel) return false;
+    let changed=false;
+    panel.querySelectorAll('.mosaic-lamp-card:not(.mta-independent-processed)').forEach(function(card){
+      const photoGroup=card.querySelector(':scope > .mta-ceiling-photo-pair');
+      const info=card.querySelector(':scope > .mosaic-lamp-info');
       if(!photoGroup || !info) return;
-      const photos=Array.from(photoGroup.children).filter(function(el){return el.classList.contains('mosaic-lamp-photo');});
+      const photos=Array.from(photoGroup.querySelectorAll(':scope > .mosaic-lamp-photo'));
       if(!photos.length) return;
       const fragment=document.createDocumentFragment();
       photos.forEach(function(photo,index){
         const individualCard=document.createElement('article');
         individualCard.className='mosaic-lamp-card mta-independent-lamp-card';
-        individualCard.appendChild(photo.cloneNode(true));
+        const individualPhoto=photo.cloneNode(true);
+        individualPhoto.querySelector('img')?.setAttribute('alt',(individualPhoto.querySelector('img')?.getAttribute('alt')||'Mosaic ceiling lamp')+' — individual product image');
+        individualCard.appendChild(individualPhoto);
         const individualInfo=info.cloneNode(true);
         individualInfo.dataset.photoIndex=String(index+1);
         individualCard.appendChild(individualInfo);
         fragment.appendChild(individualCard);
       });
       card.replaceWith(fragment);
+      changed=true;
     });
+    if(changed) panel.classList.add('mta-independent-lamp-layout');
+    return changed;
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',splitCeilingPhotos,{once:true});
-  else splitCeilingPhotos();
+  function start(){
+    const panel=document.querySelector('#mosaic-lamps [data-mosaic-panel="ceiling-lamps"]');
+    if(!panel) return;
+    splitCeilingPhotos();
+    if(panel.querySelector('.mta-ceiling-photo-pair')){
+      const observer=new MutationObserver(function(){
+        if(splitCeilingPhotos() && !panel.querySelector('.mta-ceiling-photo-pair')) observer.disconnect();
+      });
+      observer.observe(panel,{childList:true,subtree:true});
+      window.addEventListener('load',function(){
+        splitCeilingPhotos();
+        if(!panel.querySelector('.mta-ceiling-photo-pair')) observer.disconnect();
+      },{once:true});
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
+  else start();
+  window.addEventListener('load',splitCeilingPhotos,{once:true});
 })();
 </script>
 <style id="mta-ceiling-globe-menu-styles">
