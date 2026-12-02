@@ -2175,23 +2175,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
   else initMosaicNavigation();
 })();
 </script>
-<style id="mta-globe-preview-styles">
-#mta-globe-preview-modal{position:fixed;inset:0;z-index:20000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,20,32,.78)}
-#mta-globe-preview-modal.is-open{display:flex}
-#mta-globe-preview-modal .mta-preview-dialog{position:relative;width:min(920px,100%);max-height:92vh;overflow:auto;background:#fffdf8;border:1px solid #d6a84d;border-radius:18px;padding:22px;box-shadow:0 22px 70px #0006}
-#mta-globe-preview-modal .mta-preview-close{position:absolute;top:12px;right:14px;border:0;background:#102f50;color:white;width:36px;height:36px;border-radius:50%;font-size:22px;cursor:pointer}
-#mta-globe-preview-modal h2{margin:0 42px 6px 0;text-align:center;font:700 26px Georgia,serif;color:#102f50}
-#mta-globe-preview-modal .mta-preview-note{text-align:center;color:#70685c;font-size:13px;margin:0 0 18px}
-#mta-globe-preview-modal .mta-preview-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-#mta-globe-preview-modal .mta-preview-item{min-width:0;background:#f4ecdf;border:1px solid #e5d5b8;border-radius:13px;padding:12px;text-align:center}
-#mta-globe-preview-modal .mta-preview-item img{width:100%;height:300px;object-fit:contain;background:#fff;border-radius:9px}
-#mta-globe-preview-modal .mta-preview-item strong{display:block;margin:10px 0 2px;color:#18304a}
-#mta-globe-preview-modal .mta-preview-caption{font-size:12px;color:#71695d}
-#mta-globe-preview-modal .mta-preview-disclaimer{margin:15px 0 0;padding:10px 12px;border-radius:9px;background:#f7f3e9;color:#6b6255;font-size:12px;line-height:1.5;text-align:center}
-#mosaic-lamps .mta-preview-button{display:block;width:100%;margin:9px 0;padding:11px 14px;border:1px solid #d6a84d;border-radius:24px;background:#f7f3e9;color:#102f50;font-weight:700;font-size:13px;cursor:pointer}
-#mosaic-lamps .mta-preview-button:hover{background:#efe3c9}
-@media(max-width:600px){#mta-globe-preview-modal .mta-preview-dialog{padding:16px}#mta-globe-preview-modal .mta-preview-pair{grid-template-columns:1fr}#mta-globe-preview-modal .mta-preview-item img{height:220px}#mta-globe-preview-modal h2{font-size:21px}}
-</style>
+
 <div id="mta-globe-preview-modal" aria-hidden="true">
  <div class="mta-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="mta-preview-title">
   <button type="button" class="mta-preview-close" aria-label="Close preview">×</button>
@@ -2204,61 +2188,10 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
   <p class="mta-preview-disclaimer">This preview shows your chosen lamp together with the selected globe reference. It is a selection preview, not a photorealistic composite of the assembled lamp.</p>
  </div>
 </div>
-<script id="mta-globe-preview-feature">
-(function(){
- function init(){
-  const root=document.getElementById('mosaic-lamps');
-  const modal=document.getElementById('mta-globe-preview-modal');
-  if(!root||!modal||root.dataset.globePreviewReady==='true')return;
-  root.dataset.globePreviewReady='true';
-  const guide=root.querySelector('[data-mosaic-panel="globes-guide"]');
-  const close=modal.querySelector('.mta-preview-close');
-  function hide(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-  function show(card,number){
-   const lamp=card.querySelector('.mosaic-lamp-photo img');
-   const guideCards=guide?Array.from(guide.querySelectorAll('.mosaic-lamp-card')):[];
-   const globeCard=guideCards.find((item,index)=>{const title=item.querySelector('h3')?.textContent||'';return title.trim()==='Globe '+number||index===Number(number)-1;});
-   const globe=globeCard?.querySelector('.mosaic-lamp-photo img');
-   if(!lamp||!globe){alert('The selected globe image is not available in the guide yet.');return;}
-   modal.querySelector('.mta-preview-lamp-image').src=lamp.currentSrc||lamp.src;
-   modal.querySelector('.mta-preview-globe-image').src=globe.currentSrc||globe.src;
-   modal.querySelector('.mta-preview-lamp-name').textContent=(card.querySelector('.mosaic-lamp-info h3')?.textContent||'Your lamp').trim();
-   modal.querySelector('.mta-preview-globe-name').textContent='Globe '+number;
-   modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-  }
-  root.querySelectorAll('.mosaic-category-panel:not([data-mosaic-panel="globes-guide"]) .mosaic-lamp-card').forEach(card=>{
-   const select=card.querySelector('.mta-globe-select');
-   const info=card.querySelector('.mosaic-lamp-info');
-   if(!select||!info||info.querySelector('.mta-preview-button'))return;
-   const button=document.createElement('button');
-   button.type='button';button.className='mta-preview-button';button.textContent='Preview My Lamp';
-   button.addEventListener('click',()=>{if(!select.value){select.focus();alert('Please choose a globe number first.');return;}show(card,select.value);});
-   const order=info.querySelector('a.wa');
-   info.insertBefore(button,order||null);
-  });
-  close.addEventListener('click',hide);
-  modal.addEventListener('click',event=>{if(event.target===modal)hide();});
-  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('is-open'))hide();});
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();
-</script>
 
 
-<style id="mta-live-globe-composite-style">
-#mta-live-globe-modal{position:fixed;inset:0;z-index:21000;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,18,30,.82)}
-#mta-live-globe-modal.is-open{display:flex}
-#mta-live-globe-modal .live-dialog{position:relative;width:min(760px,100%);max-height:94vh;overflow:auto;background:#fffdf8;border:1px solid #d6a84d;border-radius:18px;padding:18px;box-shadow:0 22px 70px #0007}
-#mta-live-globe-modal .live-close{position:absolute;right:12px;top:12px;width:38px;height:38px;border:0;border-radius:50%;background:#102f50;color:#fff;font-size:23px;cursor:pointer}
-#mta-live-globe-modal h2{text-align:center;color:#102f50;font:700 24px Georgia,serif;margin:4px 44px 5px}
-#mta-live-globe-modal .live-caption{text-align:center;color:#756b5b;font-size:13px;margin:0 0 12px}
-#mta-live-globe-modal .live-stage{position:relative;width:min(100%,560px);margin:auto;line-height:0}
-#mta-live-globe-modal .live-stage>img{display:block;width:100%;height:auto;border-radius:10px}
-#mta-live-globe-modal .live-texture{display:none!important}
-#mta-live-globe-modal .live-note{text-align:center;font-size:12px;line-height:1.5;color:#766d60;margin:12px 5px 0}
-#mosaic-lamps [data-mosaic-panel="table-lamps"] .mta-live-preview-button{display:block;width:100%;margin:9px 0;padding:12px 14px;border:1px solid #c99a3e;border-radius:24px;background:#102f50;color:#fff;font-weight:700;cursor:pointer}
-@media(max-width:560px){#mta-live-globe-modal .live-dialog{padding:14px}#mta-live-globe-modal h2{font-size:20px}}
-</style>
+
+
 <div id="mta-live-globe-modal" aria-hidden="true">
  <div class="live-dialog" role="dialog" aria-modal="true" aria-labelledby="mta-live-title">
   <button type="button" class="live-close" aria-label="Close">×</button>
@@ -2268,110 +2201,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
   <p class="live-note">Preview concept: the selected globe texture is fitted over the lamp's glass shade. Final handmade glass placement may vary slightly.</p>
  </div>
 </div>
-<script id="mta-first-lamp-live-composite">
-(function(){
- function init(){
-  const root=document.getElementById('mosaic-lamps');
-  const modal=document.getElementById('mta-live-globe-modal');
-  if(!root||!modal||root.dataset.firstLampCompositeReady==='true')return;
-  root.dataset.firstLampCompositeReady='true';
-  const panel=root.querySelector('[data-mosaic-panel="table-lamps"]');
-  const card=panel?.querySelector('.mosaic-lamp-card');
-  const select=card?.querySelector('.mta-globe-select');
-  const lamp=card?.querySelector('.mosaic-lamp-photo img');
-  const guide=root.querySelector('[data-mosaic-panel="globes-guide"]');
-  const sheets=guide?Array.from(guide.querySelectorAll('.mosaic-lamp-card img')):[];
-  const button=card?.querySelector('.mta-preview-button');
-  if(!card||!select||!lamp||sheets.length<3||!button)return;
-  const liveButton=button.cloneNode(true);
-  liveButton.className='mta-live-preview-button';
-  liveButton.textContent='Preview My Lamp';
-  button.replaceWith(liveButton);
-  const texture=modal.querySelector('.live-texture');
-  const lampPreview=modal.querySelector('.live-lamp');
-  let activeUrl='';
-  function makeGlobeTexture(number){
-   return new Promise((resolve,reject)=>{
-    const sheetIndex=Math.floor((number-1)/18),cellIndex=(number-1)%18,source=sheets[sheetIndex];
-    if(!source){reject(new Error('Globe sheet unavailable'));return;}
-    const sheet=new Image();sheet.crossOrigin='anonymous';
-    sheet.onload=()=>{
-     try{
-      const cols=3,rows=6,cw=sheet.naturalWidth/cols,ch=sheet.naturalHeight/rows;
-      const col=cellIndex%cols,row=Math.floor(cellIndex/cols);
-      const sx=col*cw+cw*.025,sy=row*ch+ch*.025,sw=cw*.95,sh=ch*.95;
-      const cell=document.createElement('canvas');cell.width=360;cell.height=300;
-      const cc=cell.getContext('2d',{willReadFrequently:true});cc.drawImage(sheet,sx,sy,sw,sh,0,0,360,300);
-      // Geometric globe-only mask: remove the wooden square corners without color-keying the glass.
-      // Color-keying was damaging warm reds, browns and gold mosaic pieces.
-      const mask=document.createElement('canvas');mask.width=360;mask.height=300;
-      const mc=mask.getContext('2d');
-      // Extract a wide oval matching the lamp's original glass-shade proportions.
-      mc.save();mc.beginPath();mc.ellipse(180,150,177,107,0,0,Math.PI*2);mc.clip();
-      mc.drawImage(cell,0,0);mc.restore();
-      // Preserve the original shade's approximately 1.66:1 width-to-height ratio.
-      const crop=document.createElement('canvas');crop.width=354;crop.height=214;
-      crop.getContext('2d').drawImage(mask,3,43,354,214,0,0,354,214);
-      const base=new Image();base.crossOrigin='anonymous';
-      base.onload=()=>{
-       const out=document.createElement('canvas');out.width=base.naturalWidth;out.height=base.naturalHeight;
-       const ctx=out.getContext('2d');ctx.drawImage(base,0,0);
-       // Cover only the original glass globe, leaving the brass collars and lamp base untouched.
-       // Replace the complete original glass shade: wider bounds remove the old-glass rim,
-       // while the brass collars above and below remain visible.
-       // Calibrated to the visible original-globe boundary in this lamp photo.
-       // Match the full original glass shade: its visible bounds are about 38% of
-       // the photo width and 23% of its height. Slightly generous bounds remove the
-       // old mosaic rim while staying clear of the upper and lower brass collars.
-       const x=base.naturalWidth*.317,y=base.naturalHeight*.302,gw=base.naturalWidth*.382,gh=base.naturalHeight*.235;
-       // Apply the extra lower extension only to the white-background globe sheet
-       // (references 19–35). Keep the wooden-background sheets unchanged.
-       const extraWhiteSheetStretch=sheetIndex===1;
-       const fullH=extraWhiteSheetStretch?gh*1.16:gh;
-       ctx.save();
-       if(extraWhiteSheetStretch){
-        // Apply the oval mask and lower extension only to white-background references 19–35.
-        ctx.beginPath();ctx.ellipse(x+gw*.5,y+fullH*.5,gw*.5,fullH*.5,0,0,Math.PI*2);ctx.clip();
-       }else{
-        // Preserve the original crop behavior for wooden-background globe sheets.
-        ctx.beginPath();ctx.rect(x,y,gw,gh);ctx.clip();
-       }
-       // Keep the backing tone inside the globe silhouette; never leave a brown square.
-       const bg=ctx.createRadialGradient(x+gw*.48,y+fullH*.3,gw*.04,x+gw*.5,y+fullH*.5,gw*.62);
-       bg.addColorStop(0,'#bda985');bg.addColorStop(.75,'#806747');bg.addColorStop(1,'#463729');
-       ctx.fillStyle=bg;ctx.fillRect(x,y,gw,fullH);
-       ctx.drawImage(crop,0,0,crop.width,crop.height*.5,x,y,gw,gh*.5);
-       ctx.drawImage(crop,0,crop.height*.5,crop.width,crop.height*.5,
-         x,y+gh*.5,gw,extraWhiteSheetStretch?fullH-gh*.5:gh*.59);
-       ctx.restore();
-       resolve(out.toDataURL('image/png'));
-      };
-      base.onerror=reject;base.src=lamp.currentSrc||lamp.src;
-     }catch(e){reject(e);}
-    };
-    sheet.onerror=reject;sheet.src=source.currentSrc||source.src;
-   });
-  }
-  function close(){modal.classList.remove('is-open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';}
-  liveButton.addEventListener('click',async()=>{
-   const number=Number(select.value);
-   if(!number){select.focus();alert('Please choose a globe number first.');return;}
-   try{
-    liveButton.disabled=true;liveButton.textContent='Preparing your lamp…';
-    const url=await makeGlobeTexture(number);
-    activeUrl=url;lampPreview.src=url;texture.style.display='none';
-    modal.querySelector('#mta-live-title').textContent='Your Mosaic Lamp — Globe '+number;
-    modal.classList.add('is-open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-   }catch(e){alert('This globe image could not be prepared. Please try again.');}
-   finally{liveButton.disabled=false;liveButton.textContent='Preview My Lamp';}
-  });
-  modal.querySelector('.live-close').addEventListener('click',close);
-  modal.addEventListener('click',e=>{if(e.target===modal)close();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('is-open'))close();});
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();
-</script>
+
 
 <style id="mta-basket-match-language">
 /* Match the basket control's dimensions and finish to the language selector */
@@ -2479,8 +2309,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   else init();
 })();
 </script>
-</body>
-</html>
+
 <style id="mta-image-protection">
 /* Light-touch image protection: visible brand watermark without blocking product details */
 .mta-protected-image{
@@ -2743,7 +2572,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   else init();
 })();
 </script>
-<!-- MTA cleanup: remove the obsolete lamp chooser and preview controls -->
 <style id="mta-remove-lamp-preview-controls">
 #mosaic-lamps .mta-preview-button,
 #mosaic-lamps .mta-live-preview-button,
@@ -2759,16 +2587,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
       root.querySelectorAll('button,a,[role="button"],label').forEach(el=>{
         const label=(el.innerText||el.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
         const cls=String(el.className||'').toLowerCase();
-        if(/^(choose\s+(your\s+)?lamp|preview\s+(your|my)\s+lamp)$/.test(label) ||
-           /preview-button/.test(cls)) el.remove();
+        if(/^(choose\s+(your\s+)?lamp|preview\s+(your|my)\s+lamp)$/.test(label) || /preview-button/.test(cls)) el.remove();
       });
     }
     ['mta-globe-preview-modal','mta-live-globe-modal'].forEach(id=>document.getElementById(id)?.remove());
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',removeUnwanted,{once:true});
   else removeUnwanted();
-  const observer=new MutationObserver(removeUnwanted);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
+  new MutationObserver(removeUnwanted).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 </body>
