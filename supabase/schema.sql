@@ -24,3 +24,14 @@ create index if not exists customer_cases_created_at_idx on public.customer_case
 alter table public.customer_cases enable row level security;
 revoke all on public.customer_cases from anon, authenticated;
 -- Access is exclusively through Edge Functions using the server-side service role key.
+
+-- Monotonic case reference sequence; callable only by the Edge Function service role.
+create sequence if not exists public.customer_case_seq start 1;
+create or replace function public.next_customer_case_number()
+returns bigint
+language sql
+security definer
+set search_path = public
+as $$ select nextval('public.customer_case_seq'); $$;
+revoke all on function public.next_customer_case_number() from public, anon, authenticated;
+grant execute on function public.next_customer_case_number() to service_role;
