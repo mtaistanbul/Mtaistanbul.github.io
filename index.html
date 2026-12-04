@@ -2394,7 +2394,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
 <script id="mta-image-protection-script">
 (function(){
   function protectProductImages(){
-    const selector="#tea-coffee img,#handbags img,#textile img,#silver img,#stone-art img,#mosaic-lamps img,.product img,.product-card img";
+    const selector="#tea-coffee img,#handbags img,#textile img,#silver img,#stone-art img,#mosaic-lamps img,#handmade-ceramic img,.product img,.product-card img";
     document.querySelectorAll(selector).forEach(function(img){
       if(img.closest("#mta-image-lightbox")) return;
       const host=img.parentElement;
@@ -2405,7 +2405,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
     });
   }
   document.addEventListener("contextmenu",function(event){
-    if(event.target.closest("#tea-coffee img,#handbags img,#textile img,#silver img,#stone-art img,#mosaic-lamps img,.product img,.product-card img,#mta-image-lightbox img")){
+    if(event.target.closest("#tea-coffee img,#handbags img,#textile img,#silver img,#stone-art img,#mosaic-lamps img,#handmade-ceramic img,.product img,.product-card img,#mta-image-lightbox img")){
       event.preventDefault();
     }
   });
