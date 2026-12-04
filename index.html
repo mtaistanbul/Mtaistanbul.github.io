@@ -14637,5 +14637,30 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
+<script id="mta-remove-repeated-on-text">
+(function(){
+  function removeRepeatedOnText(){
+    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    const remove=[];
+    while(walker.nextNode()){
+      const node=walker.currentNode;
+      const parent=node.parentElement;
+      if(!parent || parent.closest("script,style,textarea,code,pre,input,button")) continue;
+      const value=(node.nodeValue||"").replace(/\s+/g," ").trim();
+      if(/^(?:on\s+){2,}on>?$/i.test(value) || /^(?:on>\s*){2,}$/i.test(value)) remove.push(node);
+    }
+    remove.forEach(node=>node.remove());
+  }
+  function start(){
+    removeRepeatedOnText();
+    const observer=new MutationObserver(removeRepeatedOnText);
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true});
+  else start();
+})();
+</script>
+
 </body>
 </html>
