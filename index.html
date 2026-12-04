@@ -1995,7 +1995,7 @@ function addToCart(name){
       event.preventDefault();
       openCollection(id,true);
     }
-  });
+  },true);
 
   window.addEventListener("popstate",function(){
     const id=location.hash.slice(1);
