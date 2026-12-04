@@ -14313,6 +14313,39 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+
+<style id="mta-floor-seven-interaction-repair">
+#mosaic-lamps [data-floor-category="seven"] .mosaic-photo-cleanup{pointer-events:none!important}
+#mosaic-lamps [data-floor-category="seven"] .mosaic-lamp-photo{cursor:zoom-in}
+</style>
+<script id="mta-floor-seven-interaction-repair-js">
+(function(){
+  if(window.__mtaFloorSevenInteractionRepair)return;
+  window.__mtaFloorSevenInteractionRepair=true;
+  document.addEventListener('click',function(event){
+    const photo=event.target.closest('#mosaic-lamps [data-floor-category="seven"] .mosaic-lamp-photo');
+    if(!photo || event.target.closest('img'))return;
+    const img=photo.querySelector('img');
+    if(!img)return;
+    event.preventDefault();
+    img.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
+  },true);
+  document.addEventListener('click',function(event){
+    const button=event.target.closest('#mosaic-lamps [data-floor-category="seven"] .stone-details-toggle, #mosaic-lamps [data-floor-category="seven"] .mosaic-spec-toggle');
+    if(!button)return;
+    const card=button.closest('.mosaic-lamp-card');
+    const panel=card && card.querySelector('.stone-art-details, .mosaic-spec-panel');
+    if(!panel)return;
+    event.preventDefault();
+    event.stopPropagation();
+    const willOpen=panel.hidden;
+    panel.hidden=!willOpen;
+    button.setAttribute('aria-expanded',String(willOpen));
+    button.textContent=willOpen?'Hide Specifications':'View Specifications';
+  },true);
+})();
+</script>
+
 </body>
 </html>
 
