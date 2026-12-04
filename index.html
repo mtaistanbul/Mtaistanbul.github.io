@@ -3130,7 +3130,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  original.remove();cards.forEach(card=>grid.appendChild(card));
  category.dataset.independentCardsReady='true';
 })();
-</script><p class="mta-floor-coming">New four globes floor lamp designs are coming soon. Please contact MTA Istanbul for availability.</p></div>
+</script></div>
 <div class="mta-floor-globe-category" data-floor-category="five" hidden><button type="button" class="mta-floor-back">← Back to Globe Options</button><div class="section-title"><h2>Five Globes</h2></div><div class="mosaic-lamp-grid"><article class="mosaic-lamp-card">
   <div class="mta-floor-five-gallery" style="display:grid;grid-template-columns:1fr;gap:14px;max-width:760px;margin:0 auto;">
     <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0029(1).jpg" alt="MTA Istanbul handmade five-globe mosaic floor lamp – product photo 1" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
@@ -8781,7 +8781,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  original.remove();cards.forEach(card=>grid.appendChild(card));
  category.dataset.independentCardsReady='true';
 })();
-</script><p class="mta-floor-coming">New four globes floor lamp designs are coming soon. Please contact MTA Istanbul for availability.</p></div>
+</script></div>
 <div class="mta-floor-globe-category" data-floor-category="five" hidden><button type="button" class="mta-floor-back">← Back to Globe Options</button><div class="section-title"><h2>Five Globes</h2></div><div class="mosaic-lamp-grid"><article class="mosaic-lamp-card">
   <div class="mta-floor-five-gallery" style="display:grid;grid-template-columns:1fr;gap:14px;max-width:760px;margin:0 auto;">
     <div class="mosaic-lamp-photo"><img src="Product-Images/IMG-20261202-WA0029(1).jpg" alt="MTA Istanbul handmade five-globe mosaic floor lamp – product photo 1" loading="lazy"><span class="mosaic-photo-cleanup" aria-hidden="true"></span></div>
@@ -14658,6 +14658,31 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     observer.observe(document.body,{childList:true,subtree:true,characterData:true});
   }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true});
+  else start();
+})();
+</script>
+
+
+<script id="mta-footer-artifact-final-fix">
+(function(){
+  function clean(){
+    document.querySelectorAll('.mta-floor-coming').forEach(function(el){
+      if(!el.closest('#mosaic-lamps')) el.remove();
+    });
+    var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),nodes=[];
+    while(walker.nextNode()){
+      var n=walker.currentNode, p=n.parentElement;
+      if(!p || p.closest('script,style,textarea,code,pre,input,button')) continue;
+      if((n.nodeValue||'').trim().toLowerCase()==='on>' ||
+         /^(?:on>\s*){2,}$/i.test((n.nodeValue||'').trim())) nodes.push(n);
+    }
+    nodes.forEach(function(n){n.remove();});
+  }
+  function start(){
+    clean();
+    new MutationObserver(clean).observe(document.body,{childList:true,subtree:true,characterData:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start,{once:true});
   else start();
 })();
 </script>
