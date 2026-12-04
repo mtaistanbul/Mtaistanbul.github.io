@@ -14617,5 +14617,25 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   else start();
 })();
 </script>
+
+<script id="mta-remove-footer-strays">
+(function(){
+ function clean(){
+  const footer=document.querySelector("footer");
+  if(!footer)return;
+  document.querySelectorAll(".mta-floor-coming").forEach(el=>{
+   if(footer.compareDocumentPosition(el)&Node.DOCUMENT_POSITION_FOLLOWING)el.remove();
+  });
+  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),remove=[];
+  while(walker.nextNode()){
+   const n=walker.currentNode;
+   if(/^\s*(?:on>\s*){2,}$/.test(n.nodeValue||""))remove.push(n);
+  }
+  remove.forEach(n=>n.remove());
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",clean,{once:true});else clean();
+ new MutationObserver(clean).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
