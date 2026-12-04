@@ -14455,6 +14455,45 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
    }
   }
  },true);
+ document.addEventListener('change',function(e){
+  const select=e.target.closest('#mosaic-lamps '+category+' .mta-nine-size');
+  if(!select)return;
+  const card=select.closest('.mosaic-lamp-card');
+  const option=select.options[select.selectedIndex];
+  const price=option.getAttribute('data-price');
+  const label=option.value;
+  const display=card.querySelector('.mta-nine-current-price');
+  if(display)display.textContent='
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const photo=e.target.closest('#mosaic-lamps '+category+' .mta-nine-zoom-photo');
+  if(photo){e.preventDefault();openPhoto(photo);}
+ });
+})();
+</script>
+
+</body>
+</html>
+
+
++price;
+  const link=card.querySelector('a.wa');
+  if(link){
+   const design=(card.querySelector('h3')?.textContent.match(/Design (\\d+)/)||[])[1]||'';
+   link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I am interested in Nine-Globe Mosaic Floor Lamp Design '+design+', '+label+', 
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  const photo=e.target.closest('#mosaic-lamps '+category+' .mta-nine-zoom-photo');
+  if(photo){e.preventDefault();openPhoto(photo);}
+ });
+})();
+</script>
+
+</body>
+</html>
+
+
++price+'.');
+  }
+ },true);
  document.addEventListener('keydown',function(e){
   if(e.key!=='Enter'&&e.key!==' ')return;
   const photo=e.target.closest('#mosaic-lamps '+category+' .mta-nine-zoom-photo');
