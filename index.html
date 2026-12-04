@@ -14578,27 +14578,39 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script id="mta-final-stray-text-cleanup">
 (function(){
   function cleanStrayText(){
-    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
     const remove=[];
     while(walker.nextNode()){
       const node=walker.currentNode;
       const parent=node.parentElement;
-      if(!parent || parent.closest("script,style,textarea,code,pre")) continue;
-      const value=(node.nodeValue||"").replace(/\s+/g," ").trim();
-      if(!value) continue;
-      const looksLikeCode =
-        /^(?:const|let|var)\s+[\w$]+\s*=/.test(value) ||
-        /^(?:if|else if|for|while|function)\s*\(?/.test(value) ||
-        /^(?:document|window|category|panel|order|product|total|unit|card|item|button|section|menu|viewer)\.(?:[\w$]+\s*\(|[\w$]+\s*=)/i.test(value) ||
-        /^(?:\}\s*\)\s*;?|\}\s*;?|\);|\}\s*else\s*\{?)$/.test(value) ||
-        /(?:\.querySelector(All)?\s*\(|\.addEventListener\s*\(|\.dispatchEvent\s*\(|\.toFixed\s*\(|=>\s*\{)/.test(value) ||
-        /^(?:['"](?:Quantity|Total Price|Unit Price):|\+\s*(?:total|unit)\.toFixed)/i.test(value);
-      if(looksLikeCode) remove.push(node);
+      if(!parent || parent.closest("script,style,textarea,code,pre,input,button")) continue;
+      const value=(node.nodeValue||"").replace(/\\s+/g," ").trim();
+      if(!value || value.length<12) continue;
+      const codeSignals=[
+        /\\b(?:const|let|var)\\s+[\\w$]+\\s*=/,
+        /\\b(?:document|window)\\.(?:querySelector|querySelectorAll|getElementById|addEventListener)\\s*\\(/,
+        /\\.addEventListener\\s*\\(/,
+        /\\.querySelector(All)?\\s*\\(/,
+        /\\.dispatchEvent\\s*\\(/,
+        /\\.toFixed\\s*\\(/,
+        /=>\\s*\\{/,
+        /\\bfunction\\s*(?:[\\w$]+\\s*)?\\(/,
+        /\\b(?:panel|category|order|product|total|unit|card|item|button|section|menu|viewer)\\.(?:[\\w$]+)\\s*=/
+      ];
+      const signals=codeSignals.reduce((n,re)=>n+(re.test(value)?1:0),0);
+      const codeShape=/[{};]{2,}/.test(value) && /[=();]/.test(value);
+      if(signals>=1 || (codeShape && value.length>45)) remove.push(node);
     }
     remove.forEach(node=>node.remove());
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",cleanStrayText,{once:true});
-  else cleanStrayText();
+  function start(){
+    cleanStrayText();
+    const observer=new MutationObserver(cleanStrayText);
+    observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
+    setTimeout(()=>{cleanStrayText();observer.disconnect();},2500);
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true});
+  else start();
 })();
 </script>
 </body>
