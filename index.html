@@ -14577,39 +14577,43 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 <script id="mta-final-stray-text-cleanup">
 (function(){
+  const codeSignals = [
+    /\b(?:const|let|var)\s+[\w$]+\s*=/,
+    /\b(?:document|window)\.(?:querySelector|querySelectorAll|getElementById|addEventListener)\s*\(/,
+    /\.addEventListener\s*\(/,
+    /\.querySelector(All)?\s*\(/,
+    /\.dispatchEvent\s*\(/,
+    /\.toFixed\s*\(/,
+    /=>\s*\{/,
+    /\bfunction\s*(?:[\w$]+\s*)?\(/,
+    /\b(?:panel|category|order|product|total|unit|card|item|button|section|menu|viewer)\.(?:[\w$]+)\s*=/
+  ];
+  function looksLikeStrayCode(value){
+    const text = (value || "").replace(/\s+/g, " ").trim();
+    if (text.length < 35) return false;
+    const hits = codeSignals.reduce((count, pattern) => count + (pattern.test(text) ? 1 : 0), 0);
+    const codeShape = /[{};]{2,}/.test(text) && /[=();]/.test(text);
+    return hits >= 1 || (codeShape && text.length > 60);
+  }
   function cleanStrayText(){
-    const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
-    const remove=[];
-    while(walker.nextNode()){
-      const node=walker.currentNode;
-      const parent=node.parentElement;
-      if(!parent || parent.closest("script,style,textarea,code,pre,input,button")) continue;
-      const value=(node.nodeValue||"").replace(/\\s+/g," ").trim();
-      if(!value || value.length<12) continue;
-      const codeSignals=[
-        /\\b(?:const|let|var)\\s+[\\w$]+\\s*=/,
-        /\\b(?:document|window)\\.(?:querySelector|querySelectorAll|getElementById|addEventListener)\\s*\\(/,
-        /\\.addEventListener\\s*\\(/,
-        /\\.querySelector(All)?\\s*\\(/,
-        /\\.dispatchEvent\\s*\\(/,
-        /\\.toFixed\\s*\\(/,
-        /=>\\s*\\{/,
-        /\\bfunction\\s*(?:[\\w$]+\\s*)?\\(/,
-        /\\b(?:panel|category|order|product|total|unit|card|item|button|section|menu|viewer)\\.(?:[\\w$]+)\\s*=/
-      ];
-      const signals=codeSignals.reduce((n,re)=>n+(re.test(value)?1:0),0);
-      const codeShape=/[{};]{2,}/.test(value) && /[=();]/.test(value);
-      if(signals>=1 || (codeShape && value.length>45)) remove.push(node);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const remove = [];
+    while (walker.nextNode()){
+      const node = walker.currentNode;
+      const parent = node.parentElement;
+      if (!parent || parent.closest("script,style,textarea,code,pre,input,button")) continue;
+      if (looksLikeStrayCode(node.nodeValue)) remove.push(node);
     }
-    remove.forEach(node=>node.remove());
+    remove.forEach(node => node.remove());
   }
   function start(){
     cleanStrayText();
-    const observer=new MutationObserver(cleanStrayText);
-    observer.observe(document.documentElement,{childList:true,subtree:true,characterData:true});
-    setTimeout(()=>{cleanStrayText();observer.disconnect();},2500);
+    const observer = new MutationObserver(cleanStrayText);
+    observer.observe(document.body, {childList:true, subtree:true, characterData:true});
+    window.addEventListener("load", cleanStrayText, {once:true});
+    setTimeout(() => { cleanStrayText(); observer.disconnect(); }, 5000);
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start,{once:true});
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
   else start();
 })();
 </script>
