@@ -14362,41 +14362,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script>
 
 
-<style id="mta-floor-seven-interaction-repair">
-#mosaic-lamps [data-floor-category="seven"] .mosaic-photo-cleanup{pointer-events:none!important}
-#mosaic-lamps [data-floor-category="seven"] .mosaic-lamp-photo{cursor:zoom-in}
-</style>
-<script id="mta-floor-seven-interaction-repair-js">
-(function(){
-  if(window.__mtaFloorSevenInteractionRepair)return;
-  window.__mtaFloorSevenInteractionRepair=true;
-  document.addEventListener('click',function(event){
-    const photo=event.target.closest('#mosaic-lamps [data-floor-category="seven"] .mosaic-lamp-photo');
-    if(!photo || event.target.closest('img'))return;
-    const img=photo.querySelector('img');
-    if(!img)return;
-    event.preventDefault();
-    img.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,view:window}));
-  },true);
-  document.addEventListener('click',function(event){
-    const button=event.target.closest('#mosaic-lamps [data-floor-category="seven"] .stone-details-toggle, #mosaic-lamps [data-floor-category="seven"] .mosaic-spec-toggle');
-    if(!button)return;
-    const card=button.closest('.mosaic-lamp-card');
-    const panel=card && card.querySelector('.stone-art-details, .mosaic-spec-panel');
-    if(!panel)return;
-    event.preventDefault();
-    event.stopPropagation();
-    const willOpen=panel.hidden;
-    panel.hidden=!willOpen;
-    button.setAttribute('aria-expanded',String(willOpen));
-    button.textContent=willOpen?'Hide Specifications':'View Specifications';
-  },true);
-})();
-</script>
-
-</body>
-</html>
-
 
 <style id="mta-nine-globe-interaction-style">
 #mosaic-lamps [data-floor-category="nine"] .mta-nine-photo-crop{cursor:zoom-in;outline-offset:3px}
@@ -14407,102 +14372,88 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 (function(){
  if(window.__mtaNineGlobeInteractions)return;
  window.__mtaNineGlobeInteractions=true;
- const category='[data-floor-category="nine"]';
+ const scope='#mosaic-lamps [data-floor-category="nine"]';
+ const viewer=document.getElementById('mta-image-lightbox');
+ function revealViewer(src,alt){
+  if(!viewer)return;
+  const large=viewer.querySelector('.mta-lightbox-image');
+  const caption=viewer.querySelector('.mta-lightbox-caption');
+  const close=viewer.querySelector('.mta-lightbox-close');
+  if(!large)return;
+  large.src=src;
+  large.alt=alt;
+  if(caption)caption.textContent=alt;
+  viewer.classList.add('is-open');
+  viewer.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  if(close)close.focus();
+ }
  function openPhoto(photo){
-  const viewer=document.getElementById('mta-image-lightbox');
-  const large=viewer&&viewer.querySelector('.mta-lightbox-image');
-  if(!viewer||!large)return;
   const bg=getComputedStyle(photo).backgroundImage;
   const match=bg.match(/url\(["']?(.*?)["']?\)/);
   if(!match||!match[1])return;
   const src=new URL(match[1],location.href).href;
-  large.src=src;
-  large.alt=photo.getAttribute('aria-label')||'Nine-globe mosaic floor lamp';
-  const caption=viewer.querySelector('.mta-lightbox-caption');
-  if(caption)caption.textContent=large.alt;
-  viewer.classList.add('is-open');
-  viewer.setAttribute('aria-hidden','false');
-  document.body.style.overflow='hidden';
-  const close=viewer.querySelector('.mta-lightbox-close');
-  if(close)close.focus();
- }
- document.addEventListener('click',function(e){
-  const photo=e.target.closest('#mosaic-lamps '+category+' .mta-nine-zoom-photo');
-  if(photo){e.preventDefault();openPhoto(photo);return;}
-  const btn=e.target.closest('#mosaic-lamps '+category+' .mosaic-spec-toggle');
-  if(btn){
-   const card=btn.closest('.mosaic-lamp-card');
-   const panel=card&&card.querySelector('.mosaic-spec-panel');
-   if(!panel)return;
-   e.preventDefault();e.stopPropagation();
-   const open=panel.hidden;panel.hidden=!open;
-   btn.setAttribute('aria-expanded',String(open));
-   btn.textContent=open?'Hide Specifications':'View Specifications';
-   return;
-  }
-  const select=e.target.closest('#mosaic-lamps '+category+' .mta-nine-size');
-  if(select){
-   const card=select.closest('.mosaic-lamp-card');
-   const option=select.options[select.selectedIndex];
-   const price=option.getAttribute('data-price');
-   const label=option.value;
-   const display=card.querySelector('.mta-nine-current-price');
-   if(display)display.textContent='$'+price;
-   const link=card.querySelector('a.wa');
-   if(link){
-    const design=(card.querySelector('h3')?.textContent.match(/Design (\d+)/)||[])[1]||'';
-    link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I am interested in Nine-Globe Mosaic Floor Lamp Design '+design+', '+label+', $'+price+'.');
+  const pos=getComputedStyle(photo).backgroundPosition.split(/\s+/);
+  const px=parseFloat(pos[0])||0;
+  const py=parseFloat(pos[1])||0;
+  const image=new Image();
+  image.onload=function(){
+   try{
+    const w=Math.floor(image.naturalWidth/3);
+    const h=Math.floor(image.naturalHeight/2);
+    const x=Math.round((image.naturalWidth-w)*px/100);
+    const y=Math.round((image.naturalHeight-h)*py/100);
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    canvas.getContext('2d').drawImage(image,x,y,w,h,0,0,w,h);
+    revealViewer(canvas.toDataURL('image/jpeg',0.94),photo.getAttribute('aria-label')||'Nine-globe mosaic floor lamp');
+   }catch(err){
+    revealViewer(src,photo.getAttribute('aria-label')||'Nine-globe mosaic floor lamp');
    }
-  }
- },true);
- document.addEventListener('change',function(e){
-  const select=e.target.closest('#mosaic-lamps '+category+' .mta-nine-size');
-  if(!select)return;
+  };
+  image.onerror=function(){revealViewer(src,photo.getAttribute('aria-label')||'Nine-globe mosaic floor lamp');};
+  image.src=src;
+ }
+ function updateChoice(select){
   const card=select.closest('.mosaic-lamp-card');
+  if(!card)return;
   const option=select.options[select.selectedIndex];
+  if(!option)return;
   const price=option.getAttribute('data-price');
   const label=option.value;
   const display=card.querySelector('.mta-nine-current-price');
-  if(display)display.textContent='
-  if(e.key!=='Enter'&&e.key!==' ')return;
-  const photo=e.target.closest('#mosaic-lamps '+category+' .mta-nine-zoom-photo');
-  if(photo){e.preventDefault();openPhoto(photo);}
- });
-})();
-</script>
-
-</body>
-</html>
-
-
-+price;
+  if(display)display.textContent='$'+price;
   const link=card.querySelector('a.wa');
   if(link){
-   const design=(card.querySelector('h3')?.textContent.match(/Design (\\d+)/)||[])[1]||'';
-   link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I am interested in Nine-Globe Mosaic Floor Lamp Design '+design+', '+label+', 
-  if(e.key!=='Enter'&&e.key!==' ')return;
-  const photo=e.target.closest('#mosaic-lamps '+category+' .mta-nine-zoom-photo');
-  if(photo){e.preventDefault();openPhoto(photo);}
- });
-})();
-</script>
-
-</body>
-</html>
-
-
-+price+'.');
+   const design=(card.querySelector('h3')?.textContent.match(/Design (\d+)/)||[])[1]||'';
+   link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello MTA Istanbul, I am interested in Nine-Globe Mosaic Floor Lamp Design '+design+', '+label+', $'+price+'.');
   }
+ }
+ document.addEventListener('click',function(e){
+  const photo=e.target.closest(scope+' .mta-nine-zoom-photo');
+  if(photo){e.preventDefault();openPhoto(photo);return;}
+  const button=e.target.closest(scope+' .mosaic-spec-toggle');
+  if(button){
+   const card=button.closest('.mosaic-lamp-card');
+   const panel=card&&card.querySelector('.mosaic-spec-panel');
+   if(!panel)return;
+   e.preventDefault();
+   const opening=panel.hidden;
+   panel.hidden=!opening;
+   button.setAttribute('aria-expanded',String(opening));
+   button.textContent=opening?'Hide Specifications':'View Specifications';
+  }
+ },true);
+ document.addEventListener('change',function(e){
+  const select=e.target.closest(scope+' .mta-nine-size');
+  if(select)updateChoice(select);
  },true);
  document.addEventListener('keydown',function(e){
   if(e.key!=='Enter'&&e.key!==' ')return;
-  const photo=e.target.closest('#mosaic-lamps '+category+' .mta-nine-zoom-photo');
+  const photo=e.target.closest(scope+' .mta-nine-zoom-photo');
   if(photo){e.preventDefault();openPhoto(photo);}
  });
 })();
 </script>
-
 </body>
 </html>
-
-
