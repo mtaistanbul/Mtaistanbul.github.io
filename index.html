@@ -1690,7 +1690,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #turkish-gifts .mta-mini-video-wrap video{display:block;width:100%;max-height:480px;border-radius:10px;background:#171717}
 #turkish-gifts .mta-mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin:22px auto}
 #turkish-gifts .mta-mini-card{overflow:hidden;background:linear-gradient(180deg,#fffefa,#f5ecdf);border:1px solid #dfc58e;border-radius:16px;box-shadow:0 9px 25px rgba(25,43,62,.1)}
-#turkish-gifts .mta-mini-image{display:block;width:100%;height:270px;object-fit:contain;padding:12px;background:#fffdf8;cursor:zoom-in}
+#turkish-gifts .mta-mini-image{display:block;width:100%;height:300px;object-fit:contain;object-position:center;padding:10px;background:#fffdf8;cursor:zoom-in;box-sizing:border-box}
 #turkish-gifts .mta-mini-card .pbody{text-align:center;padding:16px}
 #turkish-gifts .mta-mini-card .pbody p{color:#6b6255;font-size:13px;line-height:1.65}
 #turkish-gifts .mta-mini-card .price{color:#9a6c20;font-size:20px;font-weight:700;margin:12px 0}
@@ -1707,7 +1707,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #mta-mini-lightbox{display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.9);align-items:center;justify-content:center;padding:20px}
 #mta-mini-lightbox img{max-width:94vw;max-height:88vh;object-fit:contain}
 #mta-mini-lightbox button{position:absolute;top:16px;right:18px;border:0;border-radius:50%;width:42px;height:42px;background:#fff;color:#102f50;font-size:28px}
-@media(max-width:600px){#turkish-gifts .mta-mini-grid{grid-template-columns:1fr;max-width:390px}#turkish-gifts .mta-mini-image{height:290px}}
+@media(max-width:600px){#turkish-gifts .mta-mini-grid{grid-template-columns:1fr;max-width:390px}#turkish-gifts .mta-mini-image{height:320px;object-fit:contain}}
 </style>
 <div class="mta-mini-mugs-panel" id="mta-mini-mugs-panel" hidden>
 <button class="mta-mini-back" type="button">← Back to Turkish Gifts</button>
@@ -1820,27 +1820,35 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <div id="mta-mini-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged mini mug image"><button type="button" aria-label="Close image">×</button><img alt="Enlarged mini mug"></div>
 <script id="mta-mini-four-cup-crops">
 (function(){
-const panel=document.querySelector('#mta-mini-mugs-panel');
-if(!panel)return;
-const source=new Image();
-source.onload=function(){
-panel.querySelectorAll('.mta-mini-new-crop').forEach(el=>{
-if(el.dataset.cropped==='done')return;
-const p=el.dataset.crop.split(',').map(Number);
-const sx=source.naturalWidth/1084, sy=source.naturalHeight/1450;
-const x=Math.round(p[0]*sx),y=Math.round(p[1]*sy);
-const w=Math.round(p[2]*sx),h=Math.round(p[3]*sy);
-const canvas=document.createElement('canvas');
-canvas.width=w*2;canvas.height=h*2;
-const ctx=canvas.getContext('2d');
-ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-ctx.drawImage(source,x,y,w,h,0,0,canvas.width,canvas.height);
-el.src=canvas.toDataURL('image/jpeg',0.99);
-el.dataset.cropped='done';
-});
-};
-source.onerror=function(){panel.querySelectorAll('.mta-mini-new-crop').forEach(el=>el.dataset.cropped='error');};
-source.src='Product-Images/1796585241023.jpg';
+  const panel=document.querySelector('#mta-mini-mugs-panel');
+  if(!panel)return;
+  const source=new Image();
+  source.onload=function(){
+    const W=source.naturalWidth,H=source.naturalHeight;
+    if(!W||!H)return;
+    const cells=[
+      [0.011,0.011,0.477,0.477],
+      [0.512,0.011,0.477,0.477],
+      [0.011,0.512,0.477,0.477],
+      [0.512,0.512,0.477,0.477]
+    ];
+    panel.querySelectorAll('.mta-mini-new-crop').forEach((el,index)=>{
+      if(el.dataset.cropped==='done')return;
+      const c=cells[index%4];
+      const x=Math.round(W*c[0]),y=Math.round(H*c[1]);
+      const w=Math.round(W*c[2]),h=Math.round(H*c[3]);
+      const canvas=document.createElement('canvas');
+      canvas.width=w*2;canvas.height=h*2;
+      const ctx=canvas.getContext('2d');
+      if(!ctx)return;
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(source,x,y,w,h,0,0,canvas.width,canvas.height);
+      el.onload=function(){el.dataset.cropped='done';};
+      el.src=canvas.toDataURL('image/jpeg',0.96);
+    });
+  };
+  source.onerror=function(){panel.querySelectorAll('.mta-mini-new-crop').forEach(el=>el.dataset.cropped='error');};
+  source.src='Product-Images/1796585241023.jpg';
 })();
 </script>
 <script id="mta-mini-mugs-actions">
