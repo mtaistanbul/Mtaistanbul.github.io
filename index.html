@@ -1820,24 +1820,27 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <div id="mta-mini-lightbox" role="dialog" aria-modal="true" aria-label="Enlarged mini mug image"><button type="button" aria-label="Close image">×</button><img alt="Enlarged mini mug"></div>
 <script id="mta-mini-four-cup-crops">
 (function(){
-const img=document.querySelector('#mta-mini-mugs-panel .mta-mini-new-crop');
-if(!img||img.dataset.cropped)return;
-img.dataset.cropped='pending';
-function crop(){
+const panel=document.querySelector('#mta-mini-mugs-panel');
+if(!panel)return;
 const source=new Image();
 source.onload=function(){
-document.querySelectorAll('#mta-mini-mugs-panel .mta-mini-new-crop').forEach(el=>{
+panel.querySelectorAll('.mta-mini-new-crop').forEach(el=>{
 if(el.dataset.cropped==='done')return;
-const parts=el.dataset.crop.split(',').map(Number),[x,y,w,h]=parts;
-const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
-canvas.getContext('2d').drawImage(source,x,y,w,h,0,0,w,h);
-el.src=canvas.toDataURL('image/jpeg',0.94);el.dataset.cropped='done';
+const p=el.dataset.crop.split(',').map(Number);
+const sx=source.naturalWidth/1084, sy=source.naturalHeight/1450;
+const x=Math.round(p[0]*sx),y=Math.round(p[1]*sy);
+const w=Math.round(p[2]*sx),h=Math.round(p[3]*sy);
+const canvas=document.createElement('canvas');
+canvas.width=w*2;canvas.height=h*2;
+const ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ctx.drawImage(source,x,y,w,h,0,0,canvas.width,canvas.height);
+el.src=canvas.toDataURL('image/jpeg',0.99);
+el.dataset.cropped='done';
 });
 };
-source.onerror=function(){document.querySelectorAll('#mta-mini-mugs-panel .mta-mini-new-crop').forEach(el=>el.dataset.cropped='error');};
+source.onerror=function(){panel.querySelectorAll('.mta-mini-new-crop').forEach(el=>el.dataset.cropped='error');};
 source.src='Product-Images/1796585241023.jpg';
-}
-if(img.complete&&img.naturalWidth)crop();else img.addEventListener('load',crop,{once:true});
 })();
 </script>
 <script id="mta-mini-mugs-actions">
