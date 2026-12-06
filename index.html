@@ -15046,5 +15046,27 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 })();
 </script>
 
+
+<script id="mta-handmade-plates-specs-delegated-fix">
+(function(){
+  const section=document.getElementById("handmade-ceramic");
+  if(!section || section.dataset.plateSpecsDelegatedReady==="true") return;
+  section.dataset.plateSpecsDelegatedReady="true";
+  section.addEventListener("click",function(event){
+    const button=event.target.closest('[data-hc-panel="handmade-plates"] .hc-spec-toggle');
+    if(!button || !section.contains(button)) return;
+    const card=button.closest(".hc-plate-card");
+    const panel=card && card.querySelector(".hc-spec-panel");
+    if(!panel) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const opening=panel.hidden;
+    panel.hidden=!opening;
+    button.setAttribute("aria-expanded",String(opening));
+    button.textContent=opening?"Hide Specifications":"View Specifications";
+  },true);
+})();
+</script>
+
 </body>
 </html>
