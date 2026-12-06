@@ -15501,5 +15501,28 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 })();
 </script>
 
+
+<script id="mta-turkish-gifts-navigation-fix">
+(function(){
+  if(window.__mtaTurkishGiftsNavigationFix)return;
+  window.__mtaTurkishGiftsNavigationFix=true;
+  document.addEventListener('click',function(event){
+    const link=event.target.closest('a[href="#turkish-gifts"]');
+    if(!link)return;
+    const section=document.getElementById('turkish-gifts');
+    if(!section)return;
+    event.preventDefault();
+    const menu=section.querySelector('.mta-istanbul-gift-menu');
+    const istanbul=section.querySelector('.mta-istanbul-mugs-panel');
+    const mini=section.querySelector('#mta-mini-mugs-panel');
+    if(menu)menu.hidden=false;
+    if(istanbul)istanbul.hidden=true;
+    if(mini)mini.hidden=true;
+    section.hidden=false;
+    history.replaceState(null,'','#turkish-gifts');
+    section.scrollIntoView({behavior:'smooth',block:'start'});
+  },true);
+})();
+</script>
 </body>
 </html>
