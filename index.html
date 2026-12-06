@@ -15519,6 +15519,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     if(istanbul)istanbul.hidden=true;
     if(mini)mini.hidden=true;
     section.hidden=false;
+    section.classList.add('mta-collection-open');
     history.replaceState(null,'','#turkish-gifts');
     section.scrollIntoView({behavior:'smooth',block:'start'});
   },true);
