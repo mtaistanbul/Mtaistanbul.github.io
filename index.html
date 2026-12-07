@@ -2411,7 +2411,7 @@ function addToCart(name){
       const original=english.get(node);
       const trimmed=original.trim();
       if(!trimmed) return;
-      const normalized=trimmed.replace(/\\s+/g," ");
+      const normalized=trimmed.replace(/\s+/g," ");
       const translated=dictionary[trimmed] || dictionary[normalized];
       if((isArabic||isSpanish||isTurkish) && translated) node.nodeValue=original.replace(trimmed,translated);
       else if(!isArabic && !isSpanish && !isTurkish) node.nodeValue=original;
