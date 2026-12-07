@@ -56,12 +56,7 @@
   function installWidget() {
     if (!document.body) return;
     const existing = document.getElementById('mta-fx-widget');
-    if (existing) {
-      const header = document.querySelector('.header .icons');
-      const basketButton = document.getElementById('mta-basket-header');
-      if (header) { header.insertBefore(existing, basketButton || null); existing.style.cssText += ';display:flex!important;position:relative!important;inset:auto!important;order:4!important;flex:0 0 100%!important;width:100%!important;justify-content:flex-end!important;visibility:visible!important;opacity:1!important;'; }
-      return;
-    }
+    if (existing) existing.remove();
     const host = document.createElement('div');
     host.id = 'mta-fx-widget';
     host.innerHTML = '<button type="button" id="mta-fx-toggle" aria-expanded="false">💱 <span data-fx-label>Exchange rates</span></button>' +
@@ -72,20 +67,10 @@
       '<div><span>EUR · Euro</span><b id="mta-fx-eur">—</b></div></div>' +
       '<small id="mta-fx-date">Updating rates…</small><small class="mta-fx-source">Reference rates · Frankfurter</small></section>';
     const style = document.createElement('style');
-    style.textContent = '#mta-fx-widget{position:relative;order:4;flex:0 0 100%;display:flex;justify-content:flex-end;z-index:10001;font:inherit;color:#18304a;margin:0 0 4px}#mta-fx-toggle{border:1px solid #147a43;border-radius:24px;background:#16834a;color:#fff;padding:8px 14px;box-shadow:0 3px 12px #16834a33;font-weight:700;cursor:pointer}#mta-fx-toggle:hover{background:#116b3b}#mta-fx-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(290px,calc(100vw - 32px));padding:15px;background:#f7fff9;border:1px solid #8bc6a1;border-radius:14px;box-shadow:0 8px 28px #182f4626}#mta-fx-panel[hidden]{display:none}.mta-fx-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.mta-fx-head strong{font-size:14px;color:#145b35}.mta-fx-head button{border:0;background:transparent;font-size:22px;cursor:pointer;color:#18304a}.mta-fx-base{margin:10px 0 7px;color:#52715e;font-size:12px}.mta-fx-values{display:grid;gap:8px}.mta-fx-values>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #dceee2;padding:7px 0}.mta-fx-values span{font-size:12px;color:#45624f}.mta-fx-values b{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#145b35}#mta-fx-date,#mta-fx-panel .mta-fx-source{display:block;margin-top:9px;font-size:10px;color:#688171}#mta-fx-panel .mta-fx-source{margin-top:3px}@media(max-width:520px){#mta-fx-widget{margin-bottom:3px}#mta-fx-toggle{padding:7px 11px;font-size:12px}}';
+    style.textContent = '#mta-fx-widget{position:relative;display:flex;width:calc(100% - 11%);justify-content:flex-end;z-index:10001;font:inherit;color:#18304a;margin:18px auto}#mta-fx-toggle{border:1px solid #147a43;border-radius:24px;background:#16834a;color:#fff;padding:8px 14px;box-shadow:0 3px 12px #16834a33;font-weight:700;cursor:pointer}#mta-fx-toggle:hover{background:#116b3b}#mta-fx-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(290px,calc(100vw - 32px));padding:15px;background:#f7fff9;border:1px solid #8bc6a1;border-radius:14px;box-shadow:0 8px 28px #182f4626}#mta-fx-panel[hidden]{display:none}.mta-fx-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.mta-fx-head strong{font-size:14px;color:#145b35}.mta-fx-head button{border:0;background:transparent;font-size:22px;cursor:pointer;color:#18304a}.mta-fx-base{margin:10px 0 7px;color:#52715e;font-size:12px}.mta-fx-values{display:grid;gap:8px}.mta-fx-values>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #dceee2;padding:7px 0}.mta-fx-values span{font-size:12px;color:#45624f}.mta-fx-values b{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#145b35}#mta-fx-date,#mta-fx-panel .mta-fx-source{display:block;margin-top:9px;font-size:10px;color:#688171}#mta-fx-panel .mta-fx-source{margin-top:3px}@media(max-width:520px){#mta-fx-widget{width:calc(100% - 28px);margin:16px auto}#mta-fx-toggle{padding:7px 11px;font-size:12px}}';
     document.head.appendChild(style);
-    const headerIcons = document.querySelector('.header .icons');
-    const basket = document.getElementById('mta-basket-header');
-    if (headerIcons) {
-      host.style.cssText += ';display:flex!important;position:relative!important;inset:auto!important;order:4!important;flex:0 0 100%!important;width:100%!important;justify-content:flex-end!important;visibility:visible!important;opacity:1!important;';
-      if (basket) basket.style.setProperty('order', '5', 'important');
-      headerIcons.insertBefore(host, basket || null);
-    } else {
-      host.style.position = 'fixed';
-      host.style.top = '12px';
-      host.style.right = '16px';
-      document.body.appendChild(host);
-    }
+    host.style.cssText += ';position:relative!important;inset:auto!important;display:flex!important;width:calc(100% - 11%);max-width:none!important;justify-content:flex-end!important;margin:18px auto!important;visibility:visible!important;opacity:1!important;';
+    document.body.appendChild(host);
     const toggle = host.querySelector('#mta-fx-toggle');
     const panel = host.querySelector('#mta-fx-panel');
     toggle.addEventListener('click', () => {
