@@ -7883,5 +7883,48 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 })();
 </script>
 
+
+<style id="mta-header-controls-one-row">
+/* Keep search, account, language and basket together on one header line */
+.header .icons{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  justify-content:flex-end!important;
+  gap:8px!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+}
+.header .icons>span{
+  display:inline-flex!important;
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+  font-size:17px!important;
+}
+.header .icons .language-label{
+  flex:0 0 auto!important;
+  margin:0!important;
+  white-space:nowrap!important;
+}
+.header .icons .language-select{
+  flex:0 1 auto!important;
+  min-width:0!important;
+  max-width:112px!important;
+  margin:0!important;
+}
+.header .icons #mta-basket-header{
+  flex:0 0 auto!important;
+  margin:0!important;
+  white-space:nowrap!important;
+}
+@media(max-width:760px){
+  .header .icons{gap:5px!important}
+  .header .icons>span{font-size:15px!important}
+  .header .icons .language-select{max-width:88px!important;font-size:11px!important;padding-left:4px!important;padding-right:4px!important}
+  .header .icons .language-label{font-size:10px!important}
+  .header .icons #mta-basket-header{font-size:11px!important;padding:6px 7px!important}
+}
+</style>
 </body>
 </html>
