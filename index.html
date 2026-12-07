@@ -7885,34 +7885,34 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 
 
 <style id="mta-header-controls-one-row">
-/* Compact header controls without hiding the language selector */
-.header .icons{
-  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
-  align-items:center!important;justify-content:flex-end!important;gap:6px!important;
-  min-width:0!important;white-space:nowrap!important;
-}
+.header .icons{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;min-width:0!important;white-space:nowrap!important}
 .header .icons>span{display:inline-flex!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:16px!important}
 .header .icons .language-label{display:inline-block!important;flex:0 0 auto!important;margin:0!important;font-size:11px!important;white-space:nowrap!important}
-.header .icons .language-select{
-  display:inline-block!important;flex:0 1 92px!important;width:92px!important;min-width:78px!important;
-  max-width:92px!important;margin:0!important;padding:5px 6px!important;font-size:11px!important;
-  line-height:16px!important;white-space:nowrap!important;
-}
-.header .icons #mta-basket-header{
-  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
-  margin:0!important;padding:5px 7px!important;min-height:30px!important;height:30px!important;
-  font-size:11px!important;line-height:16px!important;white-space:nowrap!important;
-}
+.header .icons .language-select{display:inline-block!important;flex:0 1 92px!important;width:92px!important;min-width:78px!important;max-width:92px!important;margin:0!important;padding:5px 6px!important;font-size:11px!important;line-height:16px!important;white-space:nowrap!important}
+.header .icons #mta-basket-header{display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:5px 7px!important;min-height:30px!important;height:30px!important;font-size:11px!important;line-height:16px!important;white-space:nowrap!important}
 @media(max-width:760px){
-  /* Give the four controls a dedicated compact row so none are pushed off-screen */
-  .header .icons{
-    order:2!important;flex:1 1 100%!important;width:100%!important;max-width:100%!important;
-    justify-content:center!important;gap:5px!important;padding:2px 0!important;
-  }
-  .header .icons>span{font-size:15px!important}
-  .header .icons .language-label{display:inline-block!important;font-size:10px!important}
-  .header .icons .language-select{flex-basis:84px!important;width:84px!important;min-width:74px!important;max-width:84px!important;padding:4px 5px!important;font-size:10px!important}
-  .header .icons #mta-basket-header{padding:4px 6px!important;min-height:28px!important;height:28px!important;font-size:10px!important}
+.header{height:auto!important;min-height:0!important;width:100%!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:12px 14px 8px!important;overflow:visible!important}
+.header>.brand{order:1!important;flex:0 0 100%!important;width:100%!important;margin:0!important}
+.header>.brand .brandmark{font-size:35px!important}
+.header>.nav{order:3!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center!important;justify-content:stretch!important;gap:4px!important;margin:0!important;padding:0!important;font-size:11px!important;overflow:visible!important}
+.header>.nav a{display:block!important;min-width:0!important;padding:10px 1px 12px!important;text-align:center!important;white-space:nowrap!important;font-size:11px!important}
+.header>.nav a.active:after{bottom:5px!important}
+.header>.icons{order:2!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;display:grid!important;grid-template-columns:30px minmax(0,1fr) 94px auto!important;grid-template-areas:"quick label select basket" "currency currency currency currency"!important;align-items:center!important;justify-content:stretch!important;gap:6px!important;padding:0!important;margin:0!important;white-space:normal!important;overflow:visible!important}
+.header>.icons>span{grid-area:quick!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:16px!important;min-width:0!important}
+.header>.icons .language-label{grid-area:label!important;display:block!important;min-width:0!important;margin:0!important;font-size:10px!important;white-space:nowrap!important}
+.header>.icons .language-select{grid-area:select!important;display:block!important;width:94px!important;min-width:0!important;max-width:94px!important;padding:5px 4px!important;font-size:11px!important;line-height:16px!important}
+.header>.icons #mta-basket-header{grid-area:basket!important;display:inline-flex!important;justify-self:end!important;align-items:center!important;justify-content:center!important;width:auto!important;max-width:100%!important;min-width:0!important;height:30px!important;min-height:30px!important;padding:4px 7px!important;margin:0!important;font-size:10px!important;line-height:16px!important;white-space:nowrap!important}
+.header>.icons #mta-fx-widget{grid-area:currency!important;display:flex!important;position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;justify-content:flex-end!important;justify-self:stretch!important;margin:0!important;overflow:visible!important}
+#mta-fx-toggle{max-width:100%!important;padding:7px 11px!important;font-size:12px!important;white-space:nowrap!important}
+#mta-fx-panel{right:0!important;max-width:calc(100vw - 28px)!important}
+}
+@media(max-width:380px){
+.header{padding-left:10px!important;padding-right:10px!important}
+.header>.icons{grid-template-columns:26px minmax(0,1fr) 86px auto!important;gap:4px!important}
+.header>.icons .language-select{width:86px!important;max-width:86px!important;font-size:10px!important}
+.header>.icons #mta-basket-header{padding:4px 5px!important;font-size:9px!important}
+.header>.nav{gap:2px!important}
+.header>.nav a{font-size:10px!important}
 }
 </style>
 </body>
