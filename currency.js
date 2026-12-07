@@ -59,8 +59,41 @@
       if(!parent||parent.closest('script,style,noscript,textarea'))continue;
       if(!originals.has(node))originals.set(node,node.nodeValue);
       const original=originals.get(node);
+      // Currency conversion must never rewrite ordinary page text: the language
+      // switcher owns translations, while this script owns dollar-price nodes only.
+      if(!original.includes('
+    }
+  }
+  function convertWhatsAppUrl(raw){
+    if(!isTRY()||!rate||!raw||!String(raw).includes('wa.me'))return raw;
+    try{
+      const url=new URL(raw,location.href);
+      const message=url.searchParams.get('text');
+      if(message&&message.includes('$')){
+        url.searchParams.set('text',message.replace(/\$\s*([\d,]+(?:\.\d{1,2})?)/g,(_,rawAmount)=>formatter(Number(rawAmount.replace(/,/g,''))*rate,true)));
+        return url.href;
+      }
+    }catch(e){}
+    return raw;
+  }
+  const nativeOpen=window.open;
+  window.open=function(url,...args){return nativeOpen.call(window,convertWhatsAppUrl(url),...args)};
+  document.addEventListener('click',function(event){
+    const link=event.target&&event.target.closest?event.target.closest('a[href*="wa.me"]'):null;
+    if(!link||!isTRY()||!rate)return;
+    const updated=convertWhatsAppUrl(link.href);
+    if(updated!==link.href){event.preventDefault();nativeOpen.call(window,updated,'_blank','noopener')}
+  },true);
+  const observer=new MutationObserver(()=>updatePriceText());
+  observer.observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+  document.addEventListener('DOMContentLoaded',updatePriceText);
+  ready.then(updatePriceText);
+  window.addEventListener('storage',event=>{if(event.key==='mta-language'||event.key===KEY){updatePriceText()}});
+  updatePriceText();
+})();
+))continue;
       let output=original;
-      if(isTRY()&&rate>0&&original.includes('$')){
+      if(isTRY()&&rate>0){
         output=original.replace(/\$\s*([\d,]+(?:\.\d{1,2})?)/g,(_,raw)=>formatter(Number(raw.replace(/,/g,''))*rate,true));
       }
       if(node.nodeValue!==output)node.nodeValue=output;
