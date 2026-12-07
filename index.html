@@ -2405,16 +2405,30 @@ function addToCart(name){
     document.documentElement.lang=lang;
     document.documentElement.dir=isArabic?"rtl":"ltr";
     document.title=isArabic?"MTA Istanbul Trading | منتجات تركية أصيلة":(isSpanish?"MTA Istanbul Trading | Artesanía turca auténtica":(isTurkish?"MTA Istanbul Trading | Türk El Sanatları":"MTA Istanbul Trading"));
-    const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-    let node;
-    while(node=walker.nextNode()){
+    function translateTextNode(node){
+      if(!node || node.nodeType!==Node.TEXT_NODE) return;
       if(!english.has(node)) english.set(node,node.nodeValue);
       const original=english.get(node);
       const trimmed=original.trim();
-      if(!trimmed) continue;
+      if(!trimmed) return;
       const translated=dictionary[trimmed];
       if((isArabic||isSpanish||isTurkish) && translated) node.nodeValue=original.replace(trimmed,translated);
       else if(!isArabic && !isSpanish && !isTurkish) node.nodeValue=original;
+    }
+    function translateTree(root){
+      if(!root) return;
+      if(root.nodeType===Node.TEXT_NODE){translateTextNode(root);return;}
+      const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+      let node;
+      while(node=walker.nextNode()) translateTextNode(node);
+    }
+    // Translate the whole page and any sections/cards inserted after this script runs.
+    translateTree(document.body);
+    if(!window.__mtaTranslationObserver){
+      window.__mtaTranslationObserver=new MutationObserver(records=>{
+        records.forEach(record=>record.addedNodes.forEach(added=>translateTree(added)));
+      });
+      window.__mtaTranslationObserver.observe(document.body,{childList:true,subtree:true});
     }
     document.querySelectorAll("[placeholder]").forEach(el=>{
       if(!el.dataset.originalPlaceholder) el.dataset.originalPlaceholder=el.placeholder;
