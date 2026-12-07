@@ -576,7 +576,7 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
   <nav class="nav">
     <a class="active" href="#">Home</a><a href="company.html">Our Company</a><a href="customer-care.html">Customer Care</a><a href="#contact">Contact</a>
   </nav>
-  <div class="icons"><span aria-hidden="true">⌕　♙</span><button id="mta-basket-header" class="mta-basket-fab" type="button" aria-label="Open shopping basket">🛒 Basket <span class="mta-basket-count">0</span></button><select id="site-language" class="language-select" aria-label="Choose language"><option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option><option value="tr" selected>Türkçe</option></select></div>
+  <div class="icons"><span aria-hidden="true">⌕　♙</span><button id="mta-basket-header" class="mta-basket-fab" type="button" aria-label="Open shopping basket">🛒 Basket <span class="mta-basket-count">0</span></button><label class="language-label" for="site-language">Language</label><select id="site-language" class="language-select" aria-label="Choose language"><option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option><option value="tr" selected>Türkçe</option></select></div>
 </header>
 
 <section class="hero">
@@ -7883,31 +7883,5 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 })();
 </script>
 
-
-<style id="mta-header-controls-one-row">
-/* Stable mobile header: three equal controls, exchange rates on a separate row */
-@media(max-width:760px){
- .header{height:auto!important;min-height:0!important;width:100%!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:12px 14px 8px!important;overflow:visible!important}
- .header>.brand{order:1!important;flex:0 0 100%!important;width:100%!important;margin:0!important}
- .header>.brand .brandmark{font-size:35px!important}
- .header>.icons{order:2!important;flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,80px))!important;grid-auto-rows:36px!important;align-items:center!important;justify-content:center!important;gap:7px!important;padding:0!important;margin:0!important;overflow:visible!important;white-space:nowrap!important}
- .header>.icons>span{grid-column:1!important;grid-row:1!important;order:1!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:80px!important;min-width:0!important;max-width:80px!important;height:34px!important;min-height:34px!important;margin:0!important;padding:5px!important;box-sizing:border-box!important;border:1px solid #e1d2b7!important;border-radius:18px!important;background:#fffdf8!important;font-size:17px!important;line-height:18px!important;white-space:nowrap!important}
- .header>.icons .language-select{grid-column:2!important;grid-row:1!important;order:2!important;display:block!important;width:80px!important;min-width:0!important;max-width:80px!important;height:34px!important;min-height:34px!important;margin:0!important;padding:5px 4px!important;box-sizing:border-box!important;border:1px solid #e1d2b7!important;border-radius:18px!important;background:#fffdf8!important;font-size:11px!important;line-height:18px!important;white-space:nowrap!important}
- .header>.icons #mta-basket-header{grid-column:3!important;grid-row:1!important;order:3!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;width:80px!important;min-width:0!important;max-width:80px!important;height:34px!important;min-height:34px!important;margin:0!important;padding:5px 3px!important;box-sizing:border-box!important;border:1px solid #e1d2b7!important;border-radius:18px!important;font-size:10px!important;line-height:18px!important;white-space:nowrap!important;overflow:hidden!important}
- .header>.icons #mta-fx-widget{grid-column:1/-1!important;grid-row:2!important;order:4!important;display:flex!important;position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;min-width:0!important;justify-content:flex-end!important;margin:0!important;overflow:visible!important}
- #mta-fx-toggle{max-width:100%!important;padding:7px 11px!important;font-size:12px!important;white-space:nowrap!important}
- #mta-fx-panel{right:0!important;max-width:calc(100vw - 28px)!important}
- .header>.nav{order:3!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;align-items:center!important;justify-content:stretch!important;gap:4px!important;margin:0!important;padding:0!important;font-size:11px!important;overflow:visible!important}
- .header>.nav a{display:block!important;min-width:0!important;padding:10px 1px 12px!important;text-align:center!important;white-space:nowrap!important;font-size:11px!important}
- .header>.nav a.active:after{bottom:5px!important}
-}
-@media(max-width:380px){
- .header{padding-left:10px!important;padding-right:10px!important}
- .header>.icons{grid-template-columns:repeat(3,minmax(0,76px))!important;gap:5px!important}
- .header>.icons>span,.header>.icons .language-select,.header>.icons #mta-basket-header{width:76px!important;max-width:76px!important}
- .header>.nav{gap:2px!important}
- .header>.nav a{font-size:10px!important}
-}
-</style>
 </body>
 </html>
