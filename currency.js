@@ -11,7 +11,7 @@
   const ready=(async()=>{
     if(!rate||!rates.CAD||!rates.EUR||Date.now()-cachedAt>6*60*60*1000){
       try{
-        const response=await fetch('https://api.frankfurter.app/latest?from=USD&to=TRY,CAD,EUR',{cache:'no-store'});
+        const response=await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY,CAD,EUR',{cache:'no-store'});
         if(!response.ok)throw new Error('Exchange rate request failed');
         const data=await response.json();
         const freshRates=data&&data.rates||{};
