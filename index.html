@@ -2539,10 +2539,10 @@ function addToCart(name){
       }
       const normalized=source.replace(/\s+/g," ");
       let translated=dictionary[source] || dictionary[normalized];
-      if(!translated && /^Total:\\s*\\$/.test(source)){
+      if(!translated && /^Total:\s*\$/.test(source)){
         translated=source.replace(/^Total:/,isArabic?"الإجمالي:":(isSpanish?"Total:":"Toplam:"));
       }
-      if(!translated && /^Price:\\s*/.test(source)){
+      if(!translated && /^Price:\s*/.test(source)){
         translated=source.replace(/^Price:/,isArabic?"السعر:":(isSpanish?"Precio:":"Fiyat:"));
       }
       if(isArabic||isSpanish||isTurkish){
