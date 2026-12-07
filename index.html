@@ -3556,31 +3556,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     <a class="wa" href="https://wa.me/905344921008?text=Hello%20MTA%20Istanbul%2C%20I%20am%20interested%20in%20the%20Handmade%20Mosaic%20Floor%20Lamp.%20Please%20share%20the%20price%20and%20details.">Order via WhatsApp</a>
   </div>
 </article></div></div>
-<script id="mta-floor-five-globe-independent-cards">
-(function(){
- const category=document.querySelector('#mosaic-lamps [data-floor-category="five"]');
- if(!category||category.dataset.independentCardsReady==='true')return;
- const original=category.querySelector('.mosaic-lamp-grid > .mosaic-lamp-card');
- const gallery=original&&original.querySelector('.mta-floor-five-gallery');
- if(!original||!gallery)return;
- const photos=Array.from(gallery.querySelectorAll('.mosaic-lamp-photo'));
- if(!photos.length)return;
- const grid=original.parentElement;
- const cards=photos.map((photo,index)=>{
-  const card=original.cloneNode(true);
-  const single=photo.cloneNode(true);
-  card.querySelector('.mta-floor-five-gallery').replaceWith(single);
-  const h=card.querySelector('h3');
-  if(h)h.textContent='MTA Istanbul – Handmade Five-Globe Mosaic Floor Lamp — Design '+(index+1);
-  const img=single.querySelector('img');
-  if(img)img.alt='Handmade five-globe mosaic floor lamp — Design '+(index+1);
-  card.dataset.floorFiveDesign=String(index+1);
-  return card;
- });
- original.remove();cards.forEach(card=>grid.appendChild(card));
- category.dataset.independentCardsReady='true';
-})();
-</script>
+
 <div class="mta-floor-globe-category" data-floor-category="seven" hidden>
 <button type="button" class="mta-floor-back">← Back to Globe Options</button>
 <div class="section-title"><h2>Seven Globes</h2><p>Floor-lamp designs for this category will be added soon. Please contact MTA Istanbul for availability.</p></div>
