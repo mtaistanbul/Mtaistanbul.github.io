@@ -15601,7 +15601,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     const card = link.closest("article, .product, .product-card, .mta-product-card, .mosaic-lamp-card, .hc-plate-card, .hc-cup-card");
     if(!card) return "";
     const heading = card.querySelector("h1, h2, h3, h4, [data-product-name]");
-    return heading ? (heading.textContent || "").replace(/\\s+/g," ").trim() : (card.getAttribute("data-name") || "").trim();
+    return heading ? (heading.textContent || "").replace(/\s+/g," ").trim() : (card.getAttribute("data-name") || "").trim();
   }
 
   document.addEventListener("click", function(event){
@@ -15617,11 +15617,11 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     } catch (_) {}
 
     if(name && !message.toLowerCase().includes(name.toLowerCase())){
-      message = (message ? message.trim() + "\\n\\n" : "Hello MTA Istanbul Trading!\\n\\n")
+      message = (message ? message.trim() + "\n\n" : "Hello MTA Istanbul Trading!\n\n")
         + "Product: " + name
-        + "\\nPlease share the price, available options, and international shipping details.";
+        + "\nPlease share the price, available options, and international shipping details.";
     } else if(!message.trim()){
-      message = "Hello MTA Istanbul Trading!\\n\\nI'd like to ask about your products. Please share the details and international shipping information.";
+      message = "Hello MTA Istanbul Trading!\n\nI'd like to ask about your products. Please share the details and international shipping information.";
     }
 
     event.preventDefault();
