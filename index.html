@@ -2397,6 +2397,46 @@ function addToCart(name){
     "From Istanbul, with Love ♡":"İstanbul'dan Sevgiyle ♡","Worldwide Shipping":"Dünya Çapında Kargo","Safe & reliable delivery":"Güvenli ve güvenilir teslimat","Secure Payment":"Güvenli Ödeme","Your information is safe":"Bilgileriniz güvende","Handmade Products":"El Yapımı Ürünler","Authentic & unique":"Otantik ve eşsiz","Customer Support":"Müşteri Desteği","We're here to help":"Size yardımcı olmak için buradayız",
     "Authentic Turkish Handcrafts to the World":"Dünyaya Otantik Türk El Sanatları","Quick Links":"Hızlı Bağlantılar","Contact Us":"Bize Ulaşın","Follow Us":"Bizi Takip Edin","Your email address":"E-posta adresiniz","Subscribe":"Abone Ol","© 2025 MTA Istanbul Trading. All rights reserved.":"© 2025 MTA Istanbul Trading. Tüm hakları saklıdır.","Made with ♥ in Istanbul":"İstanbul'da ♥ ile yapıldı","Added to cart":"Sepete eklendi"
   };
+  Object.assign(translations,{
+    "Our Company":"شركتنا","Customer Care":"خدمة العملاء","Basket":"السلة","Shopping Basket":"سلة التسوق",
+    "Your basket is empty.":"سلة التسوق فارغة.","Shipping Options":"خيارات الشحن","Delivery country":"بلد التوصيل",
+    "Delivery speed":"سرعة التوصيل","Standard Shipping":"الشحن العادي","Express Shipping":"الشحن السريع",
+    "Products subtotal":"المجموع الفرعي للمنتجات","Estimated shipping":"تكلفة الشحن التقديرية","Total":"الإجمالي",
+    "To be confirmed":"يتم التأكيد لاحقًا","Continue to Checkout":"متابعة إلى الدفع","Order on WhatsApp":"اطلب عبر واتساب",
+    "Clear Basket":"إفراغ السلة","Quantity":"الكمية","Decrease quantity":"تقليل الكمية","Increase quantity":"زيادة الكمية",
+    "Product quantity":"كمية المنتج","Open shopping basket":"فتح سلة التسوق","Close basket":"إغلاق السلة",
+    "View Specifications":"عرض المواصفات","Hide Specifications":"إخفاء المواصفات","View Details":"عرض التفاصيل",
+    "Hide Details":"إخفاء التفاصيل","Back to Globe Options":"العودة إلى خيارات الكرة الزجاجية",
+    "Choose Your Globe from Globe Guide List":"اختر الكرة الزجاجية من دليل الكرات","＋ Add to Basket":"＋ أضف إلى السلة",
+    "Price on request":"السعر عند الطلب","Your basket is empty.":"سلة التسوق فارغة",
+    "Delivery country":"بلد التوصيل","Delivery speed":"سرعة التوصيل","Home":"الرئيسية","Shop":"تسوق"
+  });
+  Object.assign(spanish,{
+    "Our Company":"Nuestra empresa","Customer Care":"Atención al cliente","Basket":"Carrito","Shopping Basket":"Carrito de compras",
+    "Your basket is empty.":"Su carrito está vacío.","Shipping Options":"Opciones de envío","Delivery country":"País de entrega",
+    "Delivery speed":"Velocidad de entrega","Standard Shipping":"Envío estándar","Express Shipping":"Envío exprés",
+    "Products subtotal":"Subtotal de productos","Estimated shipping":"Envío estimado","Total":"Total",
+    "To be confirmed":"Por confirmar","Continue to Checkout":"Continuar al pago","Order on WhatsApp":"Pedir por WhatsApp",
+    "Clear Basket":"Vaciar carrito","Quantity":"Cantidad","Decrease quantity":"Reducir cantidad","Increase quantity":"Aumentar cantidad",
+    "Product quantity":"Cantidad del producto","Open shopping basket":"Abrir carrito","Close basket":"Cerrar carrito",
+    "View Specifications":"Ver especificaciones","Hide Specifications":"Ocultar especificaciones","View Details":"Ver detalles",
+    "Hide Details":"Ocultar detalles","Back to Globe Options":"Volver a las opciones de globos",
+    "Choose Your Globe from Globe Guide List":"Elija su globo de la guía","＋ Add to Basket":"＋ Añadir al carrito",
+    "Price on request":"Precio a consultar","Home":"Inicio","Shop":"Tienda"
+  });
+  Object.assign(turkish,{
+    "Our Company":"Şirketimiz","Customer Care":"Müşteri Hizmetleri","Basket":"Sepet","Shopping Basket":"Alışveriş Sepeti",
+    "Your basket is empty.":"Sepetiniz boş.","Shipping Options":"Kargo Seçenekleri","Delivery country":"Teslimat ülkesi",
+    "Delivery speed":"Teslimat hızı","Standard Shipping":"Standart Kargo","Express Shipping":"Ekspres Kargo",
+    "Products subtotal":"Ürünler ara toplamı","Estimated shipping":"Tahmini kargo ücreti","Total":"Toplam",
+    "To be confirmed":"Daha sonra onaylanacak","Continue to Checkout":"Ödemeye Devam Et","Order on WhatsApp":"WhatsApp ile Sipariş Ver",
+    "Clear Basket":"Sepeti Temizle","Quantity":"Adet","Decrease quantity":"Adedi azalt","Increase quantity":"Adedi artır",
+    "Product quantity":"Ürün adedi","Open shopping basket":"Alışveriş sepetini aç","Close basket":"Sepeti kapat",
+    "View Specifications":"Özellikleri Gör","Hide Specifications":"Özellikleri Gizle","View Details":"Detayları Gör",
+    "Hide Details":"Detayları Gizle","Back to Globe Options":"Küre seçeneklerine dön",
+    "Choose Your Globe from Globe Guide List":"Küre rehberinden kürenizi seçin","＋ Add to Basket":"＋ Sepete Ekle",
+    "Price on request":"Fiyat sorunuz","Home":"Ana Sayfa","Shop":"Mağaza"
+  });
   const english = new Map();
   const arabic = new Map(Object.entries(translations));
   function setLanguage(lang){
@@ -2440,7 +2480,20 @@ function addToCart(name){
       const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
       let node;
       while(node=walker.nextNode()) translateTextNode(node);
+      const elements=[];
+      if(root.nodeType===Node.ELEMENT_NODE) elements.push(root);
+      if(root.querySelectorAll) elements.push(...root.querySelectorAll("[placeholder],[aria-label],[title]"));
+      elements.forEach(el=>{
+        ["placeholder","aria-label","title"].forEach(attr=>{
+          if(!el.hasAttribute(attr)) return;
+          const key="mtaOriginal"+attr.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()).replace(/^./,c=>c.toUpperCase());
+          if(!el.dataset[key]) el.dataset[key]=el.getAttribute(attr);
+          const source=el.dataset[key];
+          el.setAttribute(attr,(dictionary[source]||source));
+        });
+      });
     }
+    window.mtaTranslateTree=translateTree;
     // Translate the whole page and any sections/cards inserted after this script runs.
     translateTree(document.body);
     if(!window.__mtaTranslationObserver){
@@ -2451,7 +2504,8 @@ function addToCart(name){
     }
     document.querySelectorAll("[placeholder]").forEach(el=>{
       if(!el.dataset.originalPlaceholder) el.dataset.originalPlaceholder=el.placeholder;
-      el.placeholder=isArabic?"بريدك الإلكتروني":(isSpanish?"Su correo electrónico":(isTurkish?"E-posta adresiniz":el.dataset.originalPlaceholder));
+      const source=el.dataset.originalPlaceholder;
+      el.placeholder=dictionary[source]||source;
     });
     document.querySelectorAll(".handbag-ar").forEach(el=>{el.style.display=isArabic?"block":"none"});
     document.querySelectorAll(".handbag-intro").forEach(el=>{el.style.display=isArabic?"none":""});
@@ -2922,6 +2976,11 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
     link.insertAdjacentElement('afterend',btn);
   });
   render();
+  window.addEventListener('mta:languagechange',function(){
+    render();
+    if(window.mtaTranslateTree) window.mtaTranslateTree(panel);
+    if(window.mtaTranslateTree) window.mtaTranslateTree(fab);
+  });
 })();
 </script>
 
