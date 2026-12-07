@@ -2411,7 +2411,8 @@ function addToCart(name){
       const original=english.get(node);
       const trimmed=original.trim();
       if(!trimmed) return;
-      const translated=dictionary[trimmed];
+      const normalized=trimmed.replace(/\\s+/g," ");
+      const translated=dictionary[trimmed] || dictionary[normalized];
       if((isArabic||isSpanish||isTurkish) && translated) node.nodeValue=original.replace(trimmed,translated);
       else if(!isArabic && !isSpanish && !isTurkish) node.nodeValue=original;
     }
@@ -2445,7 +2446,9 @@ function addToCart(name){
   window.mtaSetLanguage=setLanguage;
   const selector=document.getElementById("site-language");
   if(selector){
-    selector.addEventListener("change",function(){setLanguage(this.value);});
+    const applySelectedLanguage=function(){setLanguage(selector.value);};
+    selector.addEventListener("change",applySelectedLanguage);
+    selector.addEventListener("input",applySelectedLanguage);
     let preferred="en";
     try{preferred=localStorage.getItem("mta-language")||"en"}catch(e){}
     setLanguage(preferred);
