@@ -2422,11 +2422,11 @@ function addToCart(name){
         if(match){source=match;break;}
       }
       // Never translate the store's identity or brand name.
-      if(/^MTA(?:\\s+Istanbul(?:\\s+Trading)?)?$/i.test(source)) {
+      if(/^MTA(?:\s+Istanbul(?:\s+Trading)?)?$/i.test(source)) {
         node.nodeValue=original.replace(trimmed,source);
         return;
       }
-      const normalized=source.replace(/\\s+/g," ");
+      const normalized=source.replace(/\s+/g," ");
       const translated=dictionary[source] || dictionary[normalized];
       if(isArabic||isSpanish||isTurkish){
         node.nodeValue=original.replace(trimmed,translated||source);
