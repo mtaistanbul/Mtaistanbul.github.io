@@ -54,7 +54,14 @@
   };
 
   function installWidget() {
-    if (!document.body || document.getElementById('mta-fx-widget')) return;
+    if (!document.body) return;
+    const existing = document.getElementById('mta-fx-widget');
+    if (existing) {
+      const header = document.querySelector('.header .icons');
+      const basketButton = document.getElementById('mta-basket-header');
+      if (header) { header.insertBefore(existing, basketButton || null); existing.style.cssText += ';display:flex!important;position:relative!important;inset:auto!important;order:4!important;flex:0 0 100%!important;width:100%!important;justify-content:flex-end!important;visibility:visible!important;opacity:1!important;'; }
+      return;
+    }
     const host = document.createElement('div');
     host.id = 'mta-fx-widget';
     host.innerHTML = '<button type="button" id="mta-fx-toggle" aria-expanded="false">💱 <span data-fx-label>Exchange rates</span></button>' +
@@ -70,8 +77,8 @@
     const headerIcons = document.querySelector('.header .icons');
     const basket = document.getElementById('mta-basket-header');
     if (headerIcons) {
-      host.style.order = '4';
-      if (basket) basket.style.order = '5';
+      host.style.cssText += ';display:flex!important;position:relative!important;inset:auto!important;order:4!important;flex:0 0 100%!important;width:100%!important;justify-content:flex-end!important;visibility:visible!important;opacity:1!important;';
+      if (basket) basket.style.setProperty('order', '5', 'important');
       headerIcons.insertBefore(host, basket || null);
     } else {
       host.style.position = 'fixed';
