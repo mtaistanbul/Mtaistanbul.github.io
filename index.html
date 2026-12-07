@@ -2507,6 +2507,7 @@ function addToCart(name){
     "Three Globes":"Üç Küre","Four Globes":"Dört Küre","Five Globes":"Beş Küre","Seven Globes":"Yedi Küre","Nine Globes":"Dokuz Küre",
     "← Back to Globe Options":"← Küre seçeneklerine dön","Choose the number of mosaic glass globes.":"Mozaik cam küre sayısını seçin."
   });
+  translations["🛒 Basket"]="🛒 السلة"; spanish["🛒 Basket"]="🛒 Carrito"; turkish["🛒 Basket"]="🛒 Sepet";
   const english = new Map();
   const arabic = new Map(Object.entries(translations));
   function setLanguage(lang){
@@ -2537,7 +2538,13 @@ function addToCart(name){
         return;
       }
       const normalized=source.replace(/\s+/g," ");
-      const translated=dictionary[source] || dictionary[normalized];
+      let translated=dictionary[source] || dictionary[normalized];
+      if(!translated && /^Total:\\s*\\$/.test(source)){
+        translated=source.replace(/^Total:/,isArabic?"الإجمالي:":(isSpanish?"Total:":"Toplam:"));
+      }
+      if(!translated && /^Price:\\s*/.test(source)){
+        translated=source.replace(/^Price:/,isArabic?"السعر:":(isSpanish?"Precio:":"Fiyat:"));
+      }
       if(isArabic||isSpanish||isTurkish){
         node.nodeValue=original.replace(trimmed,translated||source);
       }else{
