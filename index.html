@@ -2446,11 +2446,30 @@ function addToCart(name){
   window.mtaSetLanguage=setLanguage;
   const selector=document.getElementById("site-language");
   if(selector){
-    const applySelectedLanguage=function(){setLanguage(selector.value);};
-    selector.addEventListener("change",applySelectedLanguage);
-    selector.addEventListener("input",applySelectedLanguage);
+    // Own the selector events in capture phase so no older page handler can
+    // override the visitor's chosen language after this handler runs.
+    const resolveLanguage=function(){
+      const option=selector.options[selector.selectedIndex];
+      const value=(selector.value||"").toLowerCase();
+      const label=(option ? option.textContent : "").trim().toLowerCase();
+      if(["en","ar","es","tr"].includes(value)) return value;
+      if(label.includes("türk") || label.includes("turk")) return "tr";
+      if(label.includes("españ") || label.includes("espan")) return "es";
+      if(label.includes("العربية")) return "ar";
+      return "en";
+    };
+    const applySelectedLanguage=function(event){
+      event.stopImmediatePropagation();
+      const chosen=resolveLanguage();
+      setLanguage(chosen);
+      selector.value=chosen;
+      try{localStorage.setItem("mta-language",chosen)}catch(e){}
+    };
+    selector.addEventListener("change",applySelectedLanguage,true);
+    selector.addEventListener("input",applySelectedLanguage,true);
     let preferred="en";
     try{preferred=localStorage.getItem("mta-language")||"en"}catch(e){}
+    if(!["en","ar","es","tr"].includes(preferred)) preferred="en";
     setLanguage(preferred);
   }
 })();
