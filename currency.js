@@ -45,7 +45,7 @@
       host.querySelector('#mta-fx-eur').textContent=rates.EUR?new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(rates.EUR):'—';
       host.querySelector('#mta-fx-date').textContent=rateDate?(l[3]+': '+rateDate):'Rate data unavailable';
     }
-    draw();ready.then(draw);window.addEventListener('storage',draw);const languageSelect=document.getElementById('site-language');if(languageSelect)languageSelect.addEventListener('change',draw);
+    draw();ready.then(draw);window.addEventListener('storage',draw);const languageSelect=document.getElementById('site-language');if(languageSelect)languageSelect.addEventListener('change',draw);window.addEventListener('mta:languagechange',draw);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installRatesWidget,{once:true});else installRatesWidget();window.addEventListener('load',installRatesWidget,{once:true});
 
