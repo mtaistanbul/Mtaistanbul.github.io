@@ -2411,10 +2411,13 @@ function addToCart(name){
       const original=english.get(node);
       const trimmed=original.trim();
       if(!trimmed) return;
+      // Always restore the saved English source before applying the newly selected
+      // dictionary. This prevents Arabic text from leaking into Turkish or Spanish
+      // when a phrase is absent from the newly selected dictionary.
+      node.nodeValue=original;
       const normalized=trimmed.replace(/\s+/g," ");
       const translated=dictionary[trimmed] || dictionary[normalized];
       if((isArabic||isSpanish||isTurkish) && translated) node.nodeValue=original.replace(trimmed,translated);
-      else if(!isArabic && !isSpanish && !isTurkish) node.nodeValue=original;
     }
     function translateTree(root){
       if(!root) return;
