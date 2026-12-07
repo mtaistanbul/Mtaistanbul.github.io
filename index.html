@@ -7885,45 +7885,34 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 
 
 <style id="mta-header-controls-one-row">
-/* Keep search, account, language and basket together on one header line */
+/* Compact header controls without hiding the language selector */
 .header .icons{
-  display:flex!important;
-  flex-direction:row!important;
-  flex-wrap:nowrap!important;
-  align-items:center!important;
-  justify-content:flex-end!important;
-  gap:8px!important;
-  min-width:0!important;
-  white-space:nowrap!important;
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:flex-end!important;gap:6px!important;
+  min-width:0!important;white-space:nowrap!important;
 }
-.header .icons>span{
-  display:inline-flex!important;
-  flex:0 0 auto!important;
-  white-space:nowrap!important;
-  font-size:17px!important;
-}
-.header .icons .language-label{
-  flex:0 0 auto!important;
-  margin:0!important;
-  white-space:nowrap!important;
-}
+.header .icons>span{display:inline-flex!important;flex:0 0 auto!important;white-space:nowrap!important;font-size:16px!important}
+.header .icons .language-label{display:inline-block!important;flex:0 0 auto!important;margin:0!important;font-size:11px!important;white-space:nowrap!important}
 .header .icons .language-select{
-  flex:0 1 auto!important;
-  min-width:0!important;
-  max-width:112px!important;
-  margin:0!important;
+  display:inline-block!important;flex:0 1 92px!important;width:92px!important;min-width:78px!important;
+  max-width:92px!important;margin:0!important;padding:5px 6px!important;font-size:11px!important;
+  line-height:16px!important;white-space:nowrap!important;
 }
 .header .icons #mta-basket-header{
-  flex:0 0 auto!important;
-  margin:0!important;
-  white-space:nowrap!important;
+  display:inline-flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;
+  margin:0!important;padding:5px 7px!important;min-height:30px!important;height:30px!important;
+  font-size:11px!important;line-height:16px!important;white-space:nowrap!important;
 }
 @media(max-width:760px){
-  .header .icons{gap:5px!important}
+  /* Give the four controls a dedicated compact row so none are pushed off-screen */
+  .header .icons{
+    order:2!important;flex:1 1 100%!important;width:100%!important;max-width:100%!important;
+    justify-content:center!important;gap:5px!important;padding:2px 0!important;
+  }
   .header .icons>span{font-size:15px!important}
-  .header .icons .language-select{max-width:88px!important;font-size:11px!important;padding-left:4px!important;padding-right:4px!important}
-  .header .icons .language-label{font-size:10px!important}
-  .header .icons #mta-basket-header{font-size:11px!important;padding:6px 7px!important}
+  .header .icons .language-label{display:inline-block!important;font-size:10px!important}
+  .header .icons .language-select{flex-basis:84px!important;width:84px!important;min-width:74px!important;max-width:84px!important;padding:4px 5px!important;font-size:10px!important}
+  .header .icons #mta-basket-header{padding:4px 6px!important;min-height:28px!important;height:28px!important;font-size:10px!important}
 }
 </style>
 </body>
