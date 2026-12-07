@@ -1470,7 +1470,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   <div class="mta-istanbul-mugs-panel" hidden>
     <button class="mta-istanbul-back" type="button">← Back to Turkish Gifts</button>
     <div class="section-title"><h2>Istanbul Mugs</h2><p>A memorable piece of Istanbul for every day.</p></div>
-    <div class="mta-mini-video-wrap"><video muted loop controls playsinline preload="metadata" poster="Product-Images/1796581364698.jpg"><source src="https://raw.githubusercontent.com/mtaistanbul/Mtaistanbul.github.io/main/Product-Images/gemini_generated_video_bc5f63cb.mp4" type="video/mp4">Your browser does not support HTML video.</video></div>
+    <div class="mta-mini-video-wrap"><video autoplay muted loop controls playsinline preload="metadata" poster="Product-Images/1796581364698.jpg"><source src="https://raw.githubusercontent.com/mtaistanbul/Mtaistanbul.github.io/main/Product-Images/gemini_generated_video_bc5f63cb.mp4" type="video/mp4">Your browser does not support HTML video.</video></div>
     <div class="mta-istanbul-mug-grid">
     <article class="product mta-istanbul-mug-card" data-product-name="Istanbul Mug – Design 1" data-unit-price="25">
       <img class="mta-istanbul-mug-image" src="Product-Images/1796581364698.jpg" alt="Istanbul Mug – Design 1" loading="lazy">
@@ -15659,32 +15659,30 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 </script>
 
 
-<script id="mta-mini-mugs-autoplay-on-open">
+<script id="mta-category-videos-autoplay-on-open">
 (function(){
-  const panel=document.getElementById("mta-mini-mugs-panel");
-  if(!panel)return;
-  const video=panel.querySelector("video");
-  if(!video)return;
-  video.muted=true;
-  video.loop=true;
-  video.playsInline=true;
-  function playWhenVisible(){
-    if(panel.hidden)return;
-    video.currentTime=0;
-    const attempt=video.play();
-    if(attempt&&typeof attempt.catch==="function")attempt.catch(function(){});
-  }
-  document.addEventListener("click",function(event){
-    if(event.target.closest("[data-mta-open-mini-mugs]")){
-      setTimeout(playWhenVisible,180);
-    }
-    if(event.target.closest(".mta-mini-back")){
-      video.pause();
+  const section=document.getElementById("turkish-gifts");
+  if(!section)return;
+  const configs=[
+    {panel:section.querySelector(".mta-istanbul-mugs-panel"),open:section.querySelector("[data-mta-open-istanbul-mugs]"),back:section.querySelector(".mta-istanbul-back")},
+    {panel:section.querySelector("#mta-mini-mugs-panel"),open:section.querySelector("[data-mta-open-mini-mugs]"),back:section.querySelector(".mta-mini-back")}
+  ];
+  configs.forEach(function(item){
+    if(!item.panel)return;
+    const video=item.panel.querySelector("video");
+    if(!video)return;
+    video.muted=true;video.loop=true;video.playsInline=true;
+    function playWhenVisible(){
+      if(item.panel.hidden)return;
       video.currentTime=0;
+      const attempt=video.play();
+      if(attempt&&typeof attempt.catch==="function")attempt.catch(function(){});
     }
-  });
-  document.addEventListener("visibilitychange",function(){
-    if(!document.hidden&&!panel.hidden)playWhenVisible();
+    if(item.open)item.open.addEventListener("click",function(){setTimeout(playWhenVisible,180);});
+    if(item.back)item.back.addEventListener("click",function(){video.pause();video.currentTime=0;});
+    document.addEventListener("visibilitychange",function(){
+      if(!document.hidden&&!item.panel.hidden)playWhenVisible();
+    });
   });
 })();
 </script>
