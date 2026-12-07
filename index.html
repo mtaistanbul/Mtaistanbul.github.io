@@ -7838,5 +7838,50 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 
 <script src="currency.js"></script>
 
+
+<style id="mta-table-lamps-basket-style">
+#mosaic-lamps [data-mosaic-panel="table-lamps"] .mta-table-lamp-add{display:block;width:100%;margin:10px auto 0;padding:11px 18px;border:1px solid #d7ad58;border-radius:24px;background:#102f50;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+#mosaic-lamps [data-mosaic-panel="table-lamps"] .mta-table-lamp-add:hover{background:#183f67}
+</style>
+<script id="mta-table-lamps-basket-fix">
+(function(){
+ function addButtons(){
+  const panel=document.querySelector('#mosaic-lamps [data-mosaic-panel="table-lamps"]');
+  if(!panel)return;
+  panel.querySelectorAll('.mosaic-lamp-card').forEach(function(card){
+   if(card.querySelector('.mta-table-lamp-add'))return;
+   const info=card.querySelector('.mosaic-lamp-info');
+   if(!info)return;
+   const button=document.createElement('button');
+   button.type='button';button.className='mta-table-lamp-add mta-add-basket';
+   button.textContent='＋ Add to Basket';
+   button.addEventListener('click',function(){
+    const title=(card.querySelector('h3')?.textContent||'MTA Mosaic Table Lamp').trim();
+    const size=card.querySelector('.cezve-size-select');
+    const globe=card.querySelector('.mta-globe-select');
+    const qtyInput=card.querySelector('.mta-product-quantity input');
+    const qty=Math.max(1,Math.min(999,Math.floor(Number(qtyInput?.value)||1)));
+    let name=title;
+    let price='Price on request';
+    if(size){
+     const option=size.options[size.selectedIndex];
+     if(option){name+=' — '+option.value+(size.dataset.unit?' '+size.dataset.unit:'');const n=Number(option.dataset.price);if(Number.isFinite(n)&&n>0)price='
+</html>+n.toFixed(2);}
+    }
+    if(globe&&globe.value)name+=' — Globe '+globe.value;
+    if(!size){
+     const priceText=card.querySelector('.mosaic-lamp-price')?.textContent||'';
+     if(/\$\s*\d/.test(priceText))price=priceText.match(/\$\s*[\d,.]+/)[0].replace(/\s/g,'');
+    }
+    document.dispatchEvent(new CustomEvent('mta:add-to-basket',{detail:{name:name,price:price,qty:qty}}));
+   });
+   const wa=info.querySelector('a.wa');
+   if(wa)wa.insertAdjacentElement('afterend',button);else info.append(button);
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons,{once:true});else addButtons();
+})();
+</script>
+
 </body>
 </html>
