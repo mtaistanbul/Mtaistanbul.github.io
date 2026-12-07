@@ -2428,14 +2428,14 @@ function addToCart(name){
     try{localStorage.setItem("mta-language",lang)}catch(e){}
     window.dispatchEvent(new Event("mta:languagechange"));
   }
-  document.addEventListener("DOMContentLoaded",function(){
-    const selector=document.getElementById("site-language");
-    if(selector) selector.addEventListener("change",()=>setLanguage(selector.value));
-    let preferred="en";try{preferred=localStorage.getItem("mta-language")||"en"}catch(e){}
-    setLanguage(preferred);
-  });
-  window.addEventListener("load",function(){const selector=document.getElementById("site-language");if(selector&&!selector.dataset.ready){selector.addEventListener("change",()=>setLanguage(selector.value));selector.dataset.ready="1";}});
   window.mtaSetLanguage=setLanguage;
+  const selector=document.getElementById("site-language");
+  if(selector){
+    selector.addEventListener("change",function(){setLanguage(this.value);});
+    let preferred="en";
+    try{preferred=localStorage.getItem("mta-language")||"en"}catch(e){}
+    setLanguage(preferred);
+  }
 })();
 </script>
 
