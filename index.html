@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>document.documentElement.classList.add("mta-language-pending");</script>
+<style>html.mta-language-pending body{visibility:hidden}</style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MTA Istanbul Trading | Turkish Gifts & Handmade Home Decor</title>
@@ -2404,20 +2406,33 @@ function addToCart(name){
     const dictionary=isArabic?translations:(isSpanish?spanish:(isTurkish?turkish:{}));
     document.documentElement.lang=lang;
     document.documentElement.dir=isArabic?"rtl":"ltr";
-    document.title=isArabic?"MTA Istanbul Trading | منتجات تركية أصيلة":(isSpanish?"MTA Istanbul Trading | Artesanía turca auténtica":(isTurkish?"MTA Istanbul Trading | Türk El Sanatları":"MTA Istanbul Trading"));
+    document.title=isArabic?"MTA Istanbul Trading | منتجات تركية أصيلة":(isSpanish?"MTA Istanbul Trading | Artesanía turca auténtica":(isTurkish?"MTA Istanbul Trading | El Sanatları Türk":"MTA Istanbul Trading | Turkish Gifts"));
     function translateTextNode(node){
       if(!node || node.nodeType!==Node.TEXT_NODE) return;
       if(!english.has(node)) english.set(node,node.nodeValue);
       const original=english.get(node);
       const trimmed=original.trim();
       if(!trimmed) return;
-      // Always restore the saved English source before applying the newly selected
-      // dictionary. This prevents Arabic text from leaking into Turkish or Spanish
-      // when a phrase is absent from the newly selected dictionary.
-      node.nodeValue=original;
-      const normalized=trimmed.replace(/\s+/g," ");
-      const translated=dictionary[trimmed] || dictionary[normalized];
-      if((isArabic||isSpanish||isTurkish) && translated) node.nodeValue=original.replace(trimmed,translated);
+      // Dynamic components can be created after a language has already been
+      // applied. Recover their canonical English source from any known locale.
+      const dictionaries=[translations,spanish,turkish];
+      let source=trimmed;
+      for(const dict of dictionaries){
+        const match=Object.keys(dict).find(key=>dict[key]===trimmed);
+        if(match){source=match;break;}
+      }
+      // Never translate the store's identity or brand name.
+      if(/^MTA(?:\\s+Istanbul(?:\\s+Trading)?)?$/i.test(source)) {
+        node.nodeValue=original.replace(trimmed,source);
+        return;
+      }
+      const normalized=source.replace(/\\s+/g," ");
+      const translated=dictionary[source] || dictionary[normalized];
+      if(isArabic||isSpanish||isTurkish){
+        node.nodeValue=original.replace(trimmed,translated||source);
+      }else{
+        node.nodeValue=original.replace(trimmed,source);
+      }
     }
     function translateTree(root){
       if(!root) return;
@@ -2444,6 +2459,7 @@ function addToCart(name){
     const label=document.querySelector(".language-label"); if(label) label.textContent=isArabic?"اللغة":(isSpanish?"Idioma":(isTurkish?"Dil":"Language"));
     const selector=document.getElementById("site-language"); if(selector) selector.value=lang;
     try{localStorage.setItem("mta-language",lang)}catch(e){}
+    document.documentElement.classList.remove("mta-language-pending");
     window.dispatchEvent(new Event("mta:languagechange"));
   }
   window.mtaSetLanguage=setLanguage;
