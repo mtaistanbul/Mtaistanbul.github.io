@@ -9,7 +9,7 @@
   const isTRY=()=>language()==='tr';
   const formatter=(value,tryMode=isTRY())=>new Intl.NumberFormat(tryMode?'tr-TR':'en-US',{style:'currency',currency:tryMode?'TRY':'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
   const ready=(async()=>{
-    if(!rate||Date.now()-cachedAt>6*60*60*1000){
+    if(!rate||!rates.CAD||!rates.EUR||Date.now()-cachedAt>6*60*60*1000){
       try{
         const response=await fetch('https://api.frankfurter.app/latest?from=USD&to=TRY,CAD,EUR',{cache:'no-store'});
         if(!response.ok)throw new Error('Exchange rate request failed');
@@ -45,7 +45,7 @@
       host.querySelector('#mta-fx-eur').textContent=rates.EUR?new Intl.NumberFormat('de-DE',{style:'currency',currency:'EUR'}).format(rates.EUR):'—';
       host.querySelector('#mta-fx-date').textContent=rateDate?(l[3]+': '+rateDate):'Rate data unavailable';
     }
-    draw();ready.then(draw);window.addEventListener('storage',draw);
+    draw();ready.then(draw);window.addEventListener('storage',draw);const languageSelect=document.getElementById('site-language');if(languageSelect)languageSelect.addEventListener('change',draw);
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installRatesWidget,{once:true});else installRatesWidget();
 
