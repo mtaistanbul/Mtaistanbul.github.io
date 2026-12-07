@@ -65,9 +65,20 @@
       '<div><span>EUR · Euro</span><b id="mta-fx-eur">—</b></div></div>' +
       '<small id="mta-fx-date">Updating rates…</small><small class="mta-fx-source">Reference rates · Frankfurter</small></section>';
     const style = document.createElement('style');
-    style.textContent = '#mta-fx-widget{position:fixed;left:16px;bottom:18px;z-index:9998;font:inherit;color:#18304a}#mta-fx-toggle{border:1px solid #d7c39f;border-radius:24px;background:#fffaf1;color:#18304a;padding:10px 15px;box-shadow:0 3px 14px #182f461c;font-weight:600;cursor:pointer}#mta-fx-panel{position:absolute;left:0;bottom:52px;width:min(290px,calc(100vw - 32px));padding:15px;background:#fffdf8;border:1px solid #e5d7bf;border-radius:14px;box-shadow:0 8px 28px #182f4626}#mta-fx-panel[hidden]{display:none}.mta-fx-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.mta-fx-head strong{font-size:14px}.mta-fx-head button{border:0;background:transparent;font-size:22px;cursor:pointer;color:#18304a}.mta-fx-base{margin:10px 0 7px;color:#766b5a;font-size:12px}.mta-fx-values{display:grid;gap:8px}.mta-fx-values>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eee5d8;padding:7px 0}.mta-fx-values span{font-size:12px;color:#5e5a52}.mta-fx-values b{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}#mta-fx-date,#mta-fx-panel .mta-fx-source{display:block;margin-top:9px;font-size:10px;color:#81796d}#mta-fx-panel .mta-fx-source{margin-top:3px}@media(max-width:520px){#mta-fx-widget{left:10px;bottom:12px}#mta-fx-toggle{padding:9px 12px;font-size:12px}}';
+    style.textContent = '#mta-fx-widget{position:relative;order:4;flex:0 0 100%;display:flex;justify-content:flex-end;z-index:10001;font:inherit;color:#18304a;margin:0 0 4px}#mta-fx-toggle{border:1px solid #147a43;border-radius:24px;background:#16834a;color:#fff;padding:8px 14px;box-shadow:0 3px 12px #16834a33;font-weight:700;cursor:pointer}#mta-fx-toggle:hover{background:#116b3b}#mta-fx-panel{position:absolute;right:0;top:calc(100% + 8px);width:min(290px,calc(100vw - 32px));padding:15px;background:#f7fff9;border:1px solid #8bc6a1;border-radius:14px;box-shadow:0 8px 28px #182f4626}#mta-fx-panel[hidden]{display:none}.mta-fx-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.mta-fx-head strong{font-size:14px;color:#145b35}.mta-fx-head button{border:0;background:transparent;font-size:22px;cursor:pointer;color:#18304a}.mta-fx-base{margin:10px 0 7px;color:#52715e;font-size:12px}.mta-fx-values{display:grid;gap:8px}.mta-fx-values>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #dceee2;padding:7px 0}.mta-fx-values span{font-size:12px;color:#45624f}.mta-fx-values b{font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums;color:#145b35}#mta-fx-date,#mta-fx-panel .mta-fx-source{display:block;margin-top:9px;font-size:10px;color:#688171}#mta-fx-panel .mta-fx-source{margin-top:3px}@media(max-width:520px){#mta-fx-widget{margin-bottom:3px}#mta-fx-toggle{padding:7px 11px;font-size:12px}}';
     document.head.appendChild(style);
-    document.body.appendChild(host);
+    const headerIcons = document.querySelector('.header .icons');
+    const basket = document.getElementById('mta-basket-header');
+    if (headerIcons) {
+      host.style.order = '4';
+      if (basket) basket.style.order = '5';
+      headerIcons.insertBefore(host, basket || null);
+    } else {
+      host.style.position = 'fixed';
+      host.style.top = '12px';
+      host.style.right = '16px';
+      document.body.appendChild(host);
+    }
     const toggle = host.querySelector('#mta-fx-toggle');
     const panel = host.querySelector('#mta-fx-panel');
     toggle.addEventListener('click', () => {
