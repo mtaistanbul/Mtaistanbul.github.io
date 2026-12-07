@@ -1738,7 +1738,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <div class="mta-mini-mugs-panel" id="mta-mini-mugs-panel" hidden>
 <button class="mta-mini-back" type="button">← Back to Turkish Gifts</button>
 <div class="section-title"><h2>Turkish Coffee &amp; Espresso Mini Mugs</h2><p>Compact coffee cups for your favourite Turkish coffee and espresso moments.</p></div>
-<div class="mta-mini-video-wrap"><video autoplay muted loop controls playsinline preload="auto" poster="Product-Images/1796584316055.jpg"><source src="https://raw.githubusercontent.com/mtaistanbul/Mtaistanbul.github.io/main/Product-Images/gemini_generated_video_96d51c00.mp4" type="video/mp4">Your browser does not support HTML video.</video></div>
+<div class="mta-mini-video-wrap"><video autoplay muted loop controls playsinline preload="auto" poster="Product-Images/1796584316055.jpg"><source src="https://raw.githubusercontent.com/mtaistanbul/Mtaistanbul.github.io/main/Product-Images/gemini_generated_video_bc5f63cb.mp4" type="video/mp4">Your browser does not support HTML video.</video></div>
 <div class="mta-mini-grid"><article class="product mta-mini-card" data-name="Turkish Coffee & Espresso Mini Mug – Design 1">
 <img class="mta-mini-image" src="Product-Images/1796584316055.jpg" alt="Turkish Coffee and Espresso Mini Mug Design 1" loading="lazy">
 <div class="pbody"><h3>Turkish Coffee &amp; Espresso Mini Mug – Design 1</h3>
@@ -15654,6 +15654,37 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     const target = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
     window.open(target, "_blank", "noopener");
   }, true);
+})();
+</script>
+
+
+<script id="mta-mini-mugs-autoplay-on-open">
+(function(){
+  const panel=document.getElementById("mta-mini-mugs-panel");
+  if(!panel)return;
+  const video=panel.querySelector("video");
+  if(!video)return;
+  video.muted=true;
+  video.loop=true;
+  video.playsInline=true;
+  function playWhenVisible(){
+    if(panel.hidden)return;
+    video.currentTime=0;
+    const attempt=video.play();
+    if(attempt&&typeof attempt.catch==="function")attempt.catch(function(){});
+  }
+  document.addEventListener("click",function(event){
+    if(event.target.closest("[data-mta-open-mini-mugs]")){
+      setTimeout(playWhenVisible,180);
+    }
+    if(event.target.closest(".mta-mini-back")){
+      video.pause();
+      video.currentTime=0;
+    }
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden&&!panel.hidden)playWhenVisible();
+  });
 })();
 </script>
 
