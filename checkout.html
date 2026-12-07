@@ -76,7 +76,7 @@ header{box-shadow:0 3px 14px rgba(44,35,22,.04)}
 (function(){
 let basket=[];try{basket=JSON.parse(localStorage.getItem('mta-basket')||'[]')}catch(e){}
 const list=document.getElementById('order-items'),button=document.getElementById('whatsapp-order'),bank=document.getElementById('bank-transfer'),country=document.getElementById('shipping-country'),method=document.getElementById('shipping-method'),cfg=window.MTA_SHIPPING||{currency:'USD',defaultRate:25,rates:{}},clean=basket.filter(x=>x&&typeof x.name==='string'&&Number(x.qty)>0);
-const isTRY=(localStorage.getItem('mta-language')||'en')==='tr';let fx=1;const money=n=>new Intl.NumberFormat(isTRY?'tr-TR':'en-US',{style:'currency',currency:isTRY?'TRY':'USD'}).format(n*(isTRY?fx:1));
+const isTRY=(localStorage.getItem('mta-language')||'en')==='tr';let fx=isTRY?(window.MTA_CURRENCY?.rate||0):1;const money=n=>isTRY&&!(fx>0)?'Exchange rate unavailable':new Intl.NumberFormat(isTRY?'tr-TR':'en-US',{style:'currency',currency:isTRY?'TRY':'USD'}).format(n*(isTRY?fx:1));
 function amount(v){if(typeof v==='number')return v;const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?n:null}
 let subtotal=0,priced=true;list.innerHTML='';
 if(!clean.length){const li=document.createElement('li');li.className='empty';li.textContent='Your basket is empty. Return to the shop to add products.';list.append(li);button.disabled=true;bank.disabled=true}
