@@ -2426,6 +2426,7 @@ function addToCart(name){
     const label=document.querySelector(".language-label"); if(label) label.textContent=isArabic?"اللغة":(isSpanish?"Idioma":(isTurkish?"Dil":"Language"));
     const selector=document.getElementById("site-language"); if(selector) selector.value=lang;
     try{localStorage.setItem("mta-language",lang)}catch(e){}
+    window.dispatchEvent(new Event("mta:languagechange"));
   }
   document.addEventListener("DOMContentLoaded",function(){
     const selector=document.getElementById("site-language");
