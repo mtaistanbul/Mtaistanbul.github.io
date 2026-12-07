@@ -15590,5 +15590,46 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   },true);
 })();
 </script>
+
+<script id="mta-whatsapp-product-inquiry">
+(function(){
+  if(window.__mtaWhatsAppProductInquiryReady) return;
+  window.__mtaWhatsAppProductInquiryReady = true;
+  const phone = "905344921008";
+
+  function productNameFor(link){
+    const card = link.closest("article, .product, .product-card, .mta-product-card, .mosaic-lamp-card, .hc-plate-card, .hc-cup-card");
+    if(!card) return "";
+    const heading = card.querySelector("h1, h2, h3, h4, [data-product-name]");
+    return heading ? (heading.textContent || "").replace(/\\s+/g," ").trim() : (card.getAttribute("data-name") || "").trim();
+  }
+
+  document.addEventListener("click", function(event){
+    const link = event.target.closest("a.wa, a[href*='wa.me/']");
+    if(!link) return;
+
+    const name = productNameFor(link);
+    const current = link.getAttribute("href") || "";
+    let message = "";
+    try {
+      const parsed = new URL(current, window.location.href);
+      message = parsed.searchParams.get("text") || "";
+    } catch (_) {}
+
+    if(name && !message.toLowerCase().includes(name.toLowerCase())){
+      message = (message ? message.trim() + "\\n\\n" : "Hello MTA Istanbul Trading!\\n\\n")
+        + "Product: " + name
+        + "\\nPlease share the price, available options, and international shipping details.";
+    } else if(!message.trim()){
+      message = "Hello MTA Istanbul Trading!\\n\\nI'd like to ask about your products. Please share the details and international shipping information.";
+    }
+
+    event.preventDefault();
+    const target = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+    window.open(target, "_blank", "noopener");
+  }, true);
+})();
+</script>
+
 </body>
 </html>
