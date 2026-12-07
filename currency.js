@@ -27,7 +27,7 @@
   window.MTA_CURRENCY={get rate(){return rate},get rates(){return rates},get rateDate(){return rateDate},get isTRY(){return isTRY()},ready,format:formatter};
 
   function installRatesWidget(){
-    if(document.getElementById('mta-fx-widget')||!document.querySelector('.header .icons'))return;
+    if(document.getElementById('mta-fx-widget')||!document.body)return;
     const host=document.createElement('div');host.id='mta-fx-widget';
     host.innerHTML='<button type="button" id="mta-fx-toggle" aria-expanded="false">💱 <span data-fx-label>Exchange rates</span></button><section id="mta-fx-panel" hidden aria-label="Daily exchange rates"><div class="mta-fx-head"><strong data-fx-title>Today\'s exchange rates</strong><button type="button" id="mta-fx-close" aria-label="Close">×</button></div><p class="mta-fx-base">1 USD equals</p><div class="mta-fx-values"><div><span>TRY · Turkish lira</span><b id="mta-fx-try">—</b></div><div><span>CAD · Canadian dollar</span><b id="mta-fx-cad">—</b></div><div><span>EUR · Euro</span><b id="mta-fx-eur">—</b></div></div><small id="mta-fx-date">Updating rates…</small><small class="mta-fx-source">Reference rates · Frankfurter</small></section>';
     const style=document.createElement('style');style.textContent='#mta-fx-widget{position:fixed;left:16px;bottom:18px;z-index:9998;font:inherit;color:#18304a}#mta-fx-toggle{border:1px solid #d7c39f;border-radius:24px;background:#fffaf1;color:#18304a;padding:10px 15px;box-shadow:0 3px 14px #182f461c;font-weight:600;cursor:pointer}#mta-fx-panel{position:absolute;left:0;bottom:52px;width:min(290px,calc(100vw - 32px));padding:15px;background:#fffdf8;border:1px solid #e5d7bf;border-radius:14px;box-shadow:0 8px 28px #182f4626}#mta-fx-panel[hidden]{display:none}.mta-fx-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.mta-fx-head strong{font-size:14px}.mta-fx-head button{border:0;background:transparent;font-size:22px;cursor:pointer;color:#18304a}.mta-fx-base{margin:10px 0 7px;color:#766b5a;font-size:12px}.mta-fx-values{display:grid;gap:8px}.mta-fx-values>div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #eee5d8;padding:7px 0}.mta-fx-values span{font-size:12px;color:#5e5a52}.mta-fx-values b{font-size:13px;white-space:nowrap}.mta-fx-values b{font-variant-numeric:tabular-nums}#mta-fx-date,#mta-fx-panel .mta-fx-source{display:block;margin-top:9px;font-size:10px;color:#81796d}#mta-fx-panel .mta-fx-source{margin-top:3px}@media(max-width:520px){#mta-fx-widget{left:10px;bottom:12px}#mta-fx-toggle{padding:9px 12px;font-size:12px}}';
@@ -47,7 +47,7 @@
     }
     draw();ready.then(draw);window.addEventListener('storage',draw);const languageSelect=document.getElementById('site-language');if(languageSelect)languageSelect.addEventListener('change',draw);
   }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installRatesWidget,{once:true});else installRatesWidget();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',installRatesWidget,{once:true});else installRatesWidget();window.addEventListener('load',installRatesWidget,{once:true});
 
   const originals=new WeakMap();
   function updatePriceText(){
