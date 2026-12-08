@@ -2717,6 +2717,17 @@ function addToCart(name){
     document.documentElement.classList.remove("mta-language-pending");
     window.dispatchEvent(new Event("mta:languagechange"));
   }
+  // Delegated policy navigation: footer links are rendered after this script.
+  document.addEventListener("click",function(event){
+    const link=event.target.closest('a[href*="policies.html"],a[href*="policies-tr.html"]');
+    if(!link)return;
+    let chosen="tr";try{chosen=localStorage.getItem("mta-language-v3")||"tr"}catch(e){}
+    if(chosen==="tr"){
+      event.preventDefault();
+      const hash=link.getAttribute("href").split("#")[1];
+      window.location.href="policies-tr.html"+(hash?"#"+hash:"");
+    }
+  },true);
   window.mtaSetLanguage=setLanguage;
   const selector=document.getElementById("site-language");
   if(selector){
