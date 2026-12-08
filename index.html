@@ -2641,7 +2641,7 @@ function addToCart(name){
     document.documentElement.dir=isArabic?"rtl":"ltr";
     document.title=isArabic?"MTA Istanbul Trading | منتجات تركية أصيلة":(isSpanish?"MTA Istanbul Trading | Artesanía turca auténtica":(isTurkish?"MTA Istanbul Trading | Türk El Sanatları ve Ev Dekorasyonu":"MTA Istanbul Trading | Turkish Gifts"));
     // Use the dedicated Turkish policy page whenever the visitor selects Turkish.
-    document.querySelectorAll('a[href^="policies.html"]').forEach(link=>{const hash=link.getAttribute("href").split("#")[1];link.setAttribute("href",(isTurkish?"policies-tr.html":"policies.html")+(hash?"#"+hash:""));});
+    document.querySelectorAll('a[href^="policies.html"],a[href^="policies-tr.html"]').forEach(link=>{const hash=link.getAttribute("href").split("#")[1];link.setAttribute("href",(isTurkish?"policies-tr.html":"policies.html")+(hash?"#"+hash:""));});
     function translateTextNode(node){
       if(!node || node.nodeType!==Node.TEXT_NODE) return;
       if(!english.has(node)) english.set(node,node.nodeValue);
