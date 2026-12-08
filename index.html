@@ -2626,6 +2626,9 @@ function addToCart(name){
     "Three Globes":"Üç Küre","Four Globes":"Dört Küre","Five Globes":"Beş Küre","Seven Globes":"Yedi Küre","Nine Globes":"Dokuz Küre",
     "← Back to Globe Options":"← Küre seçeneklerine dön","Choose the number of mosaic glass globes.":"Mozaik cam küre sayısını seçin."
   });
+  Object.assign(turkish,{
+    "Customer Policies":"Müşteri Politikaları","Terms of Sale":"Satış Koşulları","Policies in Turkish":"Türkçe Politikalar","Privacy Policy":"Gizlilik Politikası","Cookies Policy":"Çerez Politikası","Shipping Policy":"Kargo Politikası","Returns & Refunds":"İade ve Geri Ödeme","Payment Policy":"Ödeme Politikası","Contact Us":"İletişim","Our Company":"Şirketimiz","Shopping with Confidence":"Güvenle Alışveriş","Customer Care / Open a Case":"Müşteri Hizmetleri / Talep Oluştur"
+  });
   translations["🛒 Basket"]="🛒 السلة"; spanish["🛒 Basket"]="🛒 Carrito"; turkish["🛒 Basket"]="🛒 Sepet";
   const english = new Map();
   const arabic = new Map(Object.entries(translations));
@@ -2637,6 +2640,8 @@ function addToCart(name){
     document.documentElement.lang=lang;
     document.documentElement.dir=isArabic?"rtl":"ltr";
     document.title=isArabic?"MTA Istanbul Trading | منتجات تركية أصيلة":(isSpanish?"MTA Istanbul Trading | Artesanía turca auténtica":(isTurkish?"MTA Istanbul Trading | Türk El Sanatları ve Ev Dekorasyonu":"MTA Istanbul Trading | Turkish Gifts"));
+    // Use the dedicated Turkish policy page whenever the visitor selects Turkish.
+    document.querySelectorAll('a[href^="policies.html"]').forEach(link=>{const hash=link.getAttribute("href").split("#")[1];link.setAttribute("href",(isTurkish?"policies-tr.html":"policies.html")+(hash?"#"+hash:""));});
     function translateTextNode(node){
       if(!node || node.nodeType!==Node.TEXT_NODE) return;
       if(!english.has(node)) english.set(node,node.nodeValue);
@@ -2708,7 +2713,7 @@ function addToCart(name){
     document.querySelectorAll(".handbag-info>p:not(.handbag-price):not(.handbag-ar)").forEach(el=>{el.style.display=isArabic?"none":""});
     const label=document.querySelector(".language-label"); if(label) label.textContent=isArabic?"اللغة":(isSpanish?"Idioma":(isTurkish?"Dil":"Language"));
     const selector=document.getElementById("site-language"); if(selector) selector.value=lang;
-    try{localStorage.setItem("mta-language-v2",lang)}catch(e){}
+    try{localStorage.setItem("mta-language-v3",lang)}catch(e){}
     document.documentElement.classList.remove("mta-language-pending");
     window.dispatchEvent(new Event("mta:languagechange"));
   }
@@ -2732,12 +2737,12 @@ function addToCart(name){
       const chosen=resolveLanguage();
       setLanguage(chosen);
       selector.value=chosen;
-      try{localStorage.setItem("mta-language-v2",chosen)}catch(e){}
+      try{localStorage.setItem("mta-language-v3",chosen)}catch(e){}
     };
     selector.addEventListener("change",applySelectedLanguage,true);
     selector.addEventListener("input",applySelectedLanguage,true);
-    let preferred="en";
-    try{preferred=localStorage.getItem("mta-language-v2")||"tr"}catch(e){}
+    let preferred="tr";
+    try{preferred=localStorage.getItem("mta-language-v3")||"tr"}catch(e){}
     if(!["en","ar","es","tr"].includes(preferred)) preferred="tr";
     setLanguage(preferred);
   }
