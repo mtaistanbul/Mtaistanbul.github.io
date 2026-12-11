@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08243c">
-<title>Checkout | MTA Istanbul</title>
+<title>Ödeme ve Sipariş | MTA Istanbul</title>
 <style>
 :root{--navy:#08243c;--blue:#0b477f;--gold:#d6a84d;--cream:#f7f5ef;--line:#e7e1d5;--text:#18304a}
 *{box-sizing:border-box}
@@ -40,53 +40,53 @@ header{box-shadow:0 3px 14px rgba(44,35,22,.04)}
 </style>
 </head>
 <body>
-<header><div class="brand">MTA ISTANBUL<small>TRADING • HANDMADE • AUTHENTIC</small></div><a href="index.html">← Continue shopping</a></header>
+<header><div class="brand">MTA ISTANBUL<small>TRADING • HANDMADE • AUTHENTIC</small></div><a href="index.html">← Alışverişe devam et</a></header>
 <main>
-<h1>Checkout</h1>
-<p class="lead">Review your order and choose how you would like to complete your purchase.</p>
+<h1>Sipariş ve Ödeme</h1>
+<p class="lead">Siparişinizi inceleyin ve devam etmek istediğiniz yöntemi seçin.</p>
 <div class="layout">
 <section class="card" aria-labelledby="card-title">
-<h2 id="card-title">1. Pay by card</h2>
-<div class="payment-icon"><span class="chip">VISA</span><span class="chip">Mastercard</span><span>Secure card payment</span></div>
-<div class="status">Card payment setup in progress</div>
-<div class="notice"><strong>Secure payment coming soon</strong><br>We are preparing our secure payment-provider connection. Card payments will be enabled here after the provider approves and activates the service. For your security, this website does not collect or store card numbers, expiry dates or security codes.</div>
-<p class="muted">Please do not send card details by WhatsApp, email or message.</p>
+<h2 id="card-title">1. Kartla Ödeme</h2>
+<div class="payment-icon"><span class="chip">VISA</span><span class="chip">Mastercard</span><span>Güvenli kart ödemesi</span></div>
+<div class="status">Kartla ödeme kurulumu devam ediyor</div>
+<div class="notice"><strong>Güvenli ödeme yakında kullanıma açılacak</strong><br>Güvenli ödeme sağlayıcısı bağlantısını hazırlıyoruz. Kartla ödeme, sağlayıcının onay ve aktivasyon işlemlerinden sonra burada kullanıma açılacaktır. Güvenliğiniz için bu web sitesi kart numarası, son kullanma tarihi veya güvenlik kodu toplamaz ve saklamaz.</div>
+<p class="muted">Lütfen kart bilgilerinizi WhatsApp, e-posta veya mesaj yoluyla göndermeyin.</p>
 </section>
 <section class="card" aria-labelledby="order-title">
-<h2 id="order-title">Your order</h2>
-<div style="padding:15px;background:#faf8f2;border:1px solid #e8dfd2;border-radius:12px;margin-bottom:16px"><h3 style="margin:0 0 13px;color:#08243c;font-size:15px">Shipping Options</h3><label for="shipping-country" class="muted" style="display:block;margin:0 0 7px;font-weight:700">Delivery country</label><select id="shipping-country" style="width:100%;padding:12px;border:1px solid #e2d8c8;border-radius:10px;background:#fff;color:#18304a;margin-bottom:14px"><option value="US">United States</option><option value="CA">Canada</option><option value="GB">United Kingdom</option><option value="DE">Germany</option><option value="FR">France</option><option value="NL">Netherlands</option><option value="IT">Italy</option><option value="ES">Spain</option><option value="AU">Australia</option><option value="TR">Türkiye</option><option value="OTHER">Other country</option></select><label for="shipping-method" class="muted" style="display:block;margin:0 0 7px;font-weight:700">Choose delivery speed</label><select id="shipping-method" style="width:100%;padding:12px;border:1px solid #e2d8c8;border-radius:10px;background:#fff;color:#18304a"><option value="standard">Standard Shipping</option><option value="express">Express Shipping</option></select></div>
-<ul class="items" id="order-items"><li class="empty">Loading your basket…</li></ul>
-<div style="border-top:1px solid #e8dfd2;margin-top:14px;padding-top:12px;font-size:13px"><div style="display:flex;justify-content:space-between;padding:6px 0"><span>Products subtotal</span><strong id="products-subtotal">—</strong></div><div style="display:flex;justify-content:space-between;padding:6px 0"><span>Shipping estimate</span><strong id="shipping-cost">—</strong></div><div style="display:flex;justify-content:space-between;padding:12px 0 4px;border-top:1px solid #eee;margin-top:6px;font-size:17px;color:#08243c"><strong>Total</strong><strong id="order-total">—</strong></div></div><p class="summary-note" id="shipping-note">Shipping is an estimate and will be confirmed before payment.</p>
+<h2 id="order-title">Siparişiniz</h2>
+<div style="padding:15px;background:#faf8f2;border:1px solid #e8dfd2;border-radius:12px;margin-bottom:16px"><h3 style="margin:0 0 13px;color:#08243c;font-size:15px">Gönderim Seçenekleri</h3><label for="shipping-country" class="muted" style="display:block;margin:0 0 7px;font-weight:700">Teslimat ülkesi</label><select id="shipping-country" style="width:100%;padding:12px;border:1px solid #e2d8c8;border-radius:10px;background:#fff;color:#18304a;margin-bottom:14px"><option value="US">Amerika Birleşik Devletleri</option><option value="CA">Kanada</option><option value="GB">Birleşik Krallık</option><option value="DE">Almanya</option><option value="FR">Fransa</option><option value="NL">Hollanda</option><option value="IT">Italy</option><option value="ES">Spain</option><option value="AU">Avustralya</option><option value="TR">Türkiye</option><option value="OTHER">Diğer ülke</option></select><label for="shipping-method" class="muted" style="display:block;margin:0 0 7px;font-weight:700">Gönderim hızını seçin</label><select id="shipping-method" style="width:100%;padding:12px;border:1px solid #e2d8c8;border-radius:10px;background:#fff;color:#18304a"><option value="standard">Standart gönderim</option><option value="express">Ekspres gönderim</option></select></div>
+<ul class="items" id="order-items"><li class="empty">Sepetiniz yükleniyor…</li></ul>
+<div style="border-top:1px solid #e8dfd2;margin-top:14px;padding-top:12px;font-size:13px"><div style="display:flex;justify-content:space-between;padding:6px 0"><span>Ürünler ara toplamı</span><strong id="products-subtotal">—</strong></div><div style="display:flex;justify-content:space-between;padding:6px 0"><span>Tahmini kargo ücreti</span><strong id="shipping-cost">—</strong></div><div style="display:flex;justify-content:space-between;padding:12px 0 4px;border-top:1px solid #eee;margin-top:6px;font-size:17px;color:#08243c"><strong>Toplam</strong><strong id="order-total">—</strong></div></div><p class="summary-note" id="shipping-note">Kargo ücreti tahminidir ve ödeme öncesinde teyit edilecektir.</p>
 </section>
 <section class="card" style="grid-column:1/-1" aria-labelledby="bank-title">
-<h2 id="bank-title">3. Pay by bank transfer</h2>
-<p class="muted">You can also pay by bank transfer. Contact us on WhatsApp to receive the correct bank details and your order reference. We will confirm the total, currency and transfer instructions before you send any money.</p>
-<div class="notice"><strong>Bank details on request</strong><br>For your security, please use only bank account details confirmed directly by MTA Istanbul. Do not transfer money to an unverified account.</div>
-<button class="whatsapp" id="bank-transfer" type="button">Request Bank Transfer Details</button>
+<h2 id="bank-title">3. Banka Havalesi / EFT ile Ödeme</h2>
+<p class="muted">Banka havalesi veya EFT ile de ödeme yapabilirsiniz. Doğru banka bilgilerini ve sipariş referansınızı almak için WhatsApp üzerinden bizimle iletişime geçin. Herhangi bir ödeme yapmadan önce toplam tutarı, para birimini ve transfer talimatlarını teyit edeceğiz.</p>
+<div class="notice"><strong>Banka bilgileri talep üzerine paylaşılır</strong><br>Güvenliğiniz için yalnızca doğrudan MTA Istanbul tarafından teyit edilen banka hesap bilgilerini kullanın. Doğrulanmamış bir hesaba para göndermeyin.</div>
+<button class="whatsapp" id="bank-transfer" type="button">Banka Havalesi Bilgilerini İste</button>
 </section>
 <section class="card" style="grid-column:1/-1" aria-labelledby="whatsapp-title">
-<h2 id="whatsapp-title">2. Pay / order via WhatsApp</h2>
-<p class="muted">Prefer personal assistance? Send your basket to our team on WhatsApp. We will confirm availability, shipping cost and the payment options available for your order.</p>
-<button class="whatsapp" id="whatsapp-order" type="button">Continue with WhatsApp</button>
+<h2 id="whatsapp-title">2. WhatsApp Üzerinden Sipariş / Destek</h2>
+<p class="muted">Kişisel destek mi tercih ediyorsunuz? Sepetinizi WhatsApp üzerinden ekibimize gönderin. Ürün uygunluğunu, kargo ücretini ve siparişiniz için mevcut ödeme seçeneklerini teyit edeceğiz.</p>
+<button class="whatsapp" id="whatsapp-order" type="button">WhatsApp ile Devam Et</button>
 </section>
 </div>
 </main>
-<footer>© 2026 MTA Istanbul Trading · From Istanbul, with Love</footer>
+<footer>© 2026 MTA Istanbul Trading · İstanbul'dan sevgilerle</footer>
 <script src="shipping-config.js"></script><script src="currency.js"></script><script>
 (function(){
 let basket=[];try{basket=JSON.parse(localStorage.getItem('mta-basket')||'[]')}catch(e){}
 const list=document.getElementById('order-items'),button=document.getElementById('whatsapp-order'),bank=document.getElementById('bank-transfer'),country=document.getElementById('shipping-country'),method=document.getElementById('shipping-method'),cfg=window.MTA_SHIPPING||{currency:'USD',defaultRate:25,rates:{}},clean=basket.filter(x=>x&&typeof x.name==='string'&&Number(x.qty)>0);
-const isTRY=(localStorage.getItem('mta-language-v5')||'tr')==='tr';let fx=isTRY?(window.MTA_CURRENCY?.rate||0):1;const money=n=>isTRY&&!(fx>0)?'Exchange rate unavailable':new Intl.NumberFormat(isTRY?'tr-TR':'en-US',{style:'currency',currency:isTRY?'TRY':'USD'}).format(n*(isTRY?fx:1));
+const isTRY=(localStorage.getItem('mta-language-v5')||'tr')==='tr';let fx=isTRY?(window.MTA_CURRENCY?.rate||0):1;const money=n=>isTRY&&!(fx>0)?'Döviz kuru alınamadı':new Intl.NumberFormat(isTRY?'tr-TR':'en-US',{style:'currency',currency:isTRY?'TRY':'USD'}).format(n*(isTRY?fx:1));
 function amount(v){if(typeof v==='number')return v;const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?n:null}
 let subtotal=0,priced=true;list.innerHTML='';
-if(!clean.length){const li=document.createElement('li');li.className='empty';li.textContent='Your basket is empty. Return to the shop to add products.';list.append(li);button.disabled=true;bank.disabled=true}
-else clean.forEach(x=>{const li=document.createElement('li'),n=document.createElement('span'),p=document.createElement('span');n.textContent=x.name+' × '+x.qty;const unit=amount(x.price);p.textContent=unit===null?(x.price||'Price on request'):money(unit);li.append(n,p);list.append(li);const v=amount(x.price);if(v===null)priced=false;else subtotal+=v*Number(x.qty)});
-function calc(){const base=Object.prototype.hasOwnProperty.call(cfg.rates||{},country.value)?Number(cfg.rates[country.value]):Number(cfg.defaultRate||0),r=base+(method.value==='express'?Number(cfg.expressExtra||15):0),free=cfg.freeShippingFrom!=null&&priced&&subtotal>=Number(cfg.freeShippingFrom),ship=free?0:(Number.isFinite(r)?r:0);document.getElementById('products-subtotal').textContent=priced?money(subtotal):'To be confirmed';document.getElementById('shipping-cost').textContent=money(ship)+(free?' (free)':'');document.getElementById('order-total').textContent=priced?money(subtotal+ship):'To be confirmed';document.getElementById('shipping-note').textContent='Estimated shipping for '+country.options[country.selectedIndex].text+'. Final cost is confirmed against parcel weight and dimensions before payment. Edit rates in shipping-config.js.';return {ship,total:priced?subtotal+ship:null}}
+if(!clean.length){const li=document.createElement('li');li.className='empty';li.textContent='Sepetiniz boş. Ürün eklemek için mağazaya dönün.';list.append(li);button.disabled=true;bank.disabled=true}
+else clean.forEach(x=>{const li=document.createElement('li'),n=document.createElement('span'),p=document.createElement('span');n.textContent=x.name+' × '+x.qty;const unit=amount(x.price);p.textContent=unit===null?(x.price||'Fiyat için iletişime geçin'):money(unit);li.append(n,p);list.append(li);const v=amount(x.price);if(v===null)priced=false;else subtotal+=v*Number(x.qty)});
+function calc(){const base=Object.prototype.hasOwnProperty.call(cfg.rates||{},country.value)?Number(cfg.rates[country.value]):Number(cfg.defaultRate||0),r=base+(method.value==='express'?Number(cfg.expressExtra||15):0),free=cfg.freeShippingFrom!=null&&priced&&subtotal>=Number(cfg.freeShippingFrom),ship=free?0:(Number.isFinite(r)?r:0);document.getElementById('products-subtotal').textContent=priced?money(subtotal):'To be confirmed';document.getElementById('shipping-cost').textContent=money(ship)+(free?' (free)':'');document.getElementById('order-total').textContent=priced?money(subtotal+ship):'To be confirmed';document.getElementById('shipping-note').textContent='Tahmini gönderim: '+country.options[country.selectedIndex].text+'. Nihai ücret ödeme öncesinde paketin ağırlığı ve ölçülerine göre teyit edilir.';return {ship,total:priced?subtotal+ship:null}}
 country.addEventListener('change',calc);method.addEventListener('change',calc);calc();
 function refreshCurrency(){const tr=(localStorage.getItem('mta-language-v5')||'tr')==='tr';if(tr){const value=Number(window.MTA_CURRENCY?.rate||0);if(value>0){fx=value;calc();clean.forEach((x,i)=>{const p=list.children[i]?.querySelector('span:last-child');const unit=amount(x.price);if(p&&unit!==null)p.textContent=money(unit)})}}else{fx=1;calc();clean.forEach((x,i)=>{const p=list.children[i]?.querySelector('span:last-child');const unit=amount(x.price);if(p&&unit!==null)p.textContent=money(unit)})}}\nif(window.MTA_CURRENCY)window.MTA_CURRENCY.ready.then(refreshCurrency);window.addEventListener('mta:languagechange',refreshCurrency);
-function msg(action){const t=calc();return 'Hello MTA Istanbul, I would like to '+action+'.\nDelivery country: '+country.options[country.selectedIndex].text+'\n'+clean.map(x=>x.name+' x '+x.qty+' — '+(amount(x.price)===null?(x.price||'Price on request'):money(amount(x.price)))).join('\n')+'\nProducts subtotal: '+(priced?money(subtotal):'To be confirmed')+'\nShipping method: '+(method.value==='express'?'Express Shipping':'Standard Shipping')+'\nEstimated shipping: '+money(t.ship)+'\nEstimated total: '+(t.total===null?'To be confirmed':money(t.total))+'\nPlease confirm final shipping and payment instructions.'}
-bank.addEventListener('click',()=>window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('pay by bank transfer')),'_blank','noopener'));
-button.addEventListener('click',()=>{if(clean.length)window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('place this order')),'_blank','noopener')});
+function msg(action){const t=calc();return 'Merhaba MTA Istanbul, '+action+'.\nTeslimat ülkesi: '+country.options[country.selectedIndex].text+'\n'+clean.map(x=>x.name+' x '+x.qty+' — '+(amount(x.price)===null?(x.price||'Price on request'):money(amount(x.price)))).join('\n')+'\nÜrünler ara toplamı: '+(priced?money(subtotal):'To be confirmed')+'\nGönderim yöntemi: '+(method.value==='express'?'Ekspres gönderim':'Standard Shipping')+'\nTahmini kargo ücreti: '+money(t.ship)+'\nTahmini toplam: '+(t.total===null?'To be confirmed':money(t.total))+'\nLütfen kesin kargo ücretini ve ödeme talimatlarını teyit edin.'}
+bank.addEventListener('click',()=>window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('banka havalesi bilgilerini almak istiyorum')),'_blank','noopener'));
+button.addEventListener('click',()=>{if(clean.length)window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('bu siparişi vermek istiyorum')),'_blank','noopener')});
 })();
 </script>
 </body>
