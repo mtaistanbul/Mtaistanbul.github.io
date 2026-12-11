@@ -2753,9 +2753,9 @@ function addToCart(name){
     };
     selector.addEventListener("change",applySelectedLanguage,true);
     selector.addEventListener("input",applySelectedLanguage,true);
-    let preferred="tr";
-    try{preferred=localStorage.getItem("mta-language-v5")||"tr"}catch(e){}
-    if(!["en","ar","es","tr"].includes(preferred)) preferred="tr";
+    // Temporary default for the Turkish company review: every fresh visit opens in Turkish.
+    // Visitors can still change language manually during the current session.
+    const preferred="tr";
     setLanguage(preferred);
   }
 })();
