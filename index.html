@@ -2657,7 +2657,7 @@ function addToCart(name){
         if(match){source=match;break;}
       }
       // Never translate the store's identity or brand name.
-      if(/^MTA(?:\s+Istanbul(?:\s+Trading)?)?$/i.test(source)) {
+      if(/^MTA(?:\s+İ?stanbul(?:\s+Trading)?|\s+İstanbul\s+ iç\s+ ve\s+ dış\s+ ticaret\s+LİMİTED\s+ŞİRKETİ)?$/i.test(source) || /^MTA\s+İstanbul\s+İç\s+ve\s+Dış\s+Ticaret\s+LİMİTED\s+ŞİRKETİ$/i.test(source)) {
         node.nodeValue=original.replace(trimmed,source);
         return;
       }
@@ -2713,7 +2713,7 @@ function addToCart(name){
     document.querySelectorAll(".handbag-info>p:not(.handbag-price):not(.handbag-ar)").forEach(el=>{el.style.display=isArabic?"none":""});
     const label=document.querySelector(".language-label"); if(label) label.textContent=isArabic?"اللغة":(isSpanish?"Idioma":(isTurkish?"Dil":"Language"));
     const selector=document.getElementById("site-language"); if(selector) selector.value=lang;
-    try{localStorage.setItem("mta-language-v3",lang)}catch(e){}
+    try{localStorage.setItem("mta-language-v4",lang)}catch(e){}
     document.documentElement.classList.remove("mta-language-pending");
     window.dispatchEvent(new Event("mta:languagechange"));
   }
@@ -2721,7 +2721,7 @@ function addToCart(name){
   document.addEventListener("click",function(event){
     const link=event.target.closest('a[href*="policies.html"],a[href*="policies-tr.html"]');
     if(!link)return;
-    let chosen="tr";try{chosen=localStorage.getItem("mta-language-v3")||"tr"}catch(e){}
+    let chosen="tr";try{chosen=localStorage.getItem("mta-language-v4")||"tr"}catch(e){}
     if(chosen==="tr"){
       event.preventDefault();
       const hash=link.getAttribute("href").split("#")[1];
@@ -2748,12 +2748,12 @@ function addToCart(name){
       const chosen=resolveLanguage();
       setLanguage(chosen);
       selector.value=chosen;
-      try{localStorage.setItem("mta-language-v3",chosen)}catch(e){}
+      try{localStorage.setItem("mta-language-v4",chosen)}catch(e){}
     };
     selector.addEventListener("change",applySelectedLanguage,true);
     selector.addEventListener("input",applySelectedLanguage,true);
     let preferred="tr";
-    try{preferred=localStorage.getItem("mta-language-v3")||"tr"}catch(e){}
+    try{preferred=localStorage.getItem("mta-language-v4")||"tr"}catch(e){}
     if(!["en","ar","es","tr"].includes(preferred)) preferred="tr";
     setLanguage(preferred);
   }
