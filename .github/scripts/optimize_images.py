@@ -10,7 +10,9 @@ def category(path: Path) -> str:
     p = path.as_posix()
     name = path.name.lower()
     if p.startswith("images/"):
-        return path.parts[1]
+        # Images directly inside images/ belong in the general category.
+        # Only treat the second path component as a category when a subfolder exists.
+        return path.parts[1] if len(path.parts) > 2 else "general"
     if p.startswith("handbags/"):
         return "handbags"
     if name.startswith("img_20250901_"):
