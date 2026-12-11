@@ -2657,7 +2657,7 @@ function addToCart(name){
         if(match){source=match;break;}
       }
       // Never translate the store's identity or brand name.
-      if(/^MTA(?:\s+İ?stanbul(?:\s+Trading)?|\s+İstanbul\s+ iç\s+ ve\s+ dış\s+ ticaret\s+LİMİTED\s+ŞİRKETİ)?$/i.test(source) || /^MTA\s+İstanbul\s+İç\s+ve\s+Dış\s+Ticaret\s+LİMİTED\s+ŞİRKETİ$/i.test(source)) {
+      if(/^MTA\s+(?:İstanbul|Istanbul)(?:\s+.*)?$/i.test(source) || /^MTA$/i.test(source))
         node.nodeValue=original.replace(trimmed,source);
         return;
       }
