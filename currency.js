@@ -13,7 +13,7 @@
   let rates = {};
   try { rates = JSON.parse(read(STORAGE.rates, '{}')) || {}; } catch (_) { rates = {}; }
   let rateDate = read(STORAGE.date, '');
-  const language = () => read('mta-language', 'en');
+  const language = () => read('mta-language-v5', 'tr');
   const isTRY = () => language() === 'tr';
   const format = (value, currency, locale) => new Intl.NumberFormat(locale, {
     style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2
