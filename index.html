@@ -8090,8 +8090,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     let price='Price on request';
     if(size){
      const option=size.options[size.selectedIndex];
-     if(option){name+=' — '+option.value+(size.dataset.unit?' '+size.dataset.unit:'');const n=Number(option.dataset.price);if(Number.isFinite(n)&&n>0)price='
-</html>+n.toFixed(2);}
+     if(option){name+=' — '+option.value+(size.dataset.unit?' '+size.dataset.unit:'');const n=Number(option.dataset.price);if(Number.isFinite(n)&&n>0)price='}
     }
     if(globe&&globe.value)name+=' — Globe '+globe.value;
     if(!size){
@@ -8186,5 +8185,203 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
  closeButton.addEventListener("click",close);
  light.addEventListener("click",function(e){if(e.target===light)close();});
  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&light.classList.contains("is-open"))close();});
+})();
+</script>
++n.toFixed(2);}
+    }
+    if(globe&&globe.value)name+=' — Globe '+globe.value;
+    if(!size){
+     const priceText=card.querySelector('.mosaic-lamp-price')?.textContent||'';
+     if(/\$\s*\d/.test(priceText))price=priceText.match(/\$\s*[\d,.]+/)[0].replace(/\s/g,'');
+    }
+    document.dispatchEvent(new CustomEvent('mta:add-to-basket',{detail:{name:name,price:price,qty:qty}}));
+   });
+   const wa=info.querySelector('a.wa');
+   if(wa)wa.insertAdjacentElement('afterend',button);else info.append(button);
+  });
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons,{once:true});else addButtons();
+})();
+</script>
+
+
+<style id="mta-polyester-gifts-style">
+#turkish-gifts .mta-poly-gifts-panel[hidden]{display:none!important}
+#turkish-gifts .mta-poly-gifts-back{display:inline-flex;align-items:center;margin:0 0 22px;padding:10px 16px;border:1px solid #d6c39f;border-radius:24px;background:#fffdf8;color:#18304a;font-size:13px;font-weight:700;cursor:pointer}
+#turkish-gifts .mta-poly-gift-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;max-width:1120px;margin:24px auto}
+#turkish-gifts .mta-poly-gift-card{overflow:hidden;background:linear-gradient(180deg,#fffefa,#f5ecdf);border:1px solid #dfc58e;border-radius:16px;box-shadow:0 9px 25px rgba(25,43,62,.10)}
+#turkish-gifts .mta-poly-gift-image{display:block;width:100%;height:270px;object-fit:contain;padding:12px;background:#fffdf8;cursor:zoom-in}
+#turkish-gifts .mta-poly-gift-body{padding:16px;text-align:center}
+#turkish-gifts .mta-poly-gift-body h3{margin:0 0 9px;color:#18304a;font:600 19px Georgia,serif}
+#turkish-gifts .mta-poly-gift-body p{color:#6b6255;font-size:13px;line-height:1.65;margin:0 0 12px}
+#turkish-gifts .mta-poly-gift-price{color:#9a6c20;font-size:20px;font-weight:700;margin:12px 0}
+#turkish-gifts .mta-poly-gift-details,#turkish-gifts .mta-poly-gift-add{display:block;width:100%;margin:9px 0;padding:11px 14px;border:1px solid #d6a84d;border-radius:24px;background:#102f50;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+#turkish-gifts .mta-poly-gift-specs{padding:10px 4px;color:#6f6a60;font-size:13px;line-height:1.6;text-align:left}
+#turkish-gifts .mta-poly-gift-specs h4{color:#18304a;margin:4px 0 8px}
+#turkish-gifts .mta-poly-gift-qty-label{display:block;margin:10px 0 6px;color:#6b6255;font-size:13px;font-weight:700}
+#turkish-gifts .mta-poly-gift-qty{display:flex;justify-content:center;align-items:center;gap:10px}
+#turkish-gifts .mta-poly-gift-qty button{width:34px;height:34px;border:1px solid #d6c39f;border-radius:50%;background:#fffdf8;color:#18304a;font-size:20px;cursor:pointer}
+#turkish-gifts .mta-poly-gift-qty input{width:58px;padding:7px;border:1px solid #d6c39f;border-radius:8px;text-align:center}
+#turkish-gifts .mta-poly-gift-total{margin:10px 0;color:#18304a;font-weight:700}
+#turkish-gifts .mta-poly-gift-order{display:block;margin:9px 0;padding:11px 14px;border-radius:24px;background:#168447;color:#fff;text-decoration:none;font-size:13px;font-weight:700}
+@media(max-width:600px){#turkish-gifts .mta-poly-gift-grid{grid-template-columns:1fr;max-width:390px}#turkish-gifts .mta-poly-gift-image{height:290px}}
+</style>
+<script id="mta-polyester-gifts-actions">
+(function(){
+ const section=document.getElementById("turkish-gifts");
+ if(!section||section.dataset.polyGiftsReady==="true")return;
+ section.dataset.polyGiftsReady="true";
+ const menu=section.querySelector(".mta-istanbul-gift-menu");
+ const panel=section.querySelector(".mta-poly-gifts-panel");
+ const open=section.querySelector("[data-mta-open-poly-gifts]");
+ const back=section.querySelector(".mta-poly-gifts-back");
+ if(!menu||!panel||!open||!back)return;
+ open.addEventListener("click",function(){menu.hidden=true;section.querySelector(".mta-istanbul-mugs-panel").hidden=true;panel.hidden=false;panel.scrollIntoView({behavior:"smooth",block:"start"});});
+ back.addEventListener("click",function(){panel.hidden=true;menu.hidden=false;section.scrollIntoView({behavior:"smooth",block:"start"});});
+ section.querySelectorAll(".mta-poly-gift-card").forEach(function(card){
+  const input=card.querySelector("input"),total=card.querySelector(".mta-poly-gift-total"),order=card.querySelector(".mta-poly-gift-order");
+  const name=card.dataset.name,price=Number(card.dataset.price);
+  const qty=function(){return Math.max(1,Math.floor(Number(input.value)||1));};
+  function sync(){const n=qty(),sum=(price*n).toFixed(2);input.value=n;total.textContent="Total: $"+sum;order.href="https://wa.me/905344921008?text="+encodeURIComponent("Hello MTA Istanbul, I would like to order:\nProduct: "+name+"\nMaterial: Polyester\nUnit price: $"+price.toFixed(2)+"\nQuantity: "+n+"\nTotal: $"+sum);}
+  card.querySelector(".mta-poly-minus").addEventListener("click",function(){input.value=Math.max(1,qty()-1);sync();});
+  card.querySelector(".mta-poly-plus").addEventListener("click",function(){input.value=qty()+1;sync();});
+  input.addEventListener("input",sync);input.addEventListener("change",sync);
+  const details=card.querySelector(".mta-poly-gift-details"),specs=card.querySelector(".mta-poly-gift-specs");
+  details.addEventListener("click",function(){const opening=specs.hidden;specs.hidden=!opening;details.setAttribute("aria-expanded",String(opening));details.textContent=opening?"Hide Specifications":"View Specifications";});
+  card.querySelector(".mta-poly-gift-add").addEventListener("click",function(){sync();document.dispatchEvent(new CustomEvent("mta:add-to-basket",{detail:{name:name+" (Polyester)",price:"$50.00",qty:qty()}}));});
+  sync();
+ });
+})();
+</script>
+
+</body>
+</html>
+<style id="mta-poly-gift-lightbox-style">
+#mta-poly-gift-lightbox{position:fixed;inset:0;z-index:999999;background:rgba(8,15,25,.94);display:none;align-items:center;justify-content:center;padding:18px;box-sizing:border-box}
+#mta-poly-gift-lightbox.is-open{display:flex}
+#mta-poly-gift-lightbox img{display:block;max-width:96vw;max-height:92vh;width:auto;height:auto;object-fit:contain;margin:auto;box-shadow:0 8px 35px rgba(0,0,0,.45)}
+#mta-poly-gift-lightbox button{position:absolute;top:14px;right:18px;border:1px solid rgba(255,255,255,.65);border-radius:50%;width:42px;height:42px;background:#fff;color:#18304a;font-size:27px;line-height:1;cursor:pointer}
+#turkish-gifts .mta-poly-gift-image{cursor:zoom-in}
+</style>
+<div id="mta-poly-gift-lightbox" aria-modal="true" role="dialog" aria-label="Full size product image">
+  <button type="button" aria-label="Close image">×</button>
+  <img alt="">
+</div>
+<script id="mta-poly-gift-lightbox-actions">
+(function(){
+ const section=document.getElementById("turkish-gifts"),light=document.getElementById("mta-poly-gift-lightbox");
+ if(!section||!light||light.dataset.ready==="true")return;
+ light.dataset.ready="true";
+ const large=light.querySelector("img"),closeButton=light.querySelector("button");
+ function close(){light.classList.remove("is-open");large.removeAttribute("src");document.body.style.overflow="";}
+ section.addEventListener("click",function(e){
+   const thumb=e.target.closest(".mta-poly-gift-image");
+   if(!thumb)return;
+   e.preventDefault();large.src=thumb.currentSrc||thumb.src;large.alt=thumb.alt||"Turkish polyester decorative gift";light.classList.add("is-open");document.body.style.overflow="hidden";
+ });
+ closeButton.addEventListener("click",close);
+ light.addEventListener("click",function(e){if(e.target===light)close();});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&light.classList.contains("is-open"))close();});
+})();
+</script>
+
+
+<script id="mta-site-quality-fixes-20261212">
+(function(){
+  if(window.__mtaSiteQualityFixes20261212) return;
+  window.__mtaSiteQualityFixes20261212 = true;
+  function removeDuplicatePanels(root, selector, keyName){
+    const seen = new Set();
+    root.querySelectorAll(selector).forEach(function(panel){
+      const key = panel.getAttribute(keyName);
+      if(!key) return;
+      if(seen.has(key)) panel.remove();
+      else seen.add(key);
+    });
+  }
+  function removeExactDuplicateCards(){
+    document.querySelectorAll('#mosaic-lamps .mosaic-lamp-grid, #tea-coffee .tea-coffee-grid, #turkish-gifts .mta-poly-gift-grid, #handmade-ceramic .products, #textile .products, #handbags .products').forEach(function(grid){
+      const seen = new Set();
+      Array.from(grid.children).forEach(function(card){
+        if(!card.matches('article, .product, .product-card, .mosaic-lamp-card')) return;
+        const title = (card.querySelector('h2,h3,h4,[data-product-name]')?.textContent || '').replace(/\s+/g,' ').trim().toLowerCase();
+        const image = card.querySelector('img');
+        const src = image ? (image.getAttribute('src') || image.getAttribute('data-src') || '') : '';
+        if(!title || !src) return;
+        const key = title + '|' + src;
+        if(seen.has(key)) card.remove();
+        else seen.add(key);
+      });
+    });
+  }
+  function repairKnownSpecificationErrors(root){
+    root.querySelectorAll('[data-ceiling-category="one"] .stone-art-details').forEach(function(panel){
+      panel.innerHTML = panel.innerHTML.replace(/Globes:\s*3 mosaic globes, each 7 inches in diameter/i,'Globes: 1 handmade mosaic glass globe');
+    });
+    root.querySelectorAll('[data-floor-category="nine"] .mosaic-spec-panel').forEach(function(panel){
+      const list = panel.querySelector('ul');
+      if(!list) return;
+      list.innerHTML =
+        '<li><strong>Product:</strong> Handmade Turkish mosaic floor lamp</li>' +
+        '<li><strong>Number of Globes:</strong> 9 decorative mosaic glass globes</li>' +
+        '<li><strong>Materials:</strong> Mosaic glass and metal</li>' +
+        '<li><strong>Mounting Type:</strong> Floor lamp</li>' +
+        '<li><strong>Bulb Base:</strong> E12</li>' +
+        '<li><strong>Globe Size Options:</strong> No.2 and No.3</li>' +
+        '<li><strong>Price Options:</strong> No.2 — $450; No.3 — $550</li>' +
+        '<li><strong>Bulbs:</strong> Not specified as included</li>';
+    });
+  }
+  function addBasketButtons(root){
+    root.querySelectorAll('[data-mosaic-panel="floor-lamps"] .mosaic-lamp-card, [data-mosaic-panel="ceiling-lamps"] .mosaic-lamp-card').forEach(function(card){
+      const info = card.querySelector('.mosaic-lamp-info');
+      if(!info || info.querySelector('.mta-quality-add-basket, .mta-add-basket')) return;
+      const select = card.querySelector('.mta-nine-size, .mta-three-globe-size, .mta-globe-select, .cezve-size-select');
+      const priceNode = card.querySelector('.mta-nine-current-price, .mta-three-globe-price, .mosaic-lamp-price');
+      function selectedPrice(){
+        if(select){
+          const option = select.options[select.selectedIndex];
+          const value = Number(option && option.getAttribute('data-price'));
+          if(Number.isFinite(value) && value > 0) return value;
+        }
+        if(priceNode){
+          const match = (priceNode.textContent || '').match(/[0-9]+(?:\.[0-9]{1,2})?/);
+          if(match) return Number(match[0]);
+        }
+        return null;
+      }
+      if(selectedPrice() === null) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'mta-quality-add-basket';
+      button.textContent = '＋ Add to Basket';
+      button.style.cssText = 'display:block;width:100%;margin:10px 0;padding:11px 16px;border:1px solid #d7ad58;border-radius:24px;background:#168447;color:#fff;font-size:13px;font-weight:700;cursor:pointer';
+      button.addEventListener('click', function(){
+        const amount = selectedPrice();
+        if(amount === null) return;
+        const title = (card.querySelector('h3')?.textContent || 'Mosaic Lamp').replace(/\s+/g,' ').trim();
+        const option = select ? select.options[select.selectedIndex] : null;
+        const optionName = option ? (option.value || option.textContent).trim() : '';
+        const qtyInput = card.querySelector('.mta-product-quantity input, input[type="number"]');
+        const qty = Math.max(1, Math.min(999, Math.floor(Number(qtyInput?.value) || 1)));
+        const name = title + (optionName ? ' — ' + optionName : '');
+        document.dispatchEvent(new CustomEvent('mta:add-to-basket', {detail:{name:name,price:'$'+amount.toFixed(2),qty:qty}}));
+      });
+      const wa = info.querySelector('a.wa');
+      if(wa) wa.insertAdjacentElement('afterend', button);
+      else info.appendChild(button);
+    });
+  }
+  function repair(){
+    const root = document.getElementById('mosaic-lamps') || document;
+    removeDuplicatePanels(root, '.mta-floor-globe-category', 'data-floor-category');
+    removeDuplicatePanels(root, '.mta-ceiling-globe-category', 'data-ceiling-category');
+    removeExactDuplicateCards();
+    repairKnownSpecificationErrors(root);
+    addBasketButtons(root);
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', repair, {once:true});
+  else repair();
+  window.addEventListener('load', repair, {once:true});
 })();
 </script>
