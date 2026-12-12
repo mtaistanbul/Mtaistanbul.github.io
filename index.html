@@ -8090,7 +8090,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     let price='Price on request';
     if(size){
      const option=size.options[size.selectedIndex];
-     if(option){name+=' — '+option.value+(size.dataset.unit?' '+size.dataset.unit:'');const n=Number(option.dataset.price);if(Number.isFinite(n)&&n>0)price='}
+     if(option){name+=' — '+option.value+(size.dataset.unit?' '+size.dataset.unit:'');const n=Number(option.dataset.price);if(Number.isFinite(n)&&n>0)price='$'+n.toFixed(2);}
     }
     if(globe&&globe.value)name+=' — Globe '+globe.value;
     if(!size){
