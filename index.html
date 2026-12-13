@@ -3307,7 +3307,7 @@ function addToCart(name){
     const dictionary=isArabic?translations:(isSpanish?spanish:(isTurkish?turkish:{}));
     document.documentElement.lang=lang;
     document.documentElement.dir=isArabic?"rtl":"ltr";
-    document.title=isArabic?"MTA Istanbul Trading | منتجات تركية أصيلة":(isSpanish?"MTA Istanbul Trading | Artesanía turca auténtica":(isTurkish?"MTA Istanbul Trading | Türk El Sanatları ve Ev Dekorasyonu":"MTA Istanbul Trading | Turkish Gifts"));
+    document.title=isArabic?"Turk Oriental Gifts | هدايا تركية أصيلة":(isSpanish?"Turk Oriental Gifts | Artesanía turca auténtica":(isTurkish?"Turk Oriental Gifts | Türk El Sanatları ve Ev Dekorasyonu":"Turk Oriental Gifts | Authentic Turkish Gifts"));
     // Use the dedicated Turkish policy page whenever the visitor selects Turkish.
     document.querySelectorAll('a[href^="policies.html"],a[href^="policies-tr.html"]').forEach(link=>{const hash=link.getAttribute("href").split("#")[1];link.setAttribute("href",(isTurkish?"policies-tr.html":"policies.html")+(hash?"#"+hash:""));});
     function translateTextNode(node){
@@ -3394,7 +3394,7 @@ function addToCart(name){
     if(chosen==="tr"){
       event.preventDefault();
       const hash=link.getAttribute("href").split("#")[1];
-      window.location.href="policies-tr.html"+(hash?"#"+hash:"");
+      window.location.href=(chosen==="tr"?"policies-tr.html":"policies-en.html")+(hash?"#"+hash:"");
     }
   },true);
   window.mtaSetLanguage=setLanguage;
