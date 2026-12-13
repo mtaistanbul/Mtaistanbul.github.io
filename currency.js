@@ -22,7 +22,7 @@
   async function loadRates() {
     const fetched = Number(read(STORAGE.fetched, '0'));
     const complete = Number(rates.TRY) > 0 && Number(rates.CAD) > 0 && Number(rates.EUR) > 0;
-    if (complete && Date.now() - fetched < 6 * 60 * 60 * 1000) return rates;
+    if (complete && Date.now() - fetched < 30 * 60 * 1000) return rates;
     try {
       const response = await fetch('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY,CAD,EUR', { cache: 'no-store' });
       if (!response.ok) throw new Error('Exchange-rate request failed');
@@ -36,7 +36,12 @@
         write(STORAGE.fetched, String(Date.now()));
       }
     } catch (error) {
-      console.warn('MTA: using cached exchange rates when available.', error);
+      console.warn('MTA: exchange-rate refresh failed.', error);
+      const age = Date.now() - Number(read(STORAGE.fetched, '0'));
+      if (!Number.isFinite(age) || age > 24 * 60 * 60 * 1000) {
+        rates = {}; rateDate = '';
+        write(STORAGE.rates, '{}'); write(STORAGE.date, ''); write(STORAGE.fetched, '0');
+      }
     }
     return rates;
   }
@@ -90,10 +95,10 @@
       toggle.setAttribute('aria-expanded', 'false');
     });
     const labels = {
-      en: ['Exchange rates', "Today's exchange rates", '1 USD equals', 'Updated'],
-      tr: ['Döviz kurları', 'Güncel döviz kurları', '1 USD karşılığı', 'Güncelleme'],
-      ar: ['أسعار الصرف', 'أسعار الصرف اليوم', '1 دولار أمريكي يساوي', 'آخر تحديث'],
-      es: ['Tipos de cambio', 'Tipos de cambio de hoy', '1 USD equivale a', 'Actualizado']
+      en: ['Exchange rates', "Today's exchange rates", '1 USD equals', 'Updated', 'Rate data temporarily unavailable', 'Reference rates · Frankfurter'],
+      tr: ['Döviz kurları', 'Güncel döviz kurları', '1 USD karşılığı', 'Güncelleme', 'Kur verileri şu anda kullanılamıyor', 'Referans kurları · Frankfurter'],
+      ar: ['أسعار الصرف', 'أسعار الصرف اليوم', '1 دولار أمريكي يساوي', 'آخر تحديث', 'بيانات سعر الصرف غير متاحة مؤقتًا', 'أسعار مرجعية · Frankfurter'],
+      es: ['Tipos de cambio', 'Tipos de cambio de hoy', '1 USD equivale a', 'Actualizado', 'Datos de cambio no disponibles temporalmente', 'Tipos de referencia · Frankfurter']
     };
     function draw() {
       const l = labels[language()] || labels.en;
@@ -103,7 +108,8 @@
       host.querySelector('#mta-fx-try').textContent = rates.TRY ? format(rates.TRY, 'TRY', 'tr-TR') : '—';
       host.querySelector('#mta-fx-cad').textContent = rates.CAD ? format(rates.CAD, 'CAD', 'en-CA') : '—';
       host.querySelector('#mta-fx-eur').textContent = rates.EUR ? format(rates.EUR, 'EUR', 'de-DE') : '—';
-      host.querySelector('#mta-fx-date').textContent = rateDate ? l[3] + ': ' + rateDate : 'Rate data unavailable';
+      host.querySelector('#mta-fx-date').textContent = rateDate ? l[3] + ': ' + rateDate : l[4];
+      host.querySelector('.mta-fx-source').textContent = l[5];
     }
     draw();
     ready.then(draw);
