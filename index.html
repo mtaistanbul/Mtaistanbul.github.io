@@ -574,12 +574,18 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
   "areaServed": "Worldwide"
 }
 </script>
+<style id="tog-home-branding">
+.header .brand{gap:0;min-width:0}
+.header .brandmark{font-size:clamp(18px,2vw,25px);line-height:1.12;letter-spacing:.1px;white-space:nowrap}
+.header .brand small{font-size:10px;letter-spacing:2.4px;margin-top:5px;color:#a37b3c;font-weight:700}
+.header .logo-city{display:none}
+@media(max-width:480px){.header .brandmark{font-size:19px}.header .brand small{font-size:9px;letter-spacing:2px}}
+</style>
 </head>
 <body>
 <header class="header">
-  <a class="brand notranslate" translate="no" href="#">
-    <div class="logo-city">▰</div>
-    <div><div class="brandmark">MTA</div><small>ISTANBUL TRADING</small></div>
+  <a class="brand notranslate" translate="no" href="#" aria-label="Turk Oriental Gifts Online Store">
+    <div><div class="brandmark">Turk Oriental Gifts</div><small>ONLINE STORE</small></div>
   </a>
   <nav class="nav">
     <a class="active" href="#">Home</a><a href="company.html">Our Company</a><a href="customer-care.html">Customer Care</a><a href="#contact">Contact</a>
