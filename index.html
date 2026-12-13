@@ -6653,6 +6653,30 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 
 
 <style id="tog-price-visibility-fix">.tea-product-card .tea-price,#tea-coffee .tea-product-info .tea-price,#tea-coffee .cezve-size-select{display:block!important;visibility:visible!important;opacity:1!important;}</style>
+
+<script id="tog-textile-card-language-fix">
+(function(){
+  const card=document.querySelector('.mta-discover-card[href="#textile"]');
+  if(!card)return;
+  const title=card.querySelector('h3'),description=card.querySelector('p'),cta=card.querySelector('.mta-discover-link');
+  const copy={
+    tr:{title:'Tekstil ve Goblen',description:'Geleneksel dokuma Goblen kırlentlerle evinize zarif bir dokunuş katın.',cta:'TEKSTİL KOLEKSİYONUNU KEŞFEDİN →'},
+    en:{title:'Textile & Gobelin',description:'Traditional woven Gobelin cushions for your home.',cta:'SHOP TEXTILE →'},
+    ar:{title:'المنسوجات والجوبلان',description:'وسائد جوبلان منسوجة تقليدية تضفي لمسة أنيقة على منزلك.',cta:'اكتشف مجموعة المنسوجات ←'},
+    es:{title:'Textiles y gobelinos',description:'Cojines Gobelin tejidos tradicionales para dar un toque elegante a su hogar.',cta:'DESCUBRIR TEXTILES →'}
+  };
+  function apply(){
+    let lang='tr';
+    try{lang=localStorage.getItem('mta-language-v5')||'tr'}catch(e){}
+    const value=copy[lang]||copy.en;
+    if(title)title.textContent=value.title;
+    if(description)description.textContent=value.description;
+    if(cta)cta.textContent=value.cta;
+  }
+  window.addEventListener('mta:languagechange',apply);
+  apply();
+})();
+</script>
 </body>
 </html>
 <style id="mta-poly-gift-lightbox-style">
