@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#08243c">
-<title>Ödeme ve Sipariş | MTA Istanbul</title>
+<title>Sipariş ve Ödeme | Turk Oriental Gifts</title>
 <style>
 :root{--navy:#08243c;--blue:#0b477f;--gold:#d6a84d;--cream:#f7f5ef;--line:#e7e1d5;--text:#18304a}
 *{box-sizing:border-box}
@@ -38,9 +38,17 @@ main{background:rgba(255,253,248,.42);border:1px solid rgba(214,168,77,.18);bord
 header{box-shadow:0 3px 14px rgba(44,35,22,.04)}
 @media(max-width:680px){main{padding:18px 12px;border-radius:16px}}
 </style>
+  <meta name="description" content="Review your basket and available order enquiry methods at Turk Oriental Gifts.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://turkorientalgifts.com/checkout.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Turk Oriental Gifts">
+  <meta property="og:title" content="Sipariş ve Ödeme | Turk Oriental Gifts">
+  <meta property="og:description" content="Review your basket and available order enquiry methods at Turk Oriental Gifts.">
+  <meta property="og:url" content="https://turkorientalgifts.com/checkout.html">
 </head>
 <body>
-<header><div class="brand">MTA ISTANBUL<small>TRADING • HANDMADE • AUTHENTIC</small></div><a href="index.html">← Alışverişe devam et</a></header>
+<header><div class="brand">TURK ORIENTAL GIFTS<small>AUTHENTIC TURKISH CRAFTS</small></div><a href="index.html">← Alışverişe devam et</a></header>
 <main>
 <h1>Sipariş ve Ödeme</h1>
 <p class="lead">Siparişinizi inceleyin ve devam etmek istediğiniz yöntemi seçin.</p>
@@ -61,7 +69,7 @@ header{box-shadow:0 3px 14px rgba(44,35,22,.04)}
 <section class="card" style="grid-column:1/-1" aria-labelledby="bank-title">
 <h2 id="bank-title">3. Banka Havalesi / EFT ile Ödeme</h2>
 <p class="muted">Banka havalesi veya EFT ile de ödeme yapabilirsiniz. Doğru banka bilgilerini ve sipariş referansınızı almak için WhatsApp üzerinden bizimle iletişime geçin. Herhangi bir ödeme yapmadan önce toplam tutarı, para birimini ve transfer talimatlarını teyit edeceğiz.</p>
-<div class="notice"><strong>Banka bilgileri talep üzerine paylaşılır</strong><br>Güvenliğiniz için yalnızca doğrudan MTA Istanbul tarafından teyit edilen banka hesap bilgilerini kullanın. Doğrulanmamış bir hesaba para göndermeyin.</div>
+<div class="notice"><strong>Banka bilgileri talep üzerine paylaşılır</strong><br>Güvenliğiniz için yalnızca doğrudan Turk Oriental Gifts tarafından teyit edilen banka hesap bilgilerini kullanın. Doğrulanmamış bir hesaba para göndermeyin.</div>
 <button class="whatsapp" id="bank-transfer" type="button">Banka Havalesi Bilgilerini İste</button>
 </section>
 <section class="card" style="grid-column:1/-1" aria-labelledby="whatsapp-title">
@@ -71,7 +79,7 @@ header{box-shadow:0 3px 14px rgba(44,35,22,.04)}
 </section>
 </div>
 </main>
-<footer>© 2026 MTA Istanbul Trading · İstanbul'dan sevgilerle</footer>
+<footer>© 2026 Turk Oriental Gifts · İstanbul'dan sevgilerle</footer>
 <script src="shipping-config.js"></script><script src="currency.js"></script><script>
 (function(){
 let basket=[];try{basket=JSON.parse(localStorage.getItem('mta-basket')||'[]')}catch(e){}
@@ -84,7 +92,7 @@ else clean.forEach(x=>{const li=document.createElement('li'),n=document.createEl
 function calc(){const base=Object.prototype.hasOwnProperty.call(cfg.rates||{},country.value)?Number(cfg.rates[country.value]):Number(cfg.defaultRate||0),r=base+(method.value==='express'?Number(cfg.expressExtra||15):0),free=cfg.freeShippingFrom!=null&&priced&&subtotal>=Number(cfg.freeShippingFrom),ship=free?0:(Number.isFinite(r)?r:0);document.getElementById('products-subtotal').textContent=priced?money(subtotal):'Teyit edilecek';document.getElementById('shipping-cost').textContent=money(ship)+(free?' (ücretsiz)':'');document.getElementById('order-total').textContent=priced?money(subtotal+ship):'Teyit edilecek';document.getElementById('shipping-note').textContent='Tahmini gönderim: '+country.options[country.selectedIndex].text+'. Nihai ücret ödeme öncesinde paketin ağırlığı ve ölçülerine göre teyit edilir.';return {ship,total:priced?subtotal+ship:null}}
 country.addEventListener('change',calc);method.addEventListener('change',calc);calc();
 function refreshCurrency(){const tr=(localStorage.getItem('mta-language-v5')||'tr')==='tr';if(tr){const value=Number(window.MTA_CURRENCY?.rate||0);if(value>0){fx=value;calc();clean.forEach((x,i)=>{const p=list.children[i]?.querySelector('span:last-child');const unit=amount(x.price);if(p&&unit!==null)p.textContent=money(unit)})}}else{fx=1;calc();clean.forEach((x,i)=>{const p=list.children[i]?.querySelector('span:last-child');const unit=amount(x.price);if(p&&unit!==null)p.textContent=money(unit)})}}\nif(window.MTA_CURRENCY)window.MTA_CURRENCY.ready.then(refreshCurrency);window.addEventListener('mta:languagechange',refreshCurrency);
-function msg(action){const t=calc();return 'Merhaba MTA Istanbul, '+action+'.\nTeslimat ülkesi: '+country.options[country.selectedIndex].text+'\n'+clean.map(x=>x.name+' x '+x.qty+' — '+(amount(x.price)===null?(x.price||'Fiyat için iletişime geçin'):money(amount(x.price)))).join('\n')+'\nÜrünler ara toplamı: '+(priced?money(subtotal):'Teyit edilecek')+'\nGönderim yöntemi: '+(method.value==='express'?'Ekspres gönderim':'Standart gönderim')+'\nTahmini kargo ücreti: '+money(t.ship)+'\nTahmini toplam: '+(t.total===null?'Teyit edilecek':money(t.total))+'\nLütfen kesin kargo ücretini ve ödeme talimatlarını teyit edin.'}
+function msg(action){const t=calc();return 'Merhaba Turk Oriental Gifts, '+action+'.\nTeslimat ülkesi: '+country.options[country.selectedIndex].text+'\n'+clean.map(x=>x.name+' x '+x.qty+' — '+(amount(x.price)===null?(x.price||'Fiyat için iletişime geçin'):money(amount(x.price)))).join('\n')+'\nÜrünler ara toplamı: '+(priced?money(subtotal):'Teyit edilecek')+'\nGönderim yöntemi: '+(method.value==='express'?'Ekspres gönderim':'Standart gönderim')+'\nTahmini kargo ücreti: '+money(t.ship)+'\nTahmini toplam: '+(t.total===null?'Teyit edilecek':money(t.total))+'\nLütfen kesin kargo ücretini ve ödeme talimatlarını teyit edin.'}
 bank.addEventListener('click',()=>window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('banka havalesi bilgilerini almak istiyorum')),'_blank','noopener'));
 button.addEventListener('click',()=>{if(clean.length)window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('bu siparişi vermek istiyorum')),'_blank','noopener')});
 })();
