@@ -3372,6 +3372,23 @@ function addToCart(name){
     window.mtaTranslateTree=translateTree;
     // Translate the whole page and any sections/cards inserted after this script runs.
     translateTree(document.body);
+    // Keep the brand name in English, but localize its two descriptive lines
+    // whenever the visitor changes the site language.
+    const brandStoreLine=document.querySelector(".header .brand small");
+    const brandTagline=document.querySelector(".header .brand-tagline");
+    const brandCopy={
+      tr:{store:"ÇEVRİMİÇİ MAĞAZA",tagline:"Türk Hediyeleri • Sanat • El Yapımı Ürünler"},
+      en:{store:"ONLINE STORE",tagline:"Turkish Gifts • Art • Handcrafted Products"},
+      ar:{store:"متجر إلكتروني",tagline:"هدايا تركية • فنون • منتجات يدوية"},
+      es:{store:"TIENDA ONLINE",tagline:"Regalos turcos • Arte • Productos artesanales"}
+    };
+    const localizedBrand=brandCopy[lang]||brandCopy.tr;
+    if(brandStoreLine)brandStoreLine.textContent=localizedBrand.store;
+    if(brandTagline){
+      brandTagline.textContent=localizedBrand.tagline;
+      brandTagline.dir=isArabic?"rtl":"ltr";
+      brandTagline.style.textAlign=isArabic?"right":"left";
+    }
     if(!window.__mtaTranslationObserver){
       window.__mtaTranslationObserver=new MutationObserver(records=>{
         records.forEach(record=>record.addedNodes.forEach(added=>translateTree(added)));
