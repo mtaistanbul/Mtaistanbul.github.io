@@ -48,10 +48,10 @@
 
 <section class="panel"><h2>Track your case</h2><p>Use the case number and private tracking code you received when submitting your request to check its status.</p><form id="lookupForm"><label for="lookupNumber">Case number</label><input id="lookupNumber" required placeholder="TOG-2026-000001"><label for="lookupToken">Private tracking code</label><input id="lookupToken" required minlength="48" maxlength="48" placeholder="48-character tracking code"><button class="btn email-btn" type="submit">Check case status</button></form><div id="lookupStatus" class="status" role="status" aria-live="polite"></div></section>
 
-<section class="panel"><h2>What happens next</h2><div class="steps"><div class="step"><strong>1. Verify your email</strong>Open the secure sign-in link sent to your inbox.</div><div class="step"><strong>2. Submit your case</strong>Your request is linked to your verified account and email.</div><div class="step"><strong>3. Contact our team</strong>Reach us by WhatsApp or email.</div><div class="step"><strong>4. Sonucu takip edin</strong>Case number ve kodunuzla durumu kontrol edin.</div></div><p class="muted">Discussing an exchange does not waive or delay any mandatory withdrawal, return or refund rights under the laws applicable to your purchase.</p></section>
+<section class="panel"><h2>What happens next</h2><div class="steps"><div class="step"><strong>1. Verify your email</strong>Open the secure sign-in link sent to your inbox.</div><div class="step"><strong>2. Submit your case</strong>Your request is linked to your verified account and email.</div><div class="step"><strong>3. Contact our team</strong>Reach us by WhatsApp or email.</div><div class="step"><strong>4. Track progress</strong>Check the status using your case number and private code.</div></div><p class="muted">Discussing an exchange does not waive or delay any mandatory withdrawal, return or refund rights under the laws applicable to your purchase.</p></section>
 <section class="panel"><h2>Contact us directly</h2><p>Email: <a href="mailto:info@turkorientalgifts.com">info@turkorientalgifts.com</a><br>WhatsApp: <a href="https://wa.me/905344921008" target="_blank" rel="noopener">+90 534 492 1008</a></p></section>
 </main>
-<footer>© 2026 Turk Oriental Gifts · <a href="/">Home</a> · <a href="policies-en.html">Gizlilik ve politikalar</a></footer>
+<footer>© 2026 Turk Oriental Gifts · <a href="/">Home</a> · <a href="policies-en.html">Privacy & policies</a></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -163,7 +163,7 @@
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||"Could not find the case.");
       const c=result.case;
-      show("lookupStatus","Status: "+c.status+" | Topic: "+c.issue_type+" | Last updated: "+new Date(c.updated_at).toLocaleString("tr-TR"),"success");
+      show("lookupStatus","Status: "+c.status+" | Topic: "+c.issue_type+" | Last updated: "+new Date(c.updated_at).toLocaleString("en-US"),"success");\n      const oldThread=document.getElementById("customerThread"); if(oldThread) oldThread.remove(); const thread=document.createElement("div"); thread.id="customerThread"; thread.className="case-result"; const title=document.createElement("strong"); title.textContent="Customer care messages"; thread.append(title); for(const m of (c.messages||[])){const item=document.createElement("p"); item.textContent=(m.sender_type==="admin"?"Customer care: ":"You: ")+m.message+" — "+new Date(m.created_at).toLocaleString("en-US"); thread.append(item);} $("lookupStatus").after(thread);
     } catch(err) {show("lookupStatus",err.message||"Could not check the case.","error");}
   });
   client.auth.onAuthStateChange((_event,session)=>setSignedIn(session));
