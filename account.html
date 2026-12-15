@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Account | Turk Oriental Gifts</title>
+<meta name="description" content="Sign in or create your Turk Oriental Gifts customer account.">
+<style>
+:root{--navy:#08243c;--blue:#0b477f;--gold:#d6a84d;--cream:#f7f5ef;--text:#18304a}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#fbf8f1,#eee5d6);font-family:Arial,Helvetica,sans-serif;color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+header{background:#fff;border-bottom:1px solid #e8e1d5;padding:17px 5%;display:flex;justify-content:space-between;align-items:center}
+.brand{font:700 23px Georgia,serif;color:var(--navy);text-decoration:none}.brand small{display:block;font:10px Arial,sans-serif;letter-spacing:2px;margin-top:4px}
+.back{color:var(--navy);text-decoration:none;font-size:13px;font-weight:700}
+main{width:min(460px,calc(100% - 30px));margin:48px auto;flex:1}
+.card{background:#fff;border:1px solid #e4dac8;border-radius:16px;padding:28px;box-shadow:0 12px 34px #08243c12}
+h1{font:700 27px Georgia,serif;text-align:center;margin:0 0 8px;color:var(--navy)}
+.intro{text-align:center;color:#687687;font-size:13px;line-height:1.5;margin:0 0 22px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.tabs button{border:1px solid #d8d1c5;border-radius:24px;background:#faf8f3;padding:11px;font-weight:700;color:var(--navy);cursor:pointer}
+.tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+label{display:block;font-size:12px;font-weight:700;margin:13px 0 6px}
+input{width:100%;padding:13px;border:1px solid #d8d5ce;border-radius:8px;font-size:15px;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d6a84d22}
+.primary{width:100%;margin-top:18px;padding:13px;border:0;border-radius:24px;background:var(--navy);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.primary:disabled{opacity:.55;cursor:wait}
+.minor{display:block;text-align:center;margin-top:14px;color:var(--blue);font-size:12px;text-decoration:underline;cursor:pointer;background:none;border:0;width:100%}
+#message{display:none;margin-top:16px;padding:12px;border-radius:8px;background:#f4f1e9;color:var(--navy);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+#message.error{background:#fff0ed;color:#9b2c1d}
+#signed-in{display:none;text-align:center}
+#signed-in p{line-height:1.5;font-size:14px}
+footer{text-align:center;color:#6c7480;font-size:11px;padding:18px}
+@media(max-width:480px){main{margin:25px auto}.card{padding:22px 18px}.brand{font-size:19px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">Turk Oriental Gifts<small>ONLINE STORE</small></a><a class="back" href="/">← Back to store</a></header>
+<main>
+<section class="card">
+<div id="auth-panel">
+<h1>My Account</h1>
+<p class="intro">Sign in to your account or create a new customer account.</p>
+<div class="tabs"><button type="button" id="login-tab" class="active">Sign In</button><button type="button" id="signup-tab">Create Account</button></div>
+<form id="auth-form">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="At least 6 characters">
+<button class="primary" id="submit-button" type="submit">Sign In</button>
+</form>
+<button class="minor" id="forgot-button" type="button">Forgot password?</button>
+<div id="message" role="status" aria-live="polite"></div>
+</div>
+<div id="signed-in">
+<h1>Welcome</h1><p id="user-email"></p>
+<button class="primary" id="signout-button" type="button">Sign Out</button>
+<div id="message-signed" role="status" aria-live="polite"></div>
+</div>
+</section>
+</main>
+<footer>© Turk Oriental Gifts</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const SUPABASE_URL="https://ymwxaeyhbszurvducnnr.supabase.co";
+ const SUPABASE_ANON_KEY="sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa";
+ const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ const $=id=>document.getElementById(id);
+ let mode="login";
+ function message(text,error){$("message").textContent=text;$("message").classList.toggle("error",!!error);$("message").style.display="block"}
+ function signedMessage(text){$("message-signed").textContent=text}
+ function setMode(next){
+  mode=next;
+  $("login-tab").classList.toggle("active",mode==="login");
+  $("signup-tab").classList.toggle("active",mode==="signup");
+  $("submit-button").textContent=mode==="login"?"Sign In":"Create Account";
+  $("forgot-button").style.display=mode==="login"?"block":"none";
+  $("password").autocomplete=mode==="login"?"current-password":"new-password";
+  $("message").style.display="none";
+ }
+ $("login-tab").addEventListener("click",()=>setMode("login"));
+ $("signup-tab").addEventListener("click",()=>setMode("signup"));
+ $("auth-form").addEventListener("submit",async e=>{
+  e.preventDefault();const email=$("email").value.trim();const password=$("password").value;
+  const btn=$("submit-button");btn.disabled=true;
+  try{
+   if(mode==="signup"){
+    const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:"https://turkorientalgifts.com/account.html"}});
+    if(error)throw error;
+    message(data.session?"Account created successfully.":"A confirmation email has been sent. Please check your inbox.");
+   }else{
+    const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
+    message("Signed in successfully.");
+   }
+  }catch(err){message(err.message||"Something went wrong. Please try again.",true)}
+  finally{btn.disabled=false}
+ });
+ $("forgot-button").addEventListener("click",async()=>{
+  const email=$("email").value.trim();if(!email){message("Enter your email address first.",true);$("email").focus();return}
+  try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:"https://turkorientalgifts.com/account.html"});if(error)throw error;message("Password reset email sent. Check your inbox.")}
+  catch(err){message(err.message||"Could not send the reset email.",true)}
+ });
+ $("signout-button").addEventListener("click",async()=>{const {error}=await client.auth.signOut();if(error)signedMessage(error.message)});
+ client.auth.onAuthStateChange((event,session)=>{
+  if(session?.user){
+   $("auth-panel").style.display="none";$("signed-in").style.display="block";$("user-email").textContent="Signed in as "+session.user.email;
+  }else{
+   $("auth-panel").style.display="block";$("signed-in").style.display="none";
+  }
+ });
+})();
+</script>
+</body>
+</html>
