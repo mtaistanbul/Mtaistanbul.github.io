@@ -527,9 +527,12 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 <style id="mta-basket-language-layout-fix">
 .header .icons{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;column-gap:10px;row-gap:7px}
 .header .icons>span{order:1}
-.header .icons .language-label{order:2;margin-left:0}
-.header .icons .language-select{order:3}
-.header .icons #mta-basket-header{position:static!important;right:auto!important;bottom:auto!important;order:4;flex:0 0 auto;margin:0 0 0 auto;align-self:flex-end}
+.header .icons .mta-account-link{order:2;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;color:#08243c;border:1px solid #d6a84d;border-radius:50%;background:#fbf8f1;flex:0 0 auto}
+.header .icons .mta-account-link svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.header .icons .mta-account-link:hover{background:#f0e6d4;transform:translateY(-1px)}
+.header .icons .language-label{order:3;margin-left:0}
+.header .icons .language-select{order:4}
+.header .icons #mta-basket-header{position:static!important;right:auto!important;bottom:auto!important;order:5;flex:0 0 auto;margin:0 0 0 auto;align-self:flex-end}
 @media(max-width:850px){
  .header .icons{max-width:none;width:auto;flex:0 1 auto}
  .header .icons #mta-basket-header{margin-top:2px}
@@ -597,7 +600,7 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
   <nav class="nav">
     <a class="active" href="#">Home</a><a href="company.html">Our Company</a><a href="customer-care.html">Customer Care</a><a href="contact.html">Contact</a>
   </nav>
-  <div class="icons"><span aria-hidden="true">⌕　♙</span><button id="mta-basket-header" class="mta-basket-fab" type="button" aria-label="Open shopping basket">🛒 Basket <span class="mta-basket-count">0</span></button><label class="language-label" for="site-language">Language</label><select id="site-language" class="language-select" aria-label="Choose language"><option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option><option value="tr" selected>Türkçe</option></select></div>
+  <div class="icons"><span aria-hidden="true">⌕</span><a class="mta-account-link" href="account.html" aria-label="My account" title="My account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M4.8 20c.7-3.6 3.2-5.5 7.2-5.5s6.5 1.9 7.2 5.5"></path></svg></a><button id="mta-basket-header" class="mta-basket-fab" type="button" aria-label="Open shopping basket">🛒 Basket <span class="mta-basket-count">0</span></button><label class="language-label" for="site-language">Language</label><select id="site-language" class="language-select" aria-label="Choose language"><option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option><option value="tr" selected>Türkçe</option></select></div>
 </header>
 
 <section class="hero">
