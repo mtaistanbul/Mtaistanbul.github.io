@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     const caseNumber = typeof body.case_number === "string" ? body.case_number.trim().toUpperCase() : "";
     const accessToken = typeof body.access_token === "string" ? body.access_token.trim() : "";
-    if (!/^MTA-\d{4}-\d{6}$/.test(caseNumber) || !/^[a-f0-9]{48}$/.test(accessToken)) {
+    if (!/^(?:MTA|TOG)-\d{4}-\d{6}$/.test(caseNumber) || !/^[a-f0-9]{48}$/.test(accessToken)) {
       return json({ error: "Case number or private access code is incorrect." }, 400);
     }
     const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(accessToken));
