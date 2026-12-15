@@ -27,6 +27,7 @@ Deploy:
 
 Set server-side secrets in Supabase:
 - `SUPABASE_URL`
+- `SUPABASE_ANON_KEY` (used server-side only to validate the customer's bearer token)
 - `SUPABASE_SERVICE_ROLE_KEY`
 
 Never put the service-role key in website JavaScript, public configuration, or GitHub.
