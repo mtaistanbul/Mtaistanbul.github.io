@@ -1,58 +1,57 @@
 # Turk Oriental Gifts customer accounts and support backend
 
-This Supabase backend is prepared in the repository but is **not live** until an MTA-owned Supabase project is connected, configured and end-to-end tested.
+## Live Supabase project
 
-## Target customer journey
-1. Customer enters an email address on the customer-care page.
-2. Supabase sends a one-time magic link. The customer is not admitted until the email link is verified and a valid session exists.
-3. The verified customer submits a support request. The server derives the customer ID and email from the authenticated Supabase session; it never trusts an email typed into the case form.
-4. The server creates a private case record and returns a reference number.
-5. Customer chooses WhatsApp or email as the preferred contact channel. Opening either app does not count as proof that a message was sent.
-6. Customer can later see their own case history after signing in again.
+- Project ref: `ymwxaeyhbszurvducnnr`
+- Project URL: `https://ymwxaeyhbszurvducnnr.supabase.co`
+- Region: Europe Central (Frankfurt)
+- The project was created on the Supabase Free plan.
+- Database migrations applied: customer case foundation, customer accounts/consents, optimized RLS policies, atomic case/consent creation.
+- Edge Functions deployed: `create-case` (JWT required) and `lookup-case` (private case-number + random access-token verification).
 
-Marketing email consent is separate and optional. Access to support and essential privacy processing must not be conditioned on marketing consent.
+## Customer journey
 
-## Database setup
-1. Create a Supabase project owned by the legal business.
-2. Open SQL Editor and run `schema.sql`.
-3. Apply `migrations/202612150001_customer_accounts.sql`.
-4. The migration creates customer profiles linked to `auth.users`, a consent history table, and a customer ID link on support cases. Existing case records are retained.
-5. In Authentication > URL Configuration, set the site URL to `https://turkorientalgifts.com` and add the exact customer sign-in/callback URLs used by the site to the redirect allow list.
-6. Configure email delivery with a verified sender domain and suitable SMTP provider before public launch. Set a short-lived one-time magic link flow and test delivery to multiple providers.
+1. Customer enters an email address on `customer-care.html`.
+2. Supabase Auth sends a one-time magic link. The redirect is `https://turkorientalgifts.com/customer-care.html`.
+3. The page reveals the support form only after a confirmed Supabase session exists.
+4. Customer acknowledges the privacy notice (required); marketing consent is separate and optional.
+5. The `create-case` Edge Function validates the bearer token with Supabase Auth and derives the customer ID and email from the verified user, never from the form.
+6. A server-side Postgres function atomically records the support case and both consent decisions. The browser receives a case reference and a random 192-bit private access code; only its SHA-256 hash is stored.
+7. Customer chooses WhatsApp or email. The page opens a prefilled message; the customer must still press Send in the external app.
+8. Customer can check a case with the case reference and private access code.
+
+## Remaining production configuration
+
+### Authentication URL allow-list
+In Supabase Dashboard > Authentication > URL Configuration:
+- Set Site URL to `https://turkorientalgifts.com`.
+- Add `https://turkorientalgifts.com/customer-care.html` to Redirect URLs.
+
+### Email delivery (required before public launch)
+Hosted Supabase's built-in email service is restricted to addresses belonging to members of the Supabase organization and is rate-limited. It is suitable for owner testing only, not for customer-facing production traffic. Configure a verified custom SMTP sender before enabling customer registrations for the public. This may require a separate email provider account and DNS verification; no paid provider has been enabled or purchased as part of this setup.
+
+### Security and operations still required before broad public launch
+- Add CAPTCHA/bot protection and rate limits to Auth and case creation.
+- Set retention, deletion and data-subject request procedures under applicable KVKK/GDPR obligations.
+- Create a staff-only dashboard with audited status changes and internal notes; never expose service-role credentials to the browser.
+- Test magic-link delivery to multiple providers, case creation, case lookup with valid/invalid codes, and mobile browsers.
+- Review the customer-facing privacy notice and consent wording with the business's approved legal text.
+- Keep the site from claiming that a WhatsApp or email message was sent merely because the external app opened.
+
+## Database and access controls
+
+Tables in `public`:
+- `customer_cases`: private case records; RLS enabled; no direct browser access.
+- `customer_profiles`: customer email profile; RLS enabled; authenticated user can read only their own row.
+- `customer_consents`: privacy and marketing consent history; RLS enabled; authenticated user can read only their own rows.
+
+All case creation is performed through the `create-case` Edge Function and the `create_customer_case` database function. The database function is executable only by `service_role`. The `service_role` key must never appear in website JavaScript, public configuration, or GitHub.
+
+The website contains only the project's public publishable key. The server-side Edge Functions use Supabase-managed environment secrets; no service-role key has been committed to the repository.
 
 ## Edge Functions
-Deploy:
-- `supabase functions deploy create-case`
-- `supabase functions deploy lookup-case`
 
-Set server-side secrets in Supabase:
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY` (used server-side only to validate the customer's bearer token)
-- `SUPABASE_SERVICE_ROLE_KEY`
+- `create-case`: requires JWT, validates the confirmed user with Auth, validates required fields and privacy acknowledgement, and records consent separately.
+- `lookup-case`: accepts a case number plus a 48-character random access token, hashes it, and returns only the matching case status.
 
-Never put the service-role key in website JavaScript, public configuration, or GitHub.
-
-The create-case function must require a valid authenticated Supabase user and a confirmed email. It must derive the customer ID/email from the verified session, not from client-supplied email fields. Keep case writes behind Edge Functions; do not expose direct browser writes to the case table.
-
-## Website configuration
-The browser may contain only:
-- Supabase project URL
-- Supabase publishable/anon key
-
-These values are designed for public clients when Row Level Security is correctly configured. Do not add service-role credentials to the site.
-
-Before the customer-care form is switched to the mandatory sign-in flow, configure the project URL/key, email templates, redirect URLs, and deploy/test the Edge Functions. Keep the existing support routes available until the new flow passes end-to-end tests.
-
-## Staff operations
-Create a staff-only dashboard using authenticated staff identities and a server-side allowlist/role check. Staff actions must be audited. Never expose the service-role key to the dashboard browser. Dashboard capabilities should include case search, status changes, internal notes, resolution summaries, and customer notification tracking.
-
-## Privacy, security and launch checklist
-- Publish a clear privacy notice and record its version and the essential processing acknowledgement.
-- Keep marketing consent separate, optional, and revocable.
-- Define retention, deletion and data-subject request procedures under applicable KVKK/GDPR obligations.
-- Add CAPTCHA/bot protection, rate limits and abuse monitoring to authentication and case creation.
-- Use a private evidence-storage bucket and signed upload URLs if attachments are introduced.
-- Restrict staff access and maintain an audit trail.
-- Test magic-link delivery, verified-session enforcement, case ownership, unauthorized access, abuse limits, email delivery, deletion workflows and mobile browsers.
-- Do not claim a WhatsApp or email message was sent merely because the app was opened.
-- Do not advertise the new account/case system as active until setup and end-to-end tests are complete.
+The customer-care page was updated to use these functions. The page is not production-ready for all customers until the Auth redirect allow-list and custom SMTP sender are configured and end-to-end email tests pass.
