@@ -48,6 +48,18 @@ footer{text-align:center;color:#6c7480;font-size:11px;padding:18px}
 <button class="minor" id="forgot-button" type="button">Forgot password?</button>
 <div id="message" role="status" aria-live="polite"></div>
 </div>
+<div id="password-recovery" style="display:none">
+<h1>Set New Password</h1>
+<p class="intro">Enter and save your new password below.</p>
+<form id="recovery-form">
+<label for="new-password">New password</label>
+<input id="new-password" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters">
+<label for="confirm-password">Confirm new password</label>
+<input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required placeholder="Repeat your new password">
+<button class="primary" id="recovery-button" type="submit">Save New Password</button>
+</form>
+<div id="recovery-message" role="status" aria-live="polite" style="display:none;margin-top:16px;padding:12px;border-radius:8px;background:#f4f1e9;color:var(--navy);font-size:13px;line-height:1.5"></div>
+</div>
 <div id="signed-in">
 <h1>Welcome</h1><p id="user-email"></p>
 <button class="primary" id="signout-button" type="button">Sign Out</button>
@@ -98,11 +110,30 @@ footer{text-align:center;color:#6c7480;font-size:11px;padding:18px}
   catch(err){message(err.message||"Could not send the reset email.",true)}
  });
  $("signout-button").addEventListener("click",async()=>{const {error}=await client.auth.signOut();if(error)signedMessage(error.message)});
+ $("recovery-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const password=$("new-password").value;
+  const confirm=$("confirm-password").value;
+  const msg=$("recovery-message");
+  if(password!==confirm){msg.textContent="The passwords do not match.";msg.style.display="block";msg.style.background="#fff0ed";msg.style.color="#9b2c1d";return;}
+  const btn=$("recovery-button");btn.disabled=true;
+  try{
+   const {error}=await client.auth.updateUser({password});
+   if(error)throw error;
+   msg.textContent="Your password has been updated successfully. You can now sign in with your new password.";
+   msg.style.display="block";msg.style.background="#f4f1e9";msg.style.color="var(--navy)";
+   $("password-recovery").style.display="none";$("auth-panel").style.display="block";$("signed-in").style.display="none";setMode("login");
+   $("password").value="";
+  }catch(err){msg.textContent=err.message||"Could not update password. Please open the latest reset email link.";msg.style.display="block";msg.style.background="#fff0ed";msg.style.color="#9b2c1d";}
+  finally{btn.disabled=false;}
+ });
  client.auth.onAuthStateChange((event,session)=>{
-  if(session?.user){
-   $("auth-panel").style.display="none";$("signed-in").style.display="block";$("user-email").textContent="Signed in as "+session.user.email;
+  if(event==="PASSWORD_RECOVERY"){
+   $("auth-panel").style.display="none";$("signed-in").style.display="none";$("password-recovery").style.display="block";
+  }else if(session?.user){
+   $("auth-panel").style.display="none";$("password-recovery").style.display="none";$("signed-in").style.display="block";$("user-email").textContent="Signed in as "+session.user.email;
   }else{
-   $("auth-panel").style.display="block";$("signed-in").style.display="none";
+   $("auth-panel").style.display="block";$("password-recovery").style.display="none";$("signed-in").style.display="none";
   }
  });
 })();
