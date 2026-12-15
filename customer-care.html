@@ -35,7 +35,7 @@
 <label for="country">Teslimat ülkesi</label><select id="country" name="country" required><option value="">Ülkenizi seçin</option><option>Amerika Birleşik Devletleri</option><option>Kanada</option><option>Birleşik Krallık</option><option>Almanya</option><option>Fransa</option><option>Hollanda</option><option>Diğer Avrupa ülkesi</option><option>Türkiye</option><option>Diğer</option></select>
 <label for="issue">Hangi konuda yardımcı olabiliriz?</label><select id="issue" name="issue" required><option value="">Bir konu seçin</option><option>Siparişim ulaşmadı</option><option>Ürünüm hasarlı ulaştı</option><option>Ürün açıklamasından farklı</option><option>İade veya geri ödeme hakkında bilgi almak istiyorum</option><option>Ürün değişimi konusunda yardıma ihtiyacım var</option><option>Diğer</option></select>
 <label for="details">Lütfen yaşadığınız durumu açıklayın</label><textarea id="details" name="details" minlength="10" maxlength="3000" required placeholder="Lütfen ilgili ayrıntıları yazın. Kart numarası veya şifre paylaşmayın."></textarea>
-<label class="consent"><input id="privacyConsent" type="checkbox" required><span><strong>Gizlilik bildirimi</strong> kapsamında destek talebimin işlenmesini ve başvurumun hesabıma kaydedilmesini kabul ediyorum. (Zorunlu)</span></label>
+<label class="consent"><input id="privacyConsent" type="checkbox" required><span><a href="policies-tr.html" target="_blank" rel="noopener">Gizlilik bildirimini</a> okudum; destek talebimin işlenmesini ve başvurumun hesabıma kaydedilmesini kabul ediyorum. (Zorunlu)</span></label>
 <label class="consent"><input id="marketingConsent" type="checkbox"><span>Turk Oriental Gifts kampanya ve ürün haberlerini e-posta ile almak istiyorum. (İsteğe bağlı; istediğim zaman vazgeçebilirim.)</span></label>
 <button class="btn" id="createCaseBtn" type="submit">Destek talebimi kaydet</button>
 <button class="btn email-btn" id="signOutBtn" type="button">Oturumu kapat</button>
@@ -95,9 +95,9 @@
         options:{emailRedirectTo:REDIRECT_URL, shouldCreateUser:true}
       });
       if(error) throw error;
-      show("authStatus","تم طلب رابط الدخول. افحص بريدك الوارد والرسائل غير المرغوب فيها، ثم افتح الرابط من نفس المتصفح.","success");
+      show("authStatus","Giriş bağlantısı istendi. Gelen kutunuzu ve spam klasörünü kontrol edin; bağlantıyı aynı tarayıcıda açın.","success");
     } catch(err) {
-      show("authStatus","تعذر إرسال رابط التحقق: "+(err.message||"يرجى المحاولة لاحقًا"),"error");
+      show("authStatus","Doğrulama bağlantısı gönderilemedi: "+(err.message||"يرجى المحاولة لاحقًا"),"error");
     } finally {$("sendLinkBtn").disabled=false;}
   });
   $("caseForm").addEventListener("submit", async e => {
@@ -152,7 +152,7 @@
   ].join("\n");
   $("whatsappBtn").addEventListener("click",()=>{if(lastCase)window.open("https://wa.me/905344921008?text="+encodeURIComponent(contactMessage()),"_blank","noopener");});
   $("emailBtn").addEventListener("click",()=>{if(lastCase)window.location.href="mailto:info@turkorientalgifts.com?subject="+encodeURIComponent("Support Case "+lastCase.case_number)+"&body="+encodeURIComponent(contactMessage());});
-  $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();setSignedIn(null);show("authStatus","تم تسجيل الخروج.","success");});
+  $("signOutBtn").addEventListener("click",async()=>{await client.auth.signOut();setSignedIn(null);show("authStatus","Oturum kapatıldı.","success");});
   $("lookupForm").addEventListener("submit",async e=>{
     e.preventDefault();hide("lookupStatus");
     try {
