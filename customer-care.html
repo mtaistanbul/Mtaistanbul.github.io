@@ -163,7 +163,7 @@
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||"تعذر العثور على الطلب.");
       const c=result.case;
-      show("lookupStatus","الحالة: "+c.status+" | الموضوع: "+c.issue_type+" | آخر تحديث: "+new Date(c.updated_at).toLocaleString("tr-TR"),"success");
+      show("lookupStatus","الحالة: "+c.status+" | الموضوع: "+c.issue_type+" | آخر تحديث: "+new Date(c.updated_at).toLocaleString("tr-TR"),"success");\n      const oldThread=document.getElementById("customerThread"); if(oldThread) oldThread.remove(); const thread=document.createElement("div"); thread.id="customerThread"; thread.className="case-result"; const title=document.createElement("strong"); title.textContent="رسائل خدمة العملاء"; thread.append(title); for(const m of (c.messages||[])){const item=document.createElement("p"); item.textContent=(m.sender_type==="admin"?"خدمة العملاء: ":"أنت: ")+m.message+" — "+new Date(m.created_at).toLocaleString("tr-TR"); thread.append(item);} $("lookupStatus").after(thread);
     } catch(err) {show("lookupStatus",err.message||"تعذر التحقق من الطلب.","error");}
   });
   client.auth.onAuthStateChange((_event,session)=>setSignedIn(session));
