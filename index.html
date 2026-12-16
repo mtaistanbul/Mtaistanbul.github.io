@@ -6894,20 +6894,9 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
       if(selectedPrice() === null) return;
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'mta-quality-add-basket';
+      button.className = 'mta-quality-add-basket mta-add-basket';
       button.textContent = '＋ Add to Basket';
       button.style.cssText = 'display:block;width:100%;margin:10px 0;padding:11px 16px;border:1px solid #d7ad58;border-radius:24px;background:#168447;color:#fff;font-size:13px;font-weight:700;cursor:pointer';
-      button.addEventListener('click', function(){
-        const amount = selectedPrice();
-        if(amount === null) return;
-        const title = (card.querySelector('h3')?.textContent || 'Mosaic Lamp').replace(/\s+/g,' ').trim();
-        const option = select ? select.options[select.selectedIndex] : null;
-        const optionName = option ? (option.value || option.textContent).trim() : '';
-        const qtyInput = card.querySelector('.mta-product-quantity input, input[type="number"]');
-        const qty = Math.max(1, Math.min(999, Math.floor(Number(qtyInput?.value) || 1)));
-        const name = title + (optionName ? ' — ' + optionName : '');
-        document.dispatchEvent(new CustomEvent('mta:add-to-basket', {detail:{name:name,price:'$'+amount.toFixed(2),qty:qty}}));
-      });
       const wa = info.querySelector('a.wa');
       if(wa) wa.insertAdjacentElement('afterend', button);
       else info.appendChild(button);
