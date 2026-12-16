@@ -613,6 +613,12 @@ button.mta-quality-add-basket:hover,button.mta-poly-gift-add:hover,button.hc-add
  background:#17456f!important;color:#fff!important;
 }
 </style>
+<style id="tog-restore-floating-basket-visibility">
+#mta-basket-floating{position:fixed!important;right:max(14px,env(safe-area-inset-right))!important;bottom:max(14px,env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;z-index:2147483000!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
+.mta-basket-panel{position:fixed!important;right:14px!important;bottom:76px!important;z-index:2147483001!important;max-height:min(78vh,680px)!important;overflow:auto!important;visibility:visible}
+.mta-basket-panel:not(.open){display:none!important}
+.mta-basket-panel.open{display:block!important}
+</style>
 </head>
 <body>
 <header class="header">
@@ -6490,42 +6496,29 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 
 
 <style id="mta-table-lamps-basket-style">
-#mosaic-lamps [data-mosaic-panel="table-lamps"] .mta-table-lamp-add{display:block;width:100%;margin:10px auto 0;padding:11px 18px;border:1px solid #d7ad58;border-radius:24px;background:#102f50;color:#fff;font-size:13px;font-weight:700;cursor:pointer}
-#mosaic-lamps [data-mosaic-panel="table-lamps"] .mta-table-lamp-add:hover{background:#183f67}
+/* Keep basket controls available in every mosaic-lamp collection panel. */
+#mosaic-lamps .mosaic-lamp-card .mta-add-basket{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;width:100%;min-height:44px;margin:10px 0 0;padding:11px 18px;border:1px solid #d7ad58;border-radius:24px;background:#102f50;color:#fff;font-size:13px;font-weight:700;cursor:pointer;pointer-events:auto;position:relative;z-index:3}
+#mosaic-lamps .mosaic-lamp-card .mta-add-basket:hover{background:#183f67}
 </style>
 <script id="mta-table-lamps-basket-fix">
 (function(){
  function addButtons(){
-  const panel=document.querySelector('#mosaic-lamps [data-mosaic-panel="table-lamps"]');
-  if(!panel)return;
-  panel.querySelectorAll('.mosaic-lamp-card').forEach(function(card){
-   if(card.querySelector('.mta-add-basket'))return;
+  const root=document.querySelector('#mosaic-lamps');
+  if(!root)return;
+  root.querySelectorAll('.mosaic-lamp-card').forEach(function(card){
    const info=card.querySelector('.mosaic-lamp-info');
    if(!info)return;
-   const button=document.createElement('button');
-   button.type='button';button.className='mta-table-lamp-add mta-add-basket';
-   button.textContent='＋ Add to Basket';
-   button.addEventListener('click',function(){
-    const title=(card.querySelector('h3')?.textContent||'Turk Oriental Gifts Mosaic Table Lamp').trim();
-    const size=card.querySelector('.cezve-size-select');
-    const globe=card.querySelector('.mta-globe-select');
-    const qtyInput=card.querySelector('.mta-product-quantity input');
-    const qty=Math.max(1,Math.min(999,Math.floor(Number(qtyInput?.value)||1)));
-    let name=title;
-    let price='Price on request';
-    if(size){
-     const option=size.options[size.selectedIndex];
-     if(option){name+=' — '+option.value+(size.dataset.unit?' '+size.dataset.unit:'');const n=Number(option.dataset.price);if(Number.isFinite(n)&&n>0)price='$'+n.toFixed(2);}
-    }
-    if(globe&&globe.value)name+=' — Globe '+globe.value;
-    if(!size){
-     const priceText=card.querySelector('.mosaic-lamp-price')?.textContent||'';
-     if(/\$\s*\d/.test(priceText))price=priceText.match(/\$\s*[\d,.]+/)[0].replace(/\s/g,'');
-    }
-    document.dispatchEvent(new CustomEvent('mta:add-to-basket',{detail:{name:name,price:price,qty:qty}}));
-   });
-   const wa=info.querySelector('a.wa');
-   if(wa)wa.insertAdjacentElement('afterend',button);else info.append(button);
+   let button=info.querySelector('.mta-add-basket');
+   if(!button){
+    button=document.createElement('button');
+    button.type='button';
+    button.className='mta-add-basket';
+    button.textContent='＋ Add to Basket';
+    button.setAttribute('aria-label','Add '+((card.querySelector('h3')?.textContent||'mosaic lamp').trim())+' to basket');
+    const wa=info.querySelector('a.wa');
+    if(wa)wa.insertAdjacentElement('afterend',button);else info.append(button);
+   }
+   button.classList.remove('mta-table-lamp-add');
   });
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons,{once:true});else addButtons();
