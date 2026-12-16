@@ -6628,7 +6628,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     if(!card)return;
     const titleNode=card.querySelector('h3,h2,[data-product-name]');
     const productName=(card.dataset.productName||card.dataset.name||(titleNode&&titleNode.textContent)||button.getAttribute('aria-label')||'Turk Oriental Gifts product').replace(/\s+/g,' ').trim();
-    const select=card.querySelector('.cezve-size-select,.mta-globe-select,.mta-three-globe-size,.mta-nine-size,select[data-price]');
+    const select=card.querySelector('.cezve-size-select')||card.querySelector('.mta-three-globe-size,.mta-nine-size,select[data-price],.mta-globe-select');
     const option=select&&select.options[select.selectedIndex];
     let name=productName;
     if(option&&option.value)name+=' — '+option.value;
