@@ -6632,7 +6632,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
         const card=button.closest('.mosaic-lamp-card')||button.closest('article')||button.closest('.product')||button.closest('.tea-product-card')||button.parentElement;
         if(!card)return;
         const titleNode=card.querySelector('h3,h2,[data-product-name]');
-        const productName=(card.dataset.productName||card.dataset.name||(titleNode&&titleNode.textContent)||button.getAttribute('aria-label')||'Turk Oriental Gifts product').replace(/\\s+/g,' ').trim();
+        const productName=(card.dataset.productName||card.dataset.name||(titleNode&&titleNode.textContent)||button.getAttribute('aria-label')||'Turk Oriental Gifts product').replace(/\s+/g,' ').trim();
         const select=card.querySelector('.cezve-size-select,.mta-globe-select,.mta-three-globe-size,.mta-nine-size,select[data-price]');
         const option=select&&select.options[select.selectedIndex];
         let name=productName;
@@ -6641,7 +6641,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
         if(!(Number.isFinite(unitPrice)&&unitPrice>0)){
           const priceNode=card.querySelector('.mosaic-lamp-price,.price,.handbag-price,.tea-price,.mta-three-globe-price,.mta-nine-current-price,.mta-istanbul-total,.mta-mini-total,.textile-price,.hc-plate-total,[data-price]');
           const priceText=priceNode?(priceNode.dataset.price||priceNode.textContent||''):'';
-          const match=String(priceText).match(/(?:USD\\s*)?\\$\\s*([0-9,]+(?:\\.[0-9]{1,2})?)/i);
+          const match=String(priceText).match(/(?:USD\s*)?\$\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
           if(match)unitPrice=Number(match[1].replace(/,/g,''));
         }
         const price=Number.isFinite(unitPrice)&&unitPrice>0?'$'+unitPrice.toFixed(2):'Price on request';
