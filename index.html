@@ -4202,7 +4202,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
     if(!items.length){
       panel.insertAdjacentHTML('beforeend','<p>Your basket is empty.</p>');
     } else {
-      items.forEach(x=>{const row=document.createElement('div');row.className='mta-basket-item';const name=document.createElement('span');name.textContent=x.name+' × '+x.qty;const price=document.createElement('strong');price.textContent=x.price||'Price on request';row.append(name,price);panel.append(row)});
+      items.forEach(x=>{const row=document.createElement('div');row.className='mta-basket-item';const name=document.createElement('span');name.textContent=x.name+' × '+x.qty;const price=document.createElement('strong');const unit=amount(x.price);price.textContent=unit===null?(x.price||'Price on request'):money(unit)+' each · '+money(unit*Number(x.qty));row.append(name,price);panel.append(row)});
       panel.insertAdjacentHTML('beforeend',
         '<div class="mta-basket-shipping" style="margin-top:14px;padding:13px;background:#faf8f2;border:1px solid #e8dfd2;border-radius:11px">'+
         '<strong style="display:block;margin-bottom:10px;color:#08243c">Shipping Options</strong>'+
@@ -4221,7 +4221,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
     const actions=document.createElement('div');actions.className='mta-basket-actions';
     const checkout=document.createElement('button');checkout.className='mta-basket-checkout';checkout.textContent='Continue to Checkout';checkout.disabled=!items.length;checkout.onclick=()=>{window.location.href='checkout.html'};
     const order=document.createElement('button');order.className='mta-basket-checkout';order.textContent='Order on WhatsApp';order.disabled=!items.length;
-    order.onclick=()=>{const t=totals();const msg='Hello Turk Oriental Gifts, I would like to order:\n'+items.map(x=>x.name+' x '+x.qty+' ('+(x.price||'Price on request')+')').join('\n')+'\nDelivery country: '+selectedCountry+'\nShipping: '+(selectedMethod==='express'?'Express':'Standard')+'\nProducts subtotal: '+(t.priced?money(t.subtotal):'To be confirmed')+'\nEstimated shipping: '+money(t.shipping)+'\nEstimated total: '+(t.total===null?'To be confirmed':money(t.total))+'\nPlease confirm final shipping and payment details.';window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg),'_blank','noopener')};
+    order.onclick=()=>{const t=totals();const lines=items.map((x,i)=>{const unit=amount(x.price);const line=unit===null?'To be confirmed':money(unit*Number(x.qty));return (i+1)+'. '+x.name+'\n   Unit price: '+(unit===null?(x.price||'To be confirmed'):money(unit))+'\n   Quantity: '+x.qty+'\n   Line total: '+line;});const msg='Hello Turk Oriental Gifts, I would like to place an order:\n\n'+lines.join('\n\n')+'\n\nDelivery country: '+selectedCountry+'\nShipping method: '+(selectedMethod==='express'?'Express':'Standard')+'\nProducts subtotal: '+(t.priced?money(t.subtotal):'To be confirmed')+'\nEstimated shipping: '+money(t.shipping)+'\nEstimated total: '+(t.total===null?'To be confirmed':money(t.total))+'\n\nPlease confirm final shipping cost, availability and payment details.';window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg),'_blank','noopener')};
     const clear=document.createElement('button');clear.className='mta-basket-clear';clear.textContent='Clear Basket';clear.onclick=()=>{items=[];save();closeBasket()};
     actions.append(checkout,order,clear);panel.append(actions);
   }
@@ -4230,7 +4230,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
   document.querySelectorAll('a.wa').forEach(link=>{
     const card=link.closest('article')||link.closest('.product')||link.closest('.mosaic-lamp-card')||link.parentElement;
     if(!card||card.querySelector('.mta-add-basket'))return;
-    const name=(card.querySelector('h3')||card.querySelector('h2'))?.textContent.trim()||'MTA product';
+    const name=(card.querySelector('h3')||card.querySelector('h2'))?.textContent.trim()||'Turk Oriental Gifts product';
     const priceElement=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price')||card.querySelector('strong');
     const initialPriceText=priceElement?.textContent.trim()||'Price on request';
     if(priceElement && !priceElement.dataset.mtaUnitPrice)priceElement.dataset.mtaUnitPrice=initialPriceText;
@@ -6638,7 +6638,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
    button.type='button';button.className='mta-table-lamp-add mta-add-basket';
    button.textContent='＋ Add to Basket';
    button.addEventListener('click',function(){
-    const title=(card.querySelector('h3')?.textContent||'MTA Mosaic Table Lamp').trim();
+    const title=(card.querySelector('h3')?.textContent||'Turk Oriental Gifts Mosaic Table Lamp').trim();
     const size=card.querySelector('.cezve-size-select');
     const globe=card.querySelector('.mta-globe-select');
     const qtyInput=card.querySelector('.mta-product-quantity input');
