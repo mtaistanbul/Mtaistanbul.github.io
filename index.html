@@ -6622,7 +6622,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   // One delegated handler covers pre-existing product buttons across all collections.
   // Older product cards rendered their own Add to Basket button, so the link enhancer
   // below skipped them and never attached a click handler.
-  document.addEventListener('click',function(event){
+  window.addEventListener('click',function(event){
     const button=event.target.closest&&event.target.closest('.mta-add-basket');
     if(!button||button.dataset.mtaBasketBound==='1'||button.classList.contains('mta-table-lamp-add'))return;
     event.preventDefault();
