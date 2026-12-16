@@ -6600,11 +6600,11 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   // below skipped them and never attached a click handler.
   document.addEventListener('click',function(event){
     const button=event.target.closest&&event.target.closest('.mta-add-basket');
-    if(!button||button.dataset.mtaBasketBound==='1'||button.classList.contains('mta-table-lamp-add'))return;
+    if(!button||button.dataset.mtaBasketBound==='1')return;
     event.preventDefault();
     event.stopPropagation();
     event.stopImmediatePropagation();
-    const card=button.closest('article')||button.closest('.product')||button.parentElement;
+    const card=button.closest('article')||button.closest('.product')||button.closest('.mosaic-lamp-card')||button.closest('.tea-product-card')||button.parentElement;
     if(!card)return;
     const titleNode=card.querySelector('h3,h2');
     const productName=(card.dataset.productName||card.dataset.name||(titleNode&&titleNode.textContent)||'Turk Oriental Gifts product').replace(/\s+/g,' ').trim();
@@ -6619,7 +6619,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
       if(dataPrice&&Number.isFinite(Number(dataPrice))&&Number(dataPrice)>0)unitPrice=Number(dataPrice);
     }
     if(!(Number.isFinite(unitPrice)&&unitPrice>0)){
-      const priceNode=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price,.mta-nine-current-price,.mta-istanbul-total,.mta-mini-total,.textile-price,.hc-plate-total');
+      const priceNode=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price,.mta-nine-current-price,.mta-istanbul-total,.mta-mini-total,.textile-price,.hc-plate-total,.mosaic-lamp-price');
       const match=priceNode&&(priceNode.textContent||'').match(/(?:USD\s*)?\$\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
       if(match)unitPrice=Number(match[1].replace(/,/g,''));
     }
@@ -6635,10 +6635,13 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     if(found)found.qty+=Number(detail.qty);else items.push({name:detail.name,price:detail.price,qty:Number(detail.qty)});
     save();panel.classList.add('open');panel.setAttribute('aria-hidden','false');
   });
-  const fab=document.getElementById('mta-basket-header')||document.createElement('button');
-  fab.className='mta-basket-fab';fab.type='button';fab.setAttribute('aria-label','Open shopping basket');
+  const headerBasket=document.getElementById('mta-basket-header');
+  const fab=document.createElement('button');
+  fab.id='mta-basket-floating';fab.className='mta-basket-fab';fab.type='button';fab.setAttribute('aria-label','Open shopping basket');
   fab.innerHTML='🛒 Basket <span class="mta-basket-count">0</span>';
-  if(!fab.isConnected)document.body.append(fab);
+  fab.style.cssText='position:fixed!important;right:18px!important;bottom:18px!important;top:auto!important;left:auto!important;z-index:100000!important;display:inline-flex!important;align-items:center!important;visibility:visible!important;opacity:1!important;background:#08243c!important;color:#fff!important;border:2px solid #d6a84d!important;border-radius:28px!important;padding:12px 17px!important;font-size:13px!important;font-weight:700!important;white-space:nowrap!important;box-shadow:0 5px 18px #0003!important;cursor:pointer!important;';
+  document.body.append(fab);
+  if(headerBasket){headerBasket.type='button';headerBasket.setAttribute('aria-label','Open shopping basket');headerBasket.style.cursor='pointer';}
   const panel=document.createElement('div');panel.className='mta-basket-panel';panel.setAttribute('aria-label','Shopping basket');panel.setAttribute('aria-hidden','true');
   document.body.append(panel);
   const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:cfg.currency||'USD'}).format(n);
@@ -6654,6 +6657,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   function render(){
     const totalItems=items.reduce((n,x)=>n+Number(x.qty||0),0);
     fab.querySelector('.mta-basket-count').textContent=totalItems;
+    if(headerBasket){const headerCount=headerBasket.querySelector('.mta-basket-count');if(headerCount)headerCount.textContent=totalItems;}
     panel.innerHTML='<div class="mta-basket-heading"><h3>Shopping Basket</h3><button type="button" class="mta-basket-close" aria-label="Close basket">×</button></div>';
     const close=panel.querySelector('.mta-basket-close');close.style.cssText='border:0;background:transparent;font-size:25px;line-height:1;color:#18304a;cursor:pointer;padding:0 4px';
     panel.querySelector('.mta-basket-heading').style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px';
@@ -6687,6 +6691,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   panel.addEventListener('click',function(event){const button=event.target.closest('[data-cart-action]');if(!button)return;const index=Number(button.dataset.index);if(!Number.isInteger(index)||!items[index])return;const action=button.dataset.cartAction;if(action==='minus')items[index].qty=Math.max(1,Number(items[index].qty)-1);else if(action==='plus')items[index].qty=Math.min(999,Number(items[index].qty)+1);else if(action==='remove')items.splice(index,1);save()});
   function toggleBasket(){const open=!panel.classList.contains('open');panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',String(!open))}
   fab.addEventListener('click',toggleBasket);
+  if(headerBasket)headerBasket.addEventListener('click',function(event){event.preventDefault();toggleBasket()});
   document.querySelectorAll('a.wa').forEach(link=>{
     const card=link.closest('article')||link.closest('.product')||link.closest('.mosaic-lamp-card')||link.parentElement;
     if(!card||card.querySelector('.mta-add-basket'))return;
