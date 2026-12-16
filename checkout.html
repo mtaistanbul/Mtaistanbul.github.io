@@ -83,18 +83,69 @@ header{box-shadow:0 3px 14px rgba(44,35,22,.04)}
 <script src="shipping-config.js"></script><script src="currency.js"></script><script>
 (function(){
 let basket=[];try{basket=JSON.parse(localStorage.getItem('mta-basket')||'[]')}catch(e){}
-const list=document.getElementById('order-items'),button=document.getElementById('whatsapp-order'),bank=document.getElementById('bank-transfer'),country=document.getElementById('shipping-country'),method=document.getElementById('shipping-method'),cfg=window.MTA_SHIPPING||{currency:'USD',defaultRate:25,rates:{}},clean=basket.filter(x=>x&&typeof x.name==='string'&&Number(x.qty)>0);
-const isTRY=(localStorage.getItem('mta-language-v5')||'tr')==='tr';let fx=isTRY?(window.MTA_CURRENCY?.rate||0):1;const money=n=>isTRY&&!(fx>0)?'Döviz kuru alınamadı':new Intl.NumberFormat(isTRY?'tr-TR':'en-US',{style:'currency',currency:isTRY?'TRY':'USD'}).format(n*(isTRY?fx:1));
+basket=Array.isArray(basket)?basket.filter(x=>x&&typeof x.name==='string'&&Number(x.qty)>0):[];
+const list=document.getElementById('order-items'),button=document.getElementById('whatsapp-order'),bank=document.getElementById('bank-transfer'),country=document.getElementById('shipping-country'),method=document.getElementById('shipping-method'),cfg=window.MTA_SHIPPING||{currency:'USD',defaultRate:25,expressExtra:15,rates:{}};
+try{country.value=localStorage.getItem('mta-shipping-country')||country.value;method.value=localStorage.getItem('mta-shipping-method')||method.value}catch(e){}
+let fx=1;
+const isTurkish=()=>((localStorage.getItem('mta-language-v5')||'tr')==='tr');
+const money=n=>new Intl.NumberFormat(isTurkish()?'tr-TR':'en-US',{style:'currency',currency:isTurkish()?'TRY':'USD'}).format(n*(isTurkish()&&fx>0?fx:1));
 function amount(v){if(typeof v==='number')return v;const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?n:null}
-let subtotal=0,priced=true;list.innerHTML='';
-if(!clean.length){const li=document.createElement('li');li.className='empty';li.textContent='Sepetiniz boş. Ürün eklemek için mağazaya dönün.';list.append(li);button.disabled=true;bank.disabled=true}
-else clean.forEach(x=>{const li=document.createElement('li'),n=document.createElement('span'),p=document.createElement('span');n.textContent=x.name+' × '+x.qty;const unit=amount(x.price);p.textContent=unit===null?(x.price||'Fiyat için iletişime geçin'):money(unit);li.append(n,p);list.append(li);const v=amount(x.price);if(v===null)priced=false;else subtotal+=v*Number(x.qty)});
-function calc(){const base=Object.prototype.hasOwnProperty.call(cfg.rates||{},country.value)?Number(cfg.rates[country.value]):Number(cfg.defaultRate||0),r=base+(method.value==='express'?Number(cfg.expressExtra||15):0),free=cfg.freeShippingFrom!=null&&priced&&subtotal>=Number(cfg.freeShippingFrom),ship=free?0:(Number.isFinite(r)?r:0);document.getElementById('products-subtotal').textContent=priced?money(subtotal):'Teyit edilecek';document.getElementById('shipping-cost').textContent=money(ship)+(free?' (ücretsiz)':'');document.getElementById('order-total').textContent=priced?money(subtotal+ship):'Teyit edilecek';document.getElementById('shipping-note').textContent='Tahmini gönderim: '+country.options[country.selectedIndex].text+'. Nihai ücret ödeme öncesinde paketin ağırlığı ve ölçülerine göre teyit edilir.';return {ship,total:priced?subtotal+ship:null}}
-country.addEventListener('change',calc);method.addEventListener('change',calc);calc();
-function refreshCurrency(){const tr=(localStorage.getItem('mta-language-v5')||'tr')==='tr';if(tr){const value=Number(window.MTA_CURRENCY?.rate||0);if(value>0){fx=value;calc();clean.forEach((x,i)=>{const p=list.children[i]?.querySelector('span:last-child');const unit=amount(x.price);if(p&&unit!==null)p.textContent=money(unit)})}}else{fx=1;calc();clean.forEach((x,i)=>{const p=list.children[i]?.querySelector('span:last-child');const unit=amount(x.price);if(p&&unit!==null)p.textContent=money(unit)})}}\nif(window.MTA_CURRENCY)window.MTA_CURRENCY.ready.then(refreshCurrency);window.addEventListener('mta:languagechange',refreshCurrency);
-function msg(action){const t=calc();return 'Merhaba Turk Oriental Gifts, '+action+'.\nTeslimat ülkesi: '+country.options[country.selectedIndex].text+'\n'+clean.map(x=>x.name+' x '+x.qty+' — '+(amount(x.price)===null?(x.price||'Fiyat için iletişime geçin'):money(amount(x.price)))).join('\n')+'\nÜrünler ara toplamı: '+(priced?money(subtotal):'Teyit edilecek')+'\nGönderim yöntemi: '+(method.value==='express'?'Ekspres gönderim':'Standart gönderim')+'\nTahmini kargo ücreti: '+money(t.ship)+'\nTahmini toplam: '+(t.total===null?'Teyit edilecek':money(t.total))+'\nLütfen kesin kargo ücretini ve ödeme talimatlarını teyit edin.'}
-bank.addEventListener('click',()=>window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('banka havalesi bilgilerini almak istiyorum')),'_blank','noopener'));
-button.addEventListener('click',()=>{if(clean.length)window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('bu siparişi vermek istiyorum')),'_blank','noopener')});
+function persist(){try{localStorage.setItem('mta-basket',JSON.stringify(basket));localStorage.setItem('mta-shipping-country',country.value);localStorage.setItem('mta-shipping-method',method.value)}catch(e){}}
+function calc(){
+let subtotal=0,priced=true;
+basket.forEach(x=>{const v=amount(x.price);if(v===null)priced=false;else subtotal+=v*Number(x.qty)});
+const base=Object.prototype.hasOwnProperty.call(cfg.rates||{},country.value)?Number(cfg.rates[country.value]):Number(cfg.defaultRate||0);
+const shipping=base+(method.value==='express'?Number(cfg.expressExtra||15):0);
+const free=cfg.freeShippingFrom!=null&&priced&&subtotal>=Number(cfg.freeShippingFrom);
+const ship=free?0:shipping;
+document.getElementById('products-subtotal').textContent=priced?money(subtotal):'To be confirmed';
+document.getElementById('shipping-cost').textContent=money(ship)+(free?' (free)':'');
+document.getElementById('order-total').textContent=priced?money(subtotal+ship):'To be confirmed';
+document.getElementById('shipping-note').textContent='Estimated delivery to '+country.options[country.selectedIndex].text+'. Final postage is confirmed according to parcel weight and dimensions.';
+return {subtotal,priced,ship,total:priced?subtotal+ship:null};
+}
+function render(){
+list.innerHTML='';
+if(!basket.length){
+const li=document.createElement('li');li.className='empty';li.textContent='Your basket is empty. Return to the store to add products.';list.append(li);
+button.disabled=true;bank.disabled=true;
+}else{
+button.disabled=false;bank.disabled=false;
+basket.forEach((x,index)=>{
+const li=document.createElement('li');li.style.cssText='align-items:center;gap:10px;flex-wrap:wrap';
+const details=document.createElement('div');details.style.cssText='flex:1;min-width:150px';
+const name=document.createElement('strong');name.textContent=x.name;name.style.cssText='display:block;line-height:1.4';
+const unit=amount(x.price),price=document.createElement('small');price.textContent=unit===null?(x.price||'Price to be confirmed'):money(unit)+' each · '+money(unit*Number(x.qty));price.style.cssText='display:block;color:#77818c;margin-top:4px';
+details.append(name,price);
+const controls=document.createElement('div');controls.style.cssText='display:flex;align-items:center;gap:6px';
+const minus=document.createElement('button'),qty=document.createElement('strong'),plus=document.createElement('button'),remove=document.createElement('button');
+minus.type=plus.type=remove.type='button';minus.textContent='−';plus.textContent='+';qty.textContent=String(x.qty);remove.textContent='Remove';
+[minus,plus].forEach(b=>b.style.cssText='width:29px;height:29px;border:1px solid #d6a84d;border-radius:50%;background:#f7f3e9;color:#102f50;font-size:17px;cursor:pointer');
+remove.style.cssText='border:0;background:transparent;color:#a33;font-size:11px;cursor:pointer;padding:4px';
+minus.setAttribute('aria-label','Decrease quantity');plus.setAttribute('aria-label','Increase quantity');
+minus.addEventListener('click',()=>{basket[index].qty=Math.max(1,Number(basket[index].qty)-1);persist();render()});
+plus.addEventListener('click',()=>{basket[index].qty=Math.min(999,Number(basket[index].qty)+1);persist();render()});
+remove.addEventListener('click',()=>{basket.splice(index,1);persist();render()});
+controls.append(minus,qty,plus,remove);li.append(details,controls);list.append(li);
+});
+}
+calc();
+}
+function refreshCurrency(){
+if(isTurkish()&&window.MTA_CURRENCY){const rate=Number(window.MTA_CURRENCY.rate||0);if(rate>0)fx=rate}
+render();
+}
+country.addEventListener('change',()=>{persist();calc()});
+method.addEventListener('change',()=>{persist();calc()});
+function msg(action){
+const t=calc();
+return 'Hello Turk Oriental Gifts, '+action+'.\nDelivery country: '+country.options[country.selectedIndex].text+'\n'+basket.map((x,i)=>{const unit=amount(x.price);return (i+1)+'. '+x.name+' × '+x.qty+' — '+(unit===null?(x.price||'Price to be confirmed'):money(unit)+' each; line total '+money(unit*Number(x.qty)))}).join('\n')+'\nProducts subtotal: '+(t.priced?money(t.subtotal):'To be confirmed')+'\nShipping method: '+(method.value==='express'?'Express':'Standard')+'\nEstimated shipping: '+money(t.ship)+'\nEstimated total: '+(t.total===null?'To be confirmed':money(t.total))+'\nPlease confirm final shipping cost, availability and payment instructions.';
+}
+bank.addEventListener('click',()=>{if(basket.length)window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('I would like to receive bank transfer details for this order')),'_blank','noopener')});
+button.addEventListener('click',()=>{if(basket.length)window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg('I would like to place this order')),'_blank','noopener')});
+window.addEventListener('mta:languagechange',refreshCurrency);
+if(window.MTA_CURRENCY&&window.MTA_CURRENCY.ready)window.MTA_CURRENCY.ready.then(refreshCurrency);
+render();
 })();
 </script>
 </body>
