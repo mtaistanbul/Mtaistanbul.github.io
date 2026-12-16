@@ -6585,6 +6585,39 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   let selectedCountry='US',selectedMethod='standard';
   try{selectedCountry=localStorage.getItem('mta-shipping-country')||'US';selectedMethod=localStorage.getItem('mta-shipping-method')||'standard'}catch(e){}
   const save=()=>{try{localStorage.setItem('mta-basket',JSON.stringify(items));localStorage.setItem('mta-shipping-country',selectedCountry);localStorage.setItem('mta-shipping-method',selectedMethod)}catch(e){};render()};
+  // One delegated handler covers pre-existing product buttons across all collections.
+  // Older product cards rendered their own Add to Basket button, so the link enhancer
+  // below skipped them and never attached a click handler.
+  document.addEventListener('click',function(event){
+    const button=event.target.closest&&event.target.closest('.mta-add-basket');
+    if(!button||button.dataset.mtaBasketBound==='1'||button.classList.contains('mta-table-lamp-add'))return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    const card=button.closest('article')||button.closest('.product')||button.parentElement;
+    if(!card)return;
+    const titleNode=card.querySelector('h3,h2');
+    const productName=(card.dataset.productName||card.dataset.name||(titleNode&&titleNode.textContent)||'Turk Oriental Gifts product').replace(/\\s+/g,' ').trim();
+    const select=card.querySelector('.cezve-size-select,.mta-globe-select,.mta-three-globe-size,.mta-nine-size,select[data-price]');
+    const option=select&&select.options[select.selectedIndex];
+    let name=productName;
+    if(option&&option.value)name+=' — '+option.value;
+    let unitPrice=null;
+    if(option&&option.dataset.price)unitPrice=Number(option.dataset.price);
+    if(!(Number.isFinite(unitPrice)&&unitPrice>0)){
+      const dataPrice=card.dataset.unitPrice||card.dataset.price;
+      if(dataPrice&&Number.isFinite(Number(dataPrice))&&Number(dataPrice)>0)unitPrice=Number(dataPrice);
+    }
+    if(!(Number.isFinite(unitPrice)&&unitPrice>0)){
+      const priceNode=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price,.mta-nine-current-price,.mta-istanbul-total,.mta-mini-total,.textile-price,.hc-plate-total');
+      const match=priceNode&&(priceNode.textContent||'').match(/(?:USD\\s*)?\\$\\s*([0-9,]+(?:\\.[0-9]{1,2})?)/i);
+      if(match)unitPrice=Number(match[1].replace(/,/g,''));
+    }
+    const price=Number.isFinite(unitPrice)&&unitPrice>0?'$'+unitPrice.toFixed(2):'Price on request';
+    const qtyInput=card.querySelector('.textile-qty,.hc-qty,.hc-quantity,.mta-istanbul-qty,.mta-mini-qty,.mta-product-quantity input,.mta-product-qty,input[type="number"]');
+    const qty=Math.max(1,Math.min(999,Math.floor(Number(qtyInput&&qtyInput.value)||1)));
+    document.dispatchEvent(new CustomEvent('mta:add-to-basket',{detail:{name:name,price:price,qty:qty}}));
+  },true);
   document.addEventListener('mta:add-to-basket',function(event){
     const detail=event.detail||{};
     if(!detail.name||!detail.price||!Number(detail.qty))return;
@@ -6726,7 +6759,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
       const message='Hello Turk Oriental Gifts, I would like to order:\nProduct: '+details.name+'\nPrice: '+details.price+'\nQuantity: '+readQty()+'\nEstimated product total: '+(function(){const n=parseFloat(String(details.price).replace(/[^0-9.]/g,''));return Number.isFinite(n)?'$'+(n*readQty()).toFixed(2):'To be confirmed'})();
       link.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
     });
-    const btn=document.createElement('button');btn.type='button';btn.className='mta-add-basket';btn.textContent='＋ Add to Basket';
+    const btn=document.createElement('button');btn.type='button';btn.className='mta-add-basket';btn.textContent='＋ Add to Basket';btn.dataset.mtaBasketBound='1';
     btn.addEventListener('click',()=>{
       normalizeQty();
       const details=selectedDetails(),count=readQty();
