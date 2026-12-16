@@ -6626,7 +6626,7 @@ window.TOGBasket={version:2,add,open,close,getItems:()=>items.slice()};render();
     removeDuplicatePanels(root, '.mta-ceiling-globe-category', 'data-ceiling-category');
     removeExactDuplicateCards();
     repairKnownSpecificationErrors(root);
-    addBasketButtons(root);
+
   }
   if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', repair, {once:true});
   else repair();
