@@ -6622,37 +6622,39 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   // One delegated handler covers pre-existing product buttons across all collections.
   // Older product cards rendered their own Add to Basket button, so the link enhancer
   // below skipped them and never attached a click handler.
-  window.addEventListener('click',function(event){
-    const button=event.target.closest&&event.target.closest('.mta-add-basket');
-    if(!button||button.dataset.mtaBasketBound==='1'||button.classList.contains('mta-table-lamp-add'))return;
-    event.preventDefault();
-    event.stopPropagation();
-    event.stopImmediatePropagation();
-    const card=button.closest('article')||button.closest('.product')||button.closest('.mosaic-lamp-card')||button.closest('.tea-product-card')||button.parentElement;
-    if(!card)return;
-    const titleNode=card.querySelector('h3,h2');
-    const productName=(card.dataset.productName||card.dataset.name||(titleNode&&titleNode.textContent)||'Turk Oriental Gifts product').replace(/\s+/g,' ').trim();
-    const select=card.querySelector('.cezve-size-select,.mta-globe-select,.mta-three-globe-size,.mta-nine-size,select[data-price]');
-    const option=select&&select.options[select.selectedIndex];
-    let name=productName;
-    if(option&&option.value)name+=' — '+option.value;
-    let unitPrice=null;
-    if(option&&option.dataset.price)unitPrice=Number(option.dataset.price);
-    if(!(Number.isFinite(unitPrice)&&unitPrice>0)){
-      const dataPrice=card.dataset.unitPrice||card.dataset.price;
-      if(dataPrice&&Number.isFinite(Number(dataPrice))&&Number(dataPrice)>0)unitPrice=Number(dataPrice);
-    }
-    if(!(Number.isFinite(unitPrice)&&unitPrice>0)){
-      const priceNode=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price,.mta-nine-current-price,.mta-istanbul-total,.mta-mini-total,.textile-price,.hc-plate-total,.mosaic-lamp-price');
-      const match=priceNode&&(priceNode.textContent||'').match(/(?:USD\s*)?\$\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
-      if(match)unitPrice=Number(match[1].replace(/,/g,''));
-    }
-    const price=Number.isFinite(unitPrice)&&unitPrice>0?'$'+unitPrice.toFixed(2):'Price on request';
-    const qtyInput=card.querySelector('.textile-qty,.hc-qty,.hc-quantity,.mta-istanbul-qty,.mta-mini-qty,.mta-product-quantity input,.mta-product-qty,input[type="number"]');
-    const qty=Math.max(1,Math.min(999,Math.floor(Number(qtyInput&&qtyInput.value)||1)));
-    addBasketItem({name:name,price:price,qty:qty});
-  },true);
-  document.addEventListener('mta:add-to-basket',function(event){addBasketItem(event.detail)});
+  function bindBasketButtons(){
+    document.querySelectorAll('.mta-add-basket').forEach(function(button){
+      if(button.dataset.mtaBasketBound==='1'||button.classList.contains('mta-table-lamp-add'))return;
+      button.dataset.mtaBasketBound='1';
+      button.addEventListener('click',function(event){
+        event.preventDefault();
+        event.stopPropagation();
+        const card=button.closest('article')||button.closest('.product')||button.closest('.mosaic-lamp-card')||button.closest('.tea-product-card')||button.parentElement;
+        if(!card)return;
+        const titleNode=card.querySelector('h3,h2');
+        const productName=(card.dataset.productName||card.dataset.name||(titleNode&&titleNode.textContent)||'Turk Oriental Gifts product').replace(/\\s+/g,' ').trim();
+        const select=card.querySelector('.cezve-size-select,.mta-globe-select,.mta-three-globe-size,.mta-nine-size,select[data-price]');
+        const option=select&&select.options[select.selectedIndex];
+        let name=productName;
+        if(option&&option.value)name+=' — '+option.value;
+        let unitPrice=null;
+        if(option&&option.dataset.price)unitPrice=Number(option.dataset.price);
+        if(!(Number.isFinite(unitPrice)&&unitPrice>0)){
+          const dataPrice=card.dataset.unitPrice||card.dataset.price;
+          if(dataPrice&&Number.isFinite(Number(dataPrice))&&Number(dataPrice)>0)unitPrice=Number(dataPrice);
+        }
+        if(!(Number.isFinite(unitPrice)&&unitPrice>0)){
+          const priceNode=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price,.mta-nine-current-price,.mta-istanbul-total,.mta-mini-total,.textile-price,.hc-plate-total,.mosaic-lamp-price');
+          const match=priceNode&&(priceNode.textContent||'').match(/(?:USD\\s*)?\\$\\s*([0-9,]+(?:\\.[0-9]{1,2})?)/i);
+          if(match)unitPrice=Number(match[1].replace(/,/g,''));
+        }
+        const price=Number.isFinite(unitPrice)&&unitPrice>0?'$'+unitPrice.toFixed(2):'Price on request';
+        const qtyInput=card.querySelector('.textile-qty,.hc-qty,.hc-quantity,.mta-istanbul-qty,.mta-mini-qty,.mta-product-quantity input,.mta-product-qty,input[type="number"]');
+        const qty=Math.max(1,Math.min(999,Math.floor(Number(qtyInput&&qtyInput.value)||1)));
+        addBasketItem({name:name,price:price,qty:qty});
+      });
+    });
+  }
   const headerBasket=document.getElementById('mta-basket-header');
   const fab=document.createElement('button');
   fab.id='mta-basket-floating';fab.className='mta-basket-fab';fab.type='button';fab.setAttribute('aria-label','Open shopping basket');
@@ -6797,6 +6799,8 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     link.insertAdjacentElement('afterend',btn);
   });
   render();
+  bindBasketButtons();
+  document.addEventListener('DOMContentLoaded',bindBasketButtons,{once:true});
   window.addEventListener('mta:languagechange',function(){
     render();
     if(window.mtaTranslateTree) window.mtaTranslateTree(panel);
