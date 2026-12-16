@@ -6643,7 +6643,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     const qtyInput=card.querySelector('.textile-qty,.hc-qty,.hc-quantity,.mta-istanbul-qty,.mta-mini-qty,.mta-product-quantity input,.mta-product-qty,input[type="number"]');
     const qty=Math.max(1,Math.min(999,Math.floor(Number(qtyInput&&qtyInput.value)||1)));
     addBasketItem({name:name,price:price,qty:qty});
-  });
+  },true);
   document.addEventListener('mta:add-to-basket',function(event){addBasketItem(event&&event.detail?event.detail:{});});
   const headerBasket=document.getElementById('mta-basket-header');
   const fab=document.createElement('button');
