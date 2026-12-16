@@ -6523,7 +6523,7 @@ function close(){panel.classList.remove('is-open');panel.setAttribute('aria-hidd
 document.addEventListener('click',e=>{const t=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement,b=t&&t.closest('button.mta-add-basket');if(!b||b.matches('.textile-add-basket,.hc-add-basket,.mta-istanbul-add'))return;e.preventDefault();const d=productData(b);if(d)add(d);});
 document.addEventListener('mta:add-to-basket',e=>add(e&&e.detail));
 panel.addEventListener('click',e=>{const t=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement,b=t&&t.closest('[data-action]');if(!b)return;const i=Number(b.dataset.index);if(!Number.isInteger(i)||!items[i])return;if(b.dataset.action==='minus')items[i].qty=Math.max(1,items[i].qty-1);if(b.dataset.action==='plus')items[i].qty=Math.min(999,items[i].qty+1);if(b.dataset.action==='remove')items.splice(i,1);save();});
-panel.querySelector('.tog-basket-close').addEventListener('click',close);if(head)head.addEventListener('click',e=>{e.preventDefault();panel.classList.contains('is-open')?close():open();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+const closeButton=panel.querySelector('.tog-basket-close');if(closeButton)closeButton.addEventListener('click',close);if(head)head.addEventListener('click',e=>{e.preventDefault();panel.classList.contains('is-open')?close():open();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 function ensureProductButtons(){
  document.querySelectorAll('a.wa').forEach(link=>{
   const card=link.closest('.mosaic-lamp-card,article,.product,.tea-product-card,.mta-mini-card,.mta-poly-gift-card,.textile-cushion-card,.hc-plate-card')||link.parentElement;
@@ -6539,8 +6539,10 @@ function ensureProductButtons(){
   const b=document.createElement('button');b.type='button';b.className='mta-add-basket';b.textContent='＋ Add to Basket';info.appendChild(b);
  });
 }
-ensureProductButtons();
-window.TOGBasket={version:2,add,open,close,getItems:()=>items.slice()};render();window.addEventListener('mta:languagechange',render);
+window.TOGBasket={version:2,add,open,close,getItems:()=>items.slice()};
+try{ensureProductButtons();}catch(error){console.error('[TOG basket] Product button setup failed:',error);}
+try{render();}catch(error){console.error('[TOG basket] Initial render failed:',error);}
+window.addEventListener('mta:languagechange',render);
 })();
 </script>
 <script id="tog-first-lamp-direct-binding">
