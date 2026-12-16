@@ -525,24 +525,7 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 </style>
 
 
-<style id="mta-basket-language-layout-fix">
-.header .icons{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;column-gap:10px;row-gap:7px}
-.header .icons>span{order:1}
-.header .icons .mta-account-link{order:2;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;color:#08243c;border:1px solid #d6a84d;border-radius:50%;background:#fbf8f1;flex:0 0 auto}
-.header .icons .mta-account-link svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.header .icons .mta-account-link:hover{background:#f0e6d4;transform:translateY(-1px)}
-.header .icons .language-label{order:3;margin-left:0}
-.header .icons .language-select{order:4}
-.header .icons #mta-basket-header{position:static!important;right:auto!important;bottom:auto!important;order:5;flex:0 0 auto;margin:0 0 0 auto;align-self:flex-end}
-@media(max-width:850px){
- .header .icons{max-width:none;width:auto;flex:0 1 auto}
- .header .icons #mta-basket-header{margin-top:2px}
-}
-@media(max-width:520px){
- .header .icons{max-width:68%;column-gap:7px;row-gap:6px}
- .header .icons #mta-basket-header{font-size:12px;padding:9px 14px}
-}
-</style>
+
 
 <meta name="description" content="Shop authentic Turkish gifts online at Turk Oriental Gifts. Discover handmade Turkish ceramics, mosaic lamps, coffee and tea sets, traditional textiles and unique home decor, shipped worldwide from Istanbul.">
 <meta name="robots" content="index, follow, max-image-preview:large">
@@ -593,32 +576,8 @@ body{background:#fcfaf6;color:var(--ink);font-family:Arial,Helvetica,sans-serif}
 @media(max-width:480px){.header .brandmark{font-size:20px;font-weight:800}.header .brand small{font-size:9px;letter-spacing:2px}.header .brand .brand-tagline{font-size:8px;letter-spacing:0}}
 </style>
 
-<style id="tog-restore-basket-button-visibility">
-/* Restore visible Add to Basket controls across every product collection. */
-button.mta-add-basket,
-button.mta-table-lamp-add,
-button.mta-quality-add-basket,
-button.mta-poly-gift-add,
-button.hc-add-basket{
- display:inline-flex!important;visibility:visible!important;opacity:1!important;
- align-items:center!important;justify-content:center!important;gap:6px!important;
- min-height:42px!important;max-width:100%!important;margin:10px 0 0!important;
- padding:10px 16px!important;background:#102f50!important;color:#fff!important;
- border:1px solid #d7ad58!important;border-radius:24px!important;
- font-size:13px!important;font-weight:700!important;line-height:1.35!important;
- cursor:pointer!important;pointer-events:auto!important;position:relative!important;z-index:2!important;
-}
-button.mta-add-basket:hover,button.mta-table-lamp-add:hover,
-button.mta-quality-add-basket:hover,button.mta-poly-gift-add:hover,button.hc-add-basket:hover{
- background:#17456f!important;color:#fff!important;
-}
-</style>
-<style id="tog-restore-floating-basket-visibility">
-#mta-basket-floating{position:fixed!important;right:max(14px,env(safe-area-inset-right))!important;bottom:max(14px,env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important;z-index:2147483000!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
-.mta-basket-panel{position:fixed!important;right:14px!important;bottom:76px!important;z-index:2147483001!important;max-height:min(78vh,680px)!important;overflow:auto!important;visibility:visible}
-.mta-basket-panel:not(.open){display:none!important}
-.mta-basket-panel.open{display:block!important}
-</style>
+
+
 <style id="tog-basket-v2-style">
 .tog-basket-trigger{display:inline-flex;align-items:center;gap:7px;border:1px solid #d6a84d;border-radius:22px;background:#08243c;color:#fff;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer}.tog-basket-trigger .mta-basket-count{display:inline-flex;min-width:21px;height:21px;align-items:center;justify-content:center;border-radius:50%;background:#d6a84d;color:#08243c}
 .mta-add-basket,.mta-poly-gift-add,.tea-set-add-basket,.hc-add-basket,.textile-add-basket{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:42px!important;margin:9px 0 0!important;padding:10px 16px!important;border:1px solid #d6a84d!important;border-radius:24px!important;background:#102f50!important;color:#fff!important;font-size:13px!important;font-weight:700!important;cursor:pointer!important}
@@ -4093,45 +4052,7 @@ function addToCart(name){
 </script>
 
 
-<style id="mta-basket-styles">
 
-.mta-add-basket{display:block;width:100%;margin-top:8px;padding:10px 12px;border:1px solid #d6a84d;border-radius:24px;background:#f7f3e9;color:#102f50;font-size:12px;font-weight:700;cursor:pointer}
-.mta-add-basket:hover{background:#efe3c9}
-.mta-basket-fab{position:fixed;right:18px;bottom:18px;z-index:10000;background:#08243c;color:#fff;border:2px solid #d6a84d;border-radius:28px;padding:12px 17px;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 5px 18px #0003;cursor:pointer;flex-shrink:0}.mta-basket-fab:hover{background:#123d60;transform:translateY(-1px)}
-.mta-basket-count{display:inline-flex;min-width:21px;height:21px;align-items:center;justify-content:center;margin-left:6px;border-radius:50%;background:#d6a84d;color:#08243c}
-.mta-basket-panel{display:none;position:fixed;right:16px;top:auto;bottom:82px;width:min(390px,calc(100vw - 32px));max-height:76vh;overflow:auto;z-index:9999;background:#fff;color:#18304a;border:1px solid #d6a84d;border-radius:14px;padding:18px;box-shadow:0 12px 38px #0003}
-.mta-basket-panel.open{display:block}.mta-basket-panel h3{margin:0 0 12px}.mta-basket-item{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #eee;font-size:13px}.mta-basket-actions{display:flex;gap:8px;margin-top:14px}.mta-basket-actions button{flex:1;padding:10px;border:0;border-radius:20px;font-weight:700;cursor:pointer}.mta-basket-checkout{background:#10a85a;color:white}.mta-basket-clear{background:#eee;color:#18304a}
-
-/* Refined display background for the three newly added glass tea sets */
-#tea-coffee .tea-product-image.tea-glass-design{
-  position:relative;
-  overflow:hidden;
-  padding:18px;
-  background:
-    radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.98) 0%,rgba(255,253,247,.94) 34%,rgba(239,226,203,.82) 72%,rgba(224,207,177,.78) 100%),
-    linear-gradient(145deg,#fbf7ee 0%,#e9dcc4 100%);
-  border-bottom:1px solid rgba(190,160,111,.28);
-}
-#tea-coffee .tea-product-image.tea-glass-design img{
-  position:relative;
-  z-index:1;
-  width:100%;
-  height:100%;
-  object-fit:contain;
-  border-radius:7px;
-  filter:drop-shadow(0 9px 10px rgba(66,48,25,.16));
-}
-@media(max-width:600px){
-  #tea-coffee .tea-product-image.tea-glass-design{height:270px;padding:16px}
-}
-/* MTA warm luxury page background */
-body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
-.section{background:linear-gradient(135deg,#f4f0e7 0%,#faf8f3 52%,#eee8dc 100%)}
-#textile{background:linear-gradient(135deg,#f2ede3 0%,#faf7f0 50%,#ece5d8 100%)}
-.categories{background:linear-gradient(90deg,#f2ecdf 0%,#fbf8f1 50%,#f0e9dc 100%);border-bottom:1px solid #e5dccb}
-.about{background:linear-gradient(120deg,#f8f5ee 0%,#eee7da 100%)} .about-copy{max-width:1120px;margin:auto}
-.features{background:linear-gradient(135deg,#f5f0e6 0%,#fbf8f2 55%,#eee7db 100%)}
-</style>
 <style id="mta-mosaic-layout-fix">
 /* Keep each lamp control on its own centered row */
 #mosaic-lamps .mosaic-lamp-info .mosaic-spec-toggle{display:table!important;float:none!important;clear:both!important;margin:4px auto 12px!important;text-align:center}
@@ -4416,22 +4337,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
 </div>
 
 
-<style id="mta-basket-match-language">
-/* Match the basket control's dimensions and finish to the language selector */
-.header .icons #mta-basket-header{
-  padding:7px 10px!important;min-height:34px!important;height:34px!important;
-  border:1px solid #e1d2b7!important;border-radius:18px!important;
-  font-size:13px!important;line-height:18px!important;box-shadow:none!important;
-  margin:0!important;align-self:center!important;
-}
-.header .icons .mta-basket-count{
-  min-width:16px!important;height:16px!important;margin-left:4px!important;
-  font-size:10px!important;line-height:16px!important;
-}
-@media(max-width:520px){
-  .header .icons #mta-basket-header{padding:7px 10px!important;font-size:13px!important}
-}
-</style>
+
 
 <style id="mta-floor-globe-menu-styles">
 #mosaic-lamps .mta-floor-globe-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0}
@@ -6505,35 +6411,8 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 <script src="currency.js"></script>
 
 
-<style id="mta-table-lamps-basket-style">
-/* Keep basket controls available in every mosaic-lamp collection panel. */
-#mosaic-lamps .mosaic-lamp-card .mta-add-basket{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;width:100%;min-height:44px;margin:10px 0 0;padding:11px 18px;border:1px solid #d7ad58;border-radius:24px;background:#102f50;color:#fff;font-size:13px;font-weight:700;cursor:pointer;pointer-events:auto;position:relative;z-index:3}
-#mosaic-lamps .mosaic-lamp-card .mta-add-basket:hover{background:#183f67}
-</style>
-<script id="mta-table-lamps-basket-fix">
-(function(){
- function addButtons(){
-  const root=document.querySelector('#mosaic-lamps');
-  if(!root)return;
-  root.querySelectorAll('.mosaic-lamp-card').forEach(function(card){
-   const info=card.querySelector('.mosaic-lamp-info');
-   if(!info)return;
-   let button=info.querySelector('.mta-add-basket');
-   if(!button){
-    button=document.createElement('button');
-    button.type='button';
-    button.className='mta-add-basket';
-    button.textContent='＋ Add to Basket';
-    button.setAttribute('aria-label','Add '+((card.querySelector('h3')?.textContent||'mosaic lamp').trim())+' to basket');
-    const wa=info.querySelector('a.wa');
-    if(wa)wa.insertAdjacentElement('afterend',button);else info.append(button);
-   }
-   button.classList.remove('mta-table-lamp-add');
-  });
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addButtons,{once:true});else addButtons();
-})();
-</script>
+
+
 
 
 <style id="mta-polyester-gifts-style">
@@ -6645,6 +6524,22 @@ document.addEventListener('click',e=>{const t=e.target&&e.target.nodeType===1?e.
 document.addEventListener('mta:add-to-basket',e=>add(e&&e.detail));
 panel.addEventListener('click',e=>{const t=e.target&&e.target.nodeType===1?e.target:e.target&&e.target.parentElement,b=t&&t.closest('[data-action]');if(!b)return;const i=Number(b.dataset.index);if(!Number.isInteger(i)||!items[i])return;if(b.dataset.action==='minus')items[i].qty=Math.max(1,items[i].qty-1);if(b.dataset.action==='plus')items[i].qty=Math.min(999,items[i].qty+1);if(b.dataset.action==='remove')items.splice(i,1);save();});
 panel.querySelector('.tog-basket-close').addEventListener('click',close);if(head)head.addEventListener('click',e=>{e.preventDefault();panel.classList.contains('is-open')?close():open();});document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+function ensureProductButtons(){
+ document.querySelectorAll('a.wa').forEach(link=>{
+  const card=link.closest('.mosaic-lamp-card,article,.product,.tea-product-card,.mta-mini-card,.mta-poly-gift-card,.textile-cushion-card,.hc-plate-card')||link.parentElement;
+  if(!card||card.querySelector('.mta-add-basket,.mta-poly-gift-add,.tea-set-add-basket,.hc-add-basket,.textile-add-basket,.mta-mini-add,.mta-istanbul-add'))return;
+  if(!card.querySelector('.mta-product-quantity input,input[type=number]')){
+   const wrap=document.createElement('div');wrap.className='mta-product-quantity';wrap.style.cssText='display:flex;align-items:center;gap:8px;margin:9px 0;font-size:12px;font-weight:700;color:#18304a';
+   const label=document.createElement('span');label.textContent='Quantity';const input=document.createElement('input');input.type='number';input.min='1';input.max='999';input.value='1';input.className='mta-product-qty';input.style.cssText='width:56px;padding:6px;border:1px solid #d8cfbf;border-radius:7px';wrap.append(label,input);link.insertAdjacentElement('beforebegin',wrap);
+  }
+  const b=document.createElement('button');b.type='button';b.className='mta-add-basket';b.textContent='＋ Add to Basket';b.setAttribute('aria-label','Add product to basket');link.insertAdjacentElement('afterend',b);
+ });
+ document.querySelectorAll('#mosaic-lamps .mosaic-lamp-card').forEach(card=>{
+  const info=card.querySelector('.mosaic-lamp-info');if(!info||info.querySelector('.mta-add-basket'))return;
+  const b=document.createElement('button');b.type='button';b.className='mta-add-basket';b.textContent='＋ Add to Basket';info.appendChild(b);
+ });
+}
+ensureProductButtons();
 window.TOGBasket={version:2,add,open,close,getItems:()=>items.slice()};render();window.addEventListener('mta:languagechange',render);
 })();
 </script>
@@ -6723,35 +6618,6 @@ window.TOGBasket={version:2,add,open,close,getItems:()=>items.slice()};render();
         '<li><strong>Globe Size Options:</strong> No.2 and No.3</li>' +
         '<li><strong>Price Options:</strong> No.2 — $450; No.3 — $550</li>' +
         '<li><strong>Bulbs:</strong> Not specified as included</li>';
-    });
-  }
-  function addBasketButtons(root){
-    root.querySelectorAll('[data-mosaic-panel="floor-lamps"] .mosaic-lamp-card, [data-mosaic-panel="ceiling-lamps"] .mosaic-lamp-card').forEach(function(card){
-      const info = card.querySelector('.mosaic-lamp-info');
-      if(!info || info.querySelector('.mta-quality-add-basket, .mta-add-basket')) return;
-      const select = card.querySelector('.mta-nine-size, .mta-three-globe-size, .mta-globe-select, .cezve-size-select');
-      const priceNode = card.querySelector('.mta-nine-current-price, .mta-three-globe-price, .mosaic-lamp-price');
-      function selectedPrice(){
-        if(select){
-          const option = select.options[select.selectedIndex];
-          const value = Number(option && option.getAttribute('data-price'));
-          if(Number.isFinite(value) && value > 0) return value;
-        }
-        if(priceNode){
-          const match = (priceNode.textContent || '').match(/[0-9]+(?:\.[0-9]{1,2})?/);
-          if(match) return Number(match[0]);
-        }
-        return null;
-      }
-      if(selectedPrice() === null) return;
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'mta-quality-add-basket mta-add-basket';
-      button.textContent = '＋ Add to Basket';
-      button.style.cssText = 'display:block;width:100%;margin:10px 0;padding:11px 16px;border:1px solid #d7ad58;border-radius:24px;background:#168447;color:#fff;font-size:13px;font-weight:700;cursor:pointer';
-      const wa = info.querySelector('a.wa');
-      if(wa) wa.insertAdjacentElement('afterend', button);
-      else info.appendChild(button);
     });
   }
   function repair(){
