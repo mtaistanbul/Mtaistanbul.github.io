@@ -6626,7 +6626,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     if(window.__togBasketWindowCaptureBound)return;
     window.__togBasketWindowCaptureBound=true;
     window.addEventListener('click',function(event){
-      const button=event.target&&event.target.closest?event.target.closest('button.mta-add-basket'):null;
+      const button=event.target&&event.target.closest?event.target.closest('button.mta-add-basket,button.mta-table-lamp-add,button.mta-quality-add-basket,button.mta-poly-gift-add,button.hc-add-basket'):null;
       if(!button)return;
       event.preventDefault();
       event.stopPropagation();
@@ -6639,7 +6639,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
       const option=select&&select.options[select.selectedIndex];
       let name=productName;
       if(option&&option.value)name+=' — '+option.value;
-      let unitPrice=option&&option.dataset.price?Number(option.dataset.price):NaN;
+      let unitPrice=option&&option.dataset.price?Number(option.dataset.price):Number(card.dataset.price||card.dataset.unitPrice||NaN);
       if(!(Number.isFinite(unitPrice)&&unitPrice>0)){
         const priceNode=card.querySelector('.mosaic-lamp-price,.price,.handbag-price,.tea-price,.mta-three-globe-price,.mta-nine-current-price,.mta-istanbul-total,.mta-mini-total,.textile-price,.hc-plate-total,[data-price]');
         const priceText=priceNode?(priceNode.dataset.price||priceNode.textContent||''):'';
@@ -6652,6 +6652,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
       addBasketItem({name:name,price:price,qty:qty});
     },true);
   }
+  document.addEventListener('mta:add-to-basket',function(event){addBasketItem(event&&event.detail?event.detail:{});});
   const headerBasket=document.getElementById('mta-basket-header');
   const fab=document.createElement('button');
   fab.id='mta-basket-floating';fab.className='mta-basket-fab';fab.type='button';fab.setAttribute('aria-label','Open shopping basket');
