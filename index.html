@@ -6543,6 +6543,31 @@ ensureProductButtons();
 window.TOGBasket={version:2,add,open,close,getItems:()=>items.slice()};render();window.addEventListener('mta:languagechange',render);
 })();
 </script>
+<script id="tog-first-lamp-direct-binding">
+(function(){
+  var button=document.querySelector('#mosaic-lamps .mosaic-lamp-card .mta-add-basket');
+  if(!button || button.dataset.directBasketBound==='1') return;
+  button.dataset.directBasketBound='1';
+  button.addEventListener('click',function(event){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    var api=window.TOGBasket;
+    if(!api || typeof api.add!=='function'){
+      alert('Basket is not ready. Please refresh the page and try again.');
+      return;
+    }
+    var card=button.closest('.mosaic-lamp-card');
+    var size=card.querySelector('.cezve-size-select');
+    var globe=card.querySelector('.mta-globe-select');
+    var option=size && size.options[size.selectedIndex];
+    var price=option && Number(option.dataset.price);
+    var sizeName=option && option.value ? option.value : 'Globe size';
+    var globeName=globe && globe.value ? ' — Globe '+globe.value : '';
+    var name='Multicolor Mosaic Table Lamp — '+sizeName+globeName;
+    api.add({name:name,price:Number.isFinite(price)&&price>0?'$'+price.toFixed(2):'Price on request',qty:1});
+  },true);
+})();
+</script>
 </body>
 </html>
 <style id="mta-poly-gift-lightbox-style">
