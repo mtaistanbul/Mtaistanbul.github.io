@@ -4162,171 +4162,7 @@ body{background:linear-gradient(180deg,#f4f0e7 0%,#f8f5ee 42%,#eee8dc 100%)}
   });
 })();
 </script>
-<script id="mta-basket-functionality">
-(function(){
-  let items=[];try{items=JSON.parse(localStorage.getItem('mta-basket')||'[]')}catch(e){}
-  items=Array.isArray(items)?items.filter(x=>x&&typeof x.name==='string'&&Number(x.qty)>0):[];
-  const cfg=window.MTA_SHIPPING||{currency:'USD',defaultRate:25,expressExtra:15,rates:{}};
-  let selectedCountry='US',selectedMethod='standard';
-  const save=()=>{try{localStorage.setItem('mta-basket',JSON.stringify(items))}catch(e){};render()};
-  document.addEventListener('mta:add-to-basket',function(event){
-    const detail=event.detail||{};
-    if(!detail.name||!detail.price||!Number(detail.qty))return;
-    const found=items.find(x=>x.name===detail.name&&x.price===detail.price);
-    if(found)found.qty+=Number(detail.qty);else items.push({name:detail.name,price:detail.price,qty:Number(detail.qty)});
-    save();panel.classList.add('open');panel.setAttribute('aria-hidden','false');
-  });
-  const fab=document.getElementById('mta-basket-header')||document.createElement('button');
-  fab.className='mta-basket-fab';fab.type='button';fab.setAttribute('aria-label','Open shopping basket');
-  fab.innerHTML='🛒 Basket <span class="mta-basket-count">0</span>';
-  if(!fab.isConnected)document.body.append(fab);
-  const panel=document.createElement('div');panel.className='mta-basket-panel';panel.setAttribute('aria-label','Shopping basket');panel.setAttribute('aria-hidden','true');
-  document.body.append(panel);
-  const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:cfg.currency||'USD'}).format(n);
-  const amount=v=>{const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?n:null};
-  function totals(){
-    let subtotal=0,priced=true;
-    items.forEach(x=>{const v=amount(x.price);if(v===null)priced=false;else subtotal+=v*Number(x.qty)});
-    const base=Object.prototype.hasOwnProperty.call(cfg.rates||{},selectedCountry)?Number(cfg.rates[selectedCountry]):Number(cfg.defaultRate||0);
-    const shipping=base+(selectedMethod==='express'?Number(cfg.expressExtra||15):0);
-    return {subtotal,priced,shipping,total:priced?subtotal+shipping:null};
-  }
-  function closeBasket(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true')}
-  function render(){
-    const totalItems=items.reduce((n,x)=>n+Number(x.qty||0),0);
-    fab.querySelector('.mta-basket-count').textContent=totalItems;
-    panel.innerHTML='<div class="mta-basket-heading"><h3>Shopping Basket</h3><button type="button" class="mta-basket-close" aria-label="Close basket">×</button></div>';
-    const close=panel.querySelector('.mta-basket-close');close.style.cssText='border:0;background:transparent;font-size:25px;line-height:1;color:#18304a;cursor:pointer;padding:0 4px';
-    panel.querySelector('.mta-basket-heading').style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px';
-    close.addEventListener('click',closeBasket);
-    if(!items.length){
-      panel.insertAdjacentHTML('beforeend','<p>Your basket is empty.</p>');
-    } else {
-      items.forEach(x=>{const row=document.createElement('div');row.className='mta-basket-item';const name=document.createElement('span');name.textContent=x.name+' × '+x.qty;const price=document.createElement('strong');const unit=amount(x.price);price.textContent=unit===null?(x.price||'Price on request'):money(unit)+' each · '+money(unit*Number(x.qty));row.append(name,price);panel.append(row)});
-      panel.insertAdjacentHTML('beforeend',
-        '<div class="mta-basket-shipping" style="margin-top:14px;padding:13px;background:#faf8f2;border:1px solid #e8dfd2;border-radius:11px">'+
-        '<strong style="display:block;margin-bottom:10px;color:#08243c">Shipping Options</strong>'+
-        '<label style="display:block;font-size:12px;margin:8px 0 5px">Delivery country</label>'+
-        '<select class="mta-shipping-country" style="width:100%;padding:10px;border:1px solid #ddd3c3;border-radius:8px;background:#fff">'+
-        '<option value="US">United States</option><option value="CA">Canada</option><option value="GB">United Kingdom</option><option value="DE">Germany</option><option value="FR">France</option><option value="NL">Netherlands</option><option value="IT">Italy</option><option value="ES">Spain</option><option value="AU">Australia</option><option value="TR">Türkiye</option><option value="OTHER">Other country</option></select>'+
-        '<label style="display:block;font-size:12px;margin:10px 0 5px">Delivery speed</label>'+
-        '<select class="mta-shipping-method" style="width:100%;padding:10px;border:1px solid #ddd3c3;border-radius:8px;background:#fff"><option value="standard">Standard Shipping</option><option value="express">Express Shipping</option></select>'+
-        '<div class="mta-basket-totals" style="margin-top:12px;padding-top:10px;border-top:1px solid #e5dccb;font-size:13px;line-height:1.9"></div>'+
-        '<p style="font-size:11px;line-height:1.45;color:#77818c;margin:8px 0 0">Shipping is an estimate. Final postage is confirmed according to parcel weight and dimensions. Rates can be edited in shipping-config.js.</p></div>');
-      const country=panel.querySelector('.mta-shipping-country'),method=panel.querySelector('.mta-shipping-method');
-      country.value=selectedCountry;method.value=selectedMethod;
-      const updateTotals=()=>{selectedCountry=country.value;selectedMethod=method.value;const t=totals(),box=panel.querySelector('.mta-basket-totals');box.innerHTML='<div style="display:flex;justify-content:space-between"><span>Products subtotal</span><strong>'+(t.priced?money(t.subtotal):'To be confirmed')+'</strong></div><div style="display:flex;justify-content:space-between"><span>Estimated shipping</span><strong>'+money(t.shipping)+'</strong></div><div style="display:flex;justify-content:space-between;border-top:1px solid #ddd3c3;margin-top:5px;padding-top:6px;font-size:15px;color:#08243c"><strong>Total</strong><strong>'+(t.total===null?'To be confirmed':money(t.total))+'</strong></div>'};
-      country.addEventListener('change',updateTotals);method.addEventListener('change',updateTotals);updateTotals();
-    }
-    const actions=document.createElement('div');actions.className='mta-basket-actions';
-    const checkout=document.createElement('button');checkout.className='mta-basket-checkout';checkout.textContent='Continue to Checkout';checkout.disabled=!items.length;checkout.onclick=()=>{window.location.href='checkout.html'};
-    const order=document.createElement('button');order.className='mta-basket-checkout';order.textContent='Order on WhatsApp';order.disabled=!items.length;
-    order.onclick=()=>{const t=totals();const lines=items.map((x,i)=>{const unit=amount(x.price);const line=unit===null?'To be confirmed':money(unit*Number(x.qty));return (i+1)+'. '+x.name+'\n   Unit price: '+(unit===null?(x.price||'To be confirmed'):money(unit))+'\n   Quantity: '+x.qty+'\n   Line total: '+line;});const msg='Hello Turk Oriental Gifts, I would like to place an order:\n\n'+lines.join('\n\n')+'\n\nDelivery country: '+selectedCountry+'\nShipping method: '+(selectedMethod==='express'?'Express':'Standard')+'\nProducts subtotal: '+(t.priced?money(t.subtotal):'To be confirmed')+'\nEstimated shipping: '+money(t.shipping)+'\nEstimated total: '+(t.total===null?'To be confirmed':money(t.total))+'\n\nPlease confirm final shipping cost, availability and payment details.';window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg),'_blank','noopener')};
-    const clear=document.createElement('button');clear.className='mta-basket-clear';clear.textContent='Clear Basket';clear.onclick=()=>{items=[];save();closeBasket()};
-    actions.append(checkout,order,clear);panel.append(actions);
-  }
-  function toggleBasket(){const open=!panel.classList.contains('open');panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',String(!open))}
-  fab.addEventListener('click',toggleBasket);
-  document.querySelectorAll('a.wa').forEach(link=>{
-    const card=link.closest('article')||link.closest('.product')||link.closest('.mosaic-lamp-card')||link.parentElement;
-    if(!card||card.querySelector('.mta-add-basket'))return;
-    const name=(card.querySelector('h3')||card.querySelector('h2'))?.textContent.trim()||'Turk Oriental Gifts product';
-    const priceElement=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price')||card.querySelector('strong');
-    const initialPriceText=priceElement?.textContent.trim()||'Price on request';
-    if(priceElement && !priceElement.dataset.mtaUnitPrice)priceElement.dataset.mtaUnitPrice=initialPriceText;
-    const selector=card.querySelector('.cezve-size-select');
-    const globeSelector=card.querySelector('.mta-globe-select');
-    const threeGlobeSelector=card.querySelector('.mta-three-globe-size');
 
-    const quantity=document.createElement('div');
-    quantity.className='mta-product-quantity';
-    quantity.style.cssText='display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:10px 0 8px;font-size:12px;color:#18304a;font-weight:700';
-    const quantityLabel=document.createElement('span');quantityLabel.textContent='Quantity';
-    const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Decrease quantity');
-    const qty=document.createElement('input');qty.type='number';qty.min='1';qty.step='1';qty.value='1';qty.inputMode='numeric';qty.setAttribute('aria-label','Product quantity');
-    const plus=document.createElement('button');plus.type='button';plus.textContent='+ ';plus.setAttribute('aria-label','Increase quantity');
-    [minus,plus].forEach(b=>b.style.cssText='width:30px;height:30px;border:1px solid #d6a84d;border-radius:50%;background:#f7f3e9;color:#102f50;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0');
-    qty.style.cssText='width:48px;height:30px;text-align:center;border:1px solid #d8cfbf;border-radius:7px;background:#fff;color:#18304a;font-size:13px;font-weight:700;padding:2px';
-    const readQty=()=>{const n=Math.floor(Number(qty.value));return Number.isFinite(n)&&n>0?Math.min(n,999):1};
-    const normalizeQty=()=>{qty.value=String(readQty())};
-    minus.addEventListener('click',()=>{qty.value=String(Math.max(1,readQty()-1))});
-    plus.addEventListener('click',()=>{qty.value=String(Math.min(999,readQty()+1))});
-    qty.addEventListener('change',normalizeQty);
-    quantity.append(quantityLabel,minus,qty,plus);
-    link.insertAdjacentElement('beforebegin',quantity);
-
-    function selectedDetails(){
-      let productName=name;
-      let productPrice=priceElement?.dataset.mtaUnitPrice||initialPriceText;
-      if(selector){
-        const option=selector.options[selector.selectedIndex];
-        const amount=Number(option?.dataset.price);
-        const unit=selector.dataset.unit||'Persons';
-        productName+=' — '+(option?.value||'')+' '+unit;
-        if(Number.isFinite(amount)&&amount>0)productPrice='$'+amount.toFixed(2).replace(/\.00$/,'');
-      }
-      if(globeSelector && globeSelector.value) productName+=' — Globe '+globeSelector.value;
-      if(threeGlobeSelector){
-        const option=threeGlobeSelector.options[threeGlobeSelector.selectedIndex];
-        if(option){
-          productName+=' — '+(option.value||option.textContent.trim());
-          const amount=Number(option.getAttribute('data-price'));
-          if(Number.isFinite(amount)&&amount>0)productPrice='$'+amount.toFixed(2).replace(/\.00$/,'');
-        }
-      }
-      return {name:productName,price:productPrice};
-    }
-    function updateDisplayedTotal(){
-      if(!priceElement)return;
-      const details=selectedDetails();
-      const unitAmount=parseFloat(String(details.price).replace(/[^0-9.]/g,''));
-      if(Number.isFinite(unitAmount)){
-        const count=readQty();
-        const total=(unitAmount*count).toFixed(2).replace(/\.00$/,'');
-        priceElement.textContent='Total: $'+total+(count>1?' ('+count+' pcs)':'');
-      } else {
-        priceElement.textContent=details.price;
-      }
-    }
-    function syncVariant(){
-      const details=selectedDetails();
-      updateDisplayedTotal();
-      if(selector||threeGlobeSelector){
-        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello Turk Oriental Gifts, I would like to order: '+details.name+' | Unit price: '+details.price+' | Quantity: '+readQty());
-      } else if(globeSelector){
-        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello Turk Oriental Gifts, I would like to order: '+details.name+' | Quantity: '+readQty()+' | Please confirm price.');
-      }
-    }
-    if(selector){selector.addEventListener('change',syncVariant);syncVariant();}
-    if(globeSelector){globeSelector.addEventListener('change',syncVariant);syncVariant();}
-    if(threeGlobeSelector){threeGlobeSelector.addEventListener('change',syncVariant);syncVariant();}
-    qty.addEventListener('change',()=>{normalizeQty();syncVariant()});
-    minus.addEventListener('click',syncVariant);
-    plus.addEventListener('click',syncVariant);
-    syncVariant();
-    link.addEventListener('click',()=>{
-      const details=selectedDetails();
-      const message='Hello Turk Oriental Gifts, I would like to order:\nProduct: '+details.name+'\nPrice: '+details.price+'\nQuantity: '+readQty()+'\nEstimated product total: '+(function(){const n=parseFloat(String(details.price).replace(/[^0-9.]/g,''));return Number.isFinite(n)?'$'+(n*readQty()).toFixed(2):'To be confirmed'})();
-      link.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
-    });
-    const btn=document.createElement('button');btn.type='button';btn.className='mta-add-basket';btn.textContent='＋ Add to Basket';
-    btn.addEventListener('click',()=>{
-      normalizeQty();
-      const details=selectedDetails(),count=readQty();
-      const found=items.find(x=>x.name===details.name&&x.price===details.price);
-      if(found)found.qty+=count;else items.push({name:details.name,price:details.price,qty:count});
-      save();panel.classList.add('open');panel.setAttribute('aria-hidden','false');
-    });
-    link.insertAdjacentElement('afterend',btn);
-  });
-  render();
-  window.addEventListener('mta:languagechange',function(){
-    render();
-    if(window.mtaTranslateTree) window.mtaTranslateTree(panel);
-    if(window.mtaTranslateTree) window.mtaTranslateTree(fab);
-  });
-})();
-</script>
 
 
 <style id="mta-image-protection">
@@ -6738,6 +6574,171 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   }
   window.addEventListener('mta:languagechange',apply);
   apply();
+})();
+</script>
+<script id="mta-basket-functionality">
+(function(){
+  let items=[];try{items=JSON.parse(localStorage.getItem('mta-basket')||'[]')}catch(e){}
+  items=Array.isArray(items)?items.filter(x=>x&&typeof x.name==='string'&&Number(x.qty)>0):[];
+  const cfg=window.MTA_SHIPPING||{currency:'USD',defaultRate:25,expressExtra:15,rates:{}};
+  let selectedCountry='US',selectedMethod='standard';
+  const save=()=>{try{localStorage.setItem('mta-basket',JSON.stringify(items))}catch(e){};render()};
+  document.addEventListener('mta:add-to-basket',function(event){
+    const detail=event.detail||{};
+    if(!detail.name||!detail.price||!Number(detail.qty))return;
+    const found=items.find(x=>x.name===detail.name&&x.price===detail.price);
+    if(found)found.qty+=Number(detail.qty);else items.push({name:detail.name,price:detail.price,qty:Number(detail.qty)});
+    save();panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+  });
+  const fab=document.getElementById('mta-basket-header')||document.createElement('button');
+  fab.className='mta-basket-fab';fab.type='button';fab.setAttribute('aria-label','Open shopping basket');
+  fab.innerHTML='🛒 Basket <span class="mta-basket-count">0</span>';
+  if(!fab.isConnected)document.body.append(fab);
+  const panel=document.createElement('div');panel.className='mta-basket-panel';panel.setAttribute('aria-label','Shopping basket');panel.setAttribute('aria-hidden','true');
+  document.body.append(panel);
+  const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:cfg.currency||'USD'}).format(n);
+  const amount=v=>{const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?n:null};
+  function totals(){
+    let subtotal=0,priced=true;
+    items.forEach(x=>{const v=amount(x.price);if(v===null)priced=false;else subtotal+=v*Number(x.qty)});
+    const base=Object.prototype.hasOwnProperty.call(cfg.rates||{},selectedCountry)?Number(cfg.rates[selectedCountry]):Number(cfg.defaultRate||0);
+    const shipping=base+(selectedMethod==='express'?Number(cfg.expressExtra||15):0);
+    return {subtotal,priced,shipping,total:priced?subtotal+shipping:null};
+  }
+  function closeBasket(){panel.classList.remove('open');panel.setAttribute('aria-hidden','true')}
+  function render(){
+    const totalItems=items.reduce((n,x)=>n+Number(x.qty||0),0);
+    fab.querySelector('.mta-basket-count').textContent=totalItems;
+    panel.innerHTML='<div class="mta-basket-heading"><h3>Shopping Basket</h3><button type="button" class="mta-basket-close" aria-label="Close basket">×</button></div>';
+    const close=panel.querySelector('.mta-basket-close');close.style.cssText='border:0;background:transparent;font-size:25px;line-height:1;color:#18304a;cursor:pointer;padding:0 4px';
+    panel.querySelector('.mta-basket-heading').style.cssText='display:flex;align-items:center;justify-content:space-between;gap:12px';
+    close.addEventListener('click',closeBasket);
+    if(!items.length){
+      panel.insertAdjacentHTML('beforeend','<p>Your basket is empty.</p>');
+    } else {
+      items.forEach(x=>{const row=document.createElement('div');row.className='mta-basket-item';const name=document.createElement('span');name.textContent=x.name+' × '+x.qty;const price=document.createElement('strong');const unit=amount(x.price);price.textContent=unit===null?(x.price||'Price on request'):money(unit)+' each · '+money(unit*Number(x.qty));row.append(name,price);panel.append(row)});
+      panel.insertAdjacentHTML('beforeend',
+        '<div class="mta-basket-shipping" style="margin-top:14px;padding:13px;background:#faf8f2;border:1px solid #e8dfd2;border-radius:11px">'+
+        '<strong style="display:block;margin-bottom:10px;color:#08243c">Shipping Options</strong>'+
+        '<label style="display:block;font-size:12px;margin:8px 0 5px">Delivery country</label>'+
+        '<select class="mta-shipping-country" style="width:100%;padding:10px;border:1px solid #ddd3c3;border-radius:8px;background:#fff">'+
+        '<option value="US">United States</option><option value="CA">Canada</option><option value="GB">United Kingdom</option><option value="DE">Germany</option><option value="FR">France</option><option value="NL">Netherlands</option><option value="IT">Italy</option><option value="ES">Spain</option><option value="AU">Australia</option><option value="TR">Türkiye</option><option value="OTHER">Other country</option></select>'+
+        '<label style="display:block;font-size:12px;margin:10px 0 5px">Delivery speed</label>'+
+        '<select class="mta-shipping-method" style="width:100%;padding:10px;border:1px solid #ddd3c3;border-radius:8px;background:#fff"><option value="standard">Standard Shipping</option><option value="express">Express Shipping</option></select>'+
+        '<div class="mta-basket-totals" style="margin-top:12px;padding-top:10px;border-top:1px solid #e5dccb;font-size:13px;line-height:1.9"></div>'+
+        '<p style="font-size:11px;line-height:1.45;color:#77818c;margin:8px 0 0">Shipping is an estimate. Final postage is confirmed according to parcel weight and dimensions. Rates can be edited in shipping-config.js.</p></div>');
+      const country=panel.querySelector('.mta-shipping-country'),method=panel.querySelector('.mta-shipping-method');
+      country.value=selectedCountry;method.value=selectedMethod;
+      const updateTotals=()=>{selectedCountry=country.value;selectedMethod=method.value;const t=totals(),box=panel.querySelector('.mta-basket-totals');box.innerHTML='<div style="display:flex;justify-content:space-between"><span>Products subtotal</span><strong>'+(t.priced?money(t.subtotal):'To be confirmed')+'</strong></div><div style="display:flex;justify-content:space-between"><span>Estimated shipping</span><strong>'+money(t.shipping)+'</strong></div><div style="display:flex;justify-content:space-between;border-top:1px solid #ddd3c3;margin-top:5px;padding-top:6px;font-size:15px;color:#08243c"><strong>Total</strong><strong>'+(t.total===null?'To be confirmed':money(t.total))+'</strong></div>'};
+      country.addEventListener('change',updateTotals);method.addEventListener('change',updateTotals);updateTotals();
+    }
+    const actions=document.createElement('div');actions.className='mta-basket-actions';
+    const checkout=document.createElement('button');checkout.className='mta-basket-checkout';checkout.textContent='Continue to Checkout';checkout.disabled=!items.length;checkout.onclick=()=>{window.location.href='checkout.html'};
+    const order=document.createElement('button');order.className='mta-basket-checkout';order.textContent='Order on WhatsApp';order.disabled=!items.length;
+    order.onclick=()=>{const t=totals();const lines=items.map((x,i)=>{const unit=amount(x.price);const line=unit===null?'To be confirmed':money(unit*Number(x.qty));return (i+1)+'. '+x.name+'\n   Unit price: '+(unit===null?(x.price||'To be confirmed'):money(unit))+'\n   Quantity: '+x.qty+'\n   Line total: '+line;});const msg='Hello Turk Oriental Gifts, I would like to place an order:\n\n'+lines.join('\n\n')+'\n\nDelivery country: '+selectedCountry+'\nShipping method: '+(selectedMethod==='express'?'Express':'Standard')+'\nProducts subtotal: '+(t.priced?money(t.subtotal):'To be confirmed')+'\nEstimated shipping: '+money(t.shipping)+'\nEstimated total: '+(t.total===null?'To be confirmed':money(t.total))+'\n\nPlease confirm final shipping cost, availability and payment details.';window.open('https://wa.me/905344921008?text='+encodeURIComponent(msg),'_blank','noopener')};
+    const clear=document.createElement('button');clear.className='mta-basket-clear';clear.textContent='Clear Basket';clear.onclick=()=>{items=[];save();closeBasket()};
+    actions.append(checkout,order,clear);panel.append(actions);
+  }
+  function toggleBasket(){const open=!panel.classList.contains('open');panel.classList.toggle('open',open);panel.setAttribute('aria-hidden',String(!open))}
+  fab.addEventListener('click',toggleBasket);
+  document.querySelectorAll('a.wa').forEach(link=>{
+    const card=link.closest('article')||link.closest('.product')||link.closest('.mosaic-lamp-card')||link.parentElement;
+    if(!card||card.querySelector('.mta-add-basket'))return;
+    const name=(card.querySelector('h3')||card.querySelector('h2'))?.textContent.trim()||'Turk Oriental Gifts product';
+    const priceElement=card.querySelector('.price,.handbag-price,.tea-price,.mta-three-globe-price')||card.querySelector('strong');
+    const initialPriceText=priceElement?.textContent.trim()||'Price on request';
+    if(priceElement && !priceElement.dataset.mtaUnitPrice)priceElement.dataset.mtaUnitPrice=initialPriceText;
+    const selector=card.querySelector('.cezve-size-select');
+    const globeSelector=card.querySelector('.mta-globe-select');
+    const threeGlobeSelector=card.querySelector('.mta-three-globe-size');
+
+    const quantity=document.createElement('div');
+    quantity.className='mta-product-quantity';
+    quantity.style.cssText='display:flex;align-items:center;justify-content:flex-start;gap:9px;margin:10px 0 8px;font-size:12px;color:#18304a;font-weight:700';
+    const quantityLabel=document.createElement('span');quantityLabel.textContent='Quantity';
+    const minus=document.createElement('button');minus.type='button';minus.textContent='−';minus.setAttribute('aria-label','Decrease quantity');
+    const qty=document.createElement('input');qty.type='number';qty.min='1';qty.step='1';qty.value='1';qty.inputMode='numeric';qty.setAttribute('aria-label','Product quantity');
+    const plus=document.createElement('button');plus.type='button';plus.textContent='+ ';plus.setAttribute('aria-label','Increase quantity');
+    [minus,plus].forEach(b=>b.style.cssText='width:30px;height:30px;border:1px solid #d6a84d;border-radius:50%;background:#f7f3e9;color:#102f50;font-size:18px;font-weight:700;line-height:1;cursor:pointer;padding:0');
+    qty.style.cssText='width:48px;height:30px;text-align:center;border:1px solid #d8cfbf;border-radius:7px;background:#fff;color:#18304a;font-size:13px;font-weight:700;padding:2px';
+    const readQty=()=>{const n=Math.floor(Number(qty.value));return Number.isFinite(n)&&n>0?Math.min(n,999):1};
+    const normalizeQty=()=>{qty.value=String(readQty())};
+    minus.addEventListener('click',()=>{qty.value=String(Math.max(1,readQty()-1))});
+    plus.addEventListener('click',()=>{qty.value=String(Math.min(999,readQty()+1))});
+    qty.addEventListener('change',normalizeQty);
+    quantity.append(quantityLabel,minus,qty,plus);
+    link.insertAdjacentElement('beforebegin',quantity);
+
+    function selectedDetails(){
+      let productName=name;
+      let productPrice=priceElement?.dataset.mtaUnitPrice||initialPriceText;
+      if(selector){
+        const option=selector.options[selector.selectedIndex];
+        const amount=Number(option?.dataset.price);
+        const unit=selector.dataset.unit||'Persons';
+        productName+=' — '+(option?.value||'')+' '+unit;
+        if(Number.isFinite(amount)&&amount>0)productPrice='$'+amount.toFixed(2).replace(/\.00$/,'');
+      }
+      if(globeSelector && globeSelector.value) productName+=' — Globe '+globeSelector.value;
+      if(threeGlobeSelector){
+        const option=threeGlobeSelector.options[threeGlobeSelector.selectedIndex];
+        if(option){
+          productName+=' — '+(option.value||option.textContent.trim());
+          const amount=Number(option.getAttribute('data-price'));
+          if(Number.isFinite(amount)&&amount>0)productPrice='$'+amount.toFixed(2).replace(/\.00$/,'');
+        }
+      }
+      return {name:productName,price:productPrice};
+    }
+    function updateDisplayedTotal(){
+      if(!priceElement)return;
+      const details=selectedDetails();
+      const unitAmount=parseFloat(String(details.price).replace(/[^0-9.]/g,''));
+      if(Number.isFinite(unitAmount)){
+        const count=readQty();
+        const total=(unitAmount*count).toFixed(2).replace(/\.00$/,'');
+        priceElement.textContent='Total: $'+total+(count>1?' ('+count+' pcs)':'');
+      } else {
+        priceElement.textContent=details.price;
+      }
+    }
+    function syncVariant(){
+      const details=selectedDetails();
+      updateDisplayedTotal();
+      if(selector||threeGlobeSelector){
+        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello Turk Oriental Gifts, I would like to order: '+details.name+' | Unit price: '+details.price+' | Quantity: '+readQty());
+      } else if(globeSelector){
+        link.href='https://wa.me/905344921008?text='+encodeURIComponent('Hello Turk Oriental Gifts, I would like to order: '+details.name+' | Quantity: '+readQty()+' | Please confirm price.');
+      }
+    }
+    if(selector){selector.addEventListener('change',syncVariant);syncVariant();}
+    if(globeSelector){globeSelector.addEventListener('change',syncVariant);syncVariant();}
+    if(threeGlobeSelector){threeGlobeSelector.addEventListener('change',syncVariant);syncVariant();}
+    qty.addEventListener('change',()=>{normalizeQty();syncVariant()});
+    minus.addEventListener('click',syncVariant);
+    plus.addEventListener('click',syncVariant);
+    syncVariant();
+    link.addEventListener('click',()=>{
+      const details=selectedDetails();
+      const message='Hello Turk Oriental Gifts, I would like to order:\nProduct: '+details.name+'\nPrice: '+details.price+'\nQuantity: '+readQty()+'\nEstimated product total: '+(function(){const n=parseFloat(String(details.price).replace(/[^0-9.]/g,''));return Number.isFinite(n)?'$'+(n*readQty()).toFixed(2):'To be confirmed'})();
+      link.href='https://wa.me/905344921008?text='+encodeURIComponent(message);
+    });
+    const btn=document.createElement('button');btn.type='button';btn.className='mta-add-basket';btn.textContent='＋ Add to Basket';
+    btn.addEventListener('click',()=>{
+      normalizeQty();
+      const details=selectedDetails(),count=readQty();
+      const found=items.find(x=>x.name===details.name&&x.price===details.price);
+      if(found)found.qty+=count;else items.push({name:details.name,price:details.price,qty:count});
+      save();panel.classList.add('open');panel.setAttribute('aria-hidden','false');
+    });
+    link.insertAdjacentElement('afterend',btn);
+  });
+  render();
+  window.addEventListener('mta:languagechange',function(){
+    render();
+    if(window.mtaTranslateTree) window.mtaTranslateTree(panel);
+    if(window.mtaTranslateTree) window.mtaTranslateTree(fab);
+  });
 })();
 </script>
 </body>
