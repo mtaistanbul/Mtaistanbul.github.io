@@ -6608,7 +6608,17 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   const cfg=window.MTA_SHIPPING||{currency:'USD',defaultRate:25,expressExtra:15,rates:{}};
   let selectedCountry='US',selectedMethod='standard';
   try{selectedCountry=localStorage.getItem('mta-shipping-country')||'US';selectedMethod=localStorage.getItem('mta-shipping-method')||'standard'}catch(e){}
+  let panel=null;
   const save=()=>{try{localStorage.setItem('mta-basket',JSON.stringify(items));localStorage.setItem('mta-shipping-country',selectedCountry);localStorage.setItem('mta-shipping-method',selectedMethod)}catch(e){};render()};
+  function addBasketItem(detail){
+    detail=detail||{};
+    if(!detail.name||!detail.price||!Number(detail.qty)||!panel)return;
+    const found=items.find(x=>x.name===detail.name&&x.price===detail.price);
+    if(found)found.qty+=Number(detail.qty);else items.push({name:detail.name,price:detail.price,qty:Number(detail.qty)});
+    save();
+    panel.classList.add('open');
+    panel.setAttribute('aria-hidden','false');
+  }
   // One delegated handler covers pre-existing product buttons across all collections.
   // Older product cards rendered their own Add to Basket button, so the link enhancer
   // below skipped them and never attached a click handler.
@@ -6640,15 +6650,9 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
     const price=Number.isFinite(unitPrice)&&unitPrice>0?'$'+unitPrice.toFixed(2):'Price on request';
     const qtyInput=card.querySelector('.textile-qty,.hc-qty,.hc-quantity,.mta-istanbul-qty,.mta-mini-qty,.mta-product-quantity input,.mta-product-qty,input[type="number"]');
     const qty=Math.max(1,Math.min(999,Math.floor(Number(qtyInput&&qtyInput.value)||1)));
-    document.dispatchEvent(new CustomEvent('mta:add-to-basket',{detail:{name:name,price:price,qty:qty}}));
+    addBasketItem({name:name,price:price,qty:qty});
   },true);
-  document.addEventListener('mta:add-to-basket',function(event){
-    const detail=event.detail||{};
-    if(!detail.name||!detail.price||!Number(detail.qty))return;
-    const found=items.find(x=>x.name===detail.name&&x.price===detail.price);
-    if(found)found.qty+=Number(detail.qty);else items.push({name:detail.name,price:detail.price,qty:Number(detail.qty)});
-    save();panel.classList.add('open');panel.setAttribute('aria-hidden','false');
-  });
+  document.addEventListener('mta:add-to-basket',function(event){addBasketItem(event.detail)});
   const headerBasket=document.getElementById('mta-basket-header');
   const fab=document.createElement('button');
   fab.id='mta-basket-floating';fab.className='mta-basket-fab';fab.type='button';fab.setAttribute('aria-label','Open shopping basket');
@@ -6656,7 +6660,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
   fab.style.cssText='position:fixed!important;right:18px!important;bottom:18px!important;top:auto!important;left:auto!important;z-index:100000!important;display:inline-flex!important;align-items:center!important;visibility:visible!important;opacity:1!important;background:#08243c!important;color:#fff!important;border:2px solid #d6a84d!important;border-radius:28px!important;padding:12px 17px!important;font-size:13px!important;font-weight:700!important;white-space:nowrap!important;box-shadow:0 5px 18px #0003!important;cursor:pointer!important;';
   document.body.append(fab);
   if(headerBasket){headerBasket.type='button';headerBasket.setAttribute('aria-label','Open shopping basket');headerBasket.style.cursor='pointer';}
-  const panel=document.createElement('div');panel.className='mta-basket-panel';panel.setAttribute('aria-label','Shopping basket');panel.setAttribute('aria-hidden','true');
+  panel=document.createElement('div');panel.className='mta-basket-panel';panel.setAttribute('aria-label','Shopping basket');panel.setAttribute('aria-hidden','true');
   document.body.append(panel);
   const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:cfg.currency||'USD'}).format(n);
   const amount=v=>{const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?n:null};
