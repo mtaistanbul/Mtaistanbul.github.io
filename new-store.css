@@ -161,3 +161,16 @@ html[dir="rtl"] .field{text-align:right}
  .site-header .header-tools .header-icon{width:29px;height:29px}
  .site-header .header-tools #mta-fx-toggle{padding:7px 9px!important;font-size:9px!important}
 }
+
+/* Turkish Art Time hero artwork */
+.hero{
+  background-image:linear-gradient(90deg,rgba(20,35,43,.38),rgba(20,35,43,.18)),url("tog-hero-q26.webp");
+  background-size:cover;
+  background-position:center 48%;
+  color:#fffaf0;
+}
+.hero .eyebrow{background:rgba(255,250,240,.9);color:#765522}
+.hero h1{color:#fffaf0;text-shadow:0 2px 14px rgba(0,0,0,.35)}
+.hero p{color:#fffaf0;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.hero .primary{background:#173348;border-color:#d4b675}
+@media(max-width:760px){.hero{background-position:center;background-image:linear-gradient(90deg,rgba(20,35,43,.48),rgba(20,35,43,.28)),url("tog-hero-q26.webp")}}
