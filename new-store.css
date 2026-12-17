@@ -76,3 +76,15 @@ body{background:radial-gradient(ellipse at 50% 0%,#fffaf0 0,#f5efe3 65%);color:v
  .product-info .btn{font-size:9px;padding:11px 5px;letter-spacing:.45px}
  .details-toggle{font-size:9px}.checkout-card{padding:19px}
 }
+
+/* Language switcher */
+.language-switch{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.language-switch button{border:1px solid #cdb88f;background:#fffdf8;color:#173348;border-radius:2px;padding:8px 9px;font:700 10px Arial;letter-spacing:.5px;cursor:pointer}
+.language-switch button.active,.language-switch button:hover{background:#173348;color:#fff4dc;border-color:#173348}
+html[dir="rtl"] .hero,html[dir="rtl"] .section-heading,html[dir="rtl"] .footer{text-align:center}
+html[dir="rtl"] .product-description{border-left:0;border-right:2px solid #c4a36a}
+html[dir="rtl"] .cart-drawer{right:auto;left:0;transform:translateX(-105%);border-left:0;border-right:3px solid #b58a42}
+html[dir="rtl"] .cart-drawer.open{transform:translateX(0)}
+html[dir="rtl"] .drawer-head,html[dir="rtl"] .cart-line,html[dir="rtl"] .cart-total,html[dir="rtl"] .order-row{direction:rtl}
+html[dir="rtl"] .field{text-align:right}
+@media(max-width:760px){.language-switch{margin-inline:auto}.language-switch button{padding:7px 10px}}
