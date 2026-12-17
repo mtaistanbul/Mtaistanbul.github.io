@@ -20,3 +20,24 @@ document.addEventListener("DOMContentLoaded",()=>{renderProducts();updateCartBad
 // Live product search
  document.addEventListener("input",e=>{if(e.target && e.target.id==="store-search-input"){const q=e.target.value.trim().toLocaleLowerCase();document.querySelectorAll(".product-card").forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q)});document.querySelectorAll(".product-section").forEach(section=>{section.hidden=!!q&&!section.querySelector(".product-card:not([hidden])")});}});
  document.addEventListener("click",e=>{if(e.target.closest("#search-toggle")){const bar=document.getElementById("store-search");bar.hidden=!bar.hidden;if(!bar.hidden)document.getElementById("store-search-input").focus();}if(e.target.closest("#search-close")){document.getElementById("store-search").hidden=true;document.getElementById("store-search-input").value="";document.querySelectorAll(".product-card,.product-section").forEach(x=>x.hidden=false);}if(e.target.closest("#currency-open")){const t=document.getElementById("mta-fx-toggle");if(t)t.click();}});
+
+/* Site-wide image zoom lightbox */
+(function(){
+ if(document.getElementById("tog-image-zoom")) return;
+ const style=document.createElement("style");
+ style.textContent='.tog-zoomable{cursor:zoom-in}#tog-image-zoom{position:fixed;inset:0;z-index:99999;background:rgba(12,18,22,.94);display:none;align-items:center;justify-content:center;padding:22px;cursor:zoom-out}#tog-image-zoom.open{display:flex}#tog-image-zoom img{max-width:min(96vw,1500px);max-height:92dvh;width:auto;height:auto;object-fit:contain;background:#fff;border:1px solid #c6a66b;box-shadow:0 18px 60px #0008;cursor:default}#tog-image-zoom button{position:absolute;border:1px solid #d9c28f;background:#fffdf8;color:#173348;width:42px;height:42px;border-radius:50%;font:28px Arial;cursor:pointer;display:grid;place-items:center}#tog-image-zoom .tog-zoom-close{top:16px;right:16px}#tog-image-zoom .tog-zoom-prev{left:16px;top:50%;transform:translateY(-50%)}#tog-image-zoom .tog-zoom-next{right:16px;top:50%;transform:translateY(-50%)}@media(max-width:600px){#tog-image-zoom{padding:12px}#tog-image-zoom img{max-width:96vw;max-height:86dvh}#tog-image-zoom .tog-zoom-prev{left:8px}#tog-image-zoom .tog-zoom-next{right:8px}}';
+ document.head.appendChild(style);
+ const overlay=document.createElement("div");
+ overlay.id="tog-image-zoom";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label","Enlarged image");
+ overlay.innerHTML='<button type="button" class="tog-zoom-close" aria-label="Close">×</button><button type="button" class="tog-zoom-prev" aria-label="Previous image">‹</button><img alt=""><button type="button" class="tog-zoom-next" aria-label="Next image">›</button>';
+ document.body.appendChild(overlay);
+ const big=overlay.querySelector("img");let images=[],index=0;
+ function collect(){return [...document.querySelectorAll("img")].filter(im=>im!==big&&!im.closest("#tog-image-zoom")&&im.getClientRects().length&&(im.currentSrc||im.src));}
+ function show(i){images=collect();if(!images.length)return;index=(i+images.length)%images.length;const im=images[index];big.src=im.currentSrc||im.src;big.alt=im.alt||"Product image";overlay.classList.add("open");document.body.style.overflow="hidden";overlay.querySelector(".tog-zoom-prev").style.display=images.length>1?"grid":"none";overlay.querySelector(".tog-zoom-next").style.display=images.length>1?"grid":"none";}
+ function close(){overlay.classList.remove("open");document.body.style.overflow="";}
+ document.addEventListener("click",e=>{const im=e.target.closest("img");if(im&&im!==big&&!im.closest("#tog-image-zoom")&&!im.closest("a,button")&&im.getClientRects().length){images=collect();const i=images.indexOf(im);if(i>=0){e.preventDefault();show(i);}}});
+ overlay.addEventListener("click",e=>{if(e.target===overlay||e.target.closest(".tog-zoom-close"))close();else if(e.target.closest(".tog-zoom-prev"))show(index-1);else if(e.target.closest(".tog-zoom-next"))show(index+1);});
+ document.addEventListener("keydown",e=>{if(!overlay.classList.contains("open"))return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")show(index-1);if(e.key==="ArrowRight")show(index+1);});
+ const mark=()=>document.querySelectorAll("img").forEach(im=>{if(!im.closest("#tog-image-zoom")&&!im.closest("a,button"))im.classList.add("tog-zoomable");});
+ new MutationObserver(mark).observe(document.documentElement,{childList:true,subtree:true});mark();
+})();
