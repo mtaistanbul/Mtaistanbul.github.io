@@ -5,7 +5,7 @@
 </style></head><body>
 <header><div><strong>TURK ORIENTAL GIFTS</strong><div class="muted">STORE CONTROL PANEL</div></div><button id="logout" class="btn ghost hidden">Log out</button></header>
 <main class="wrap">
-<section id="login" class="panel"><h1>Admin sign in</h1><p class="muted">Private store administration. Sign in with the authorized store email account.</p><label>Email</label><input id="email" type="email" autocomplete="username" value="info@turkorientalgifts.com"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" class="btn green">Sign in securely</button><div id="loginStatus" class="status"></div><p class="muted">If you have not created the admin password yet, use the password setup link sent to the store email after the account is provisioned in Supabase Auth.</p></section>
+<section id="login" class="panel"><h1>Admin sign in</h1><p class="muted">Private store administration. Sign in with the authorized store email account.</p><label>Email</label><input id="email" type="email" autocomplete="username" value="info@turkorientalgifts.com"><label>Password</label><input id="password" type="password" autocomplete="current-password"><button id="loginBtn" class="btn green">Sign in securely</button><button id="resetPassword" class="btn ghost" type="button">Send password reset email</button><div id="loginStatus" class="status"></div><p class="muted">If you have not created the admin password yet, use the password setup link sent to the store email after the account is provisioned in Supabase Auth.</p></section>
 <section id="app" class="hidden">
 <div class="row"><div><h1>Store administration</h1><div class="muted">Changes saved here are stored securely in the store database.</div></div><span class="badge">Authorized session</span></div>
 <div class="tabs"><button class="btn tab active" data-tab="products">Products</button><button class="btn tab" data-tab="promotion">Sale & discounts</button></div>
@@ -29,7 +29,7 @@ const KEY='sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa';
 const sb=window.supabase.createClient(URL,KEY);
 const $=id=>document.getElementById(id);
 function status(id,msg,ok=false){const e=$(id);e.textContent=msg;e.className='status '+(ok?'ok':'error')}
-function clearStatus(id){const e=$(id);e.textContent='';e.className='status'}
+function clearStatus(id){const e=$(id);e.textContent='';e.className='status'}\n$('resetPassword').onclick=async()=>{clearStatus('loginStatus');const email=$('email').value.trim();if(!email){status('loginStatus','Enter the authorized store email first.');return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:'https://turkorientalgifts.com/sale-control.html'});if(error){status('loginStatus',error.message);return}status('loginStatus','Password reset email sent. Check the store inbox and follow the secure link.',true)};
 async function checkAdmin(){const {data:{session}}=await sb.auth.getSession();if(!session){$('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').classList.add('hidden');return}
 const {data,isError,error}=await sb.rpc('is_store_admin');if(error||data!==true){await sb.auth.signOut();status('loginStatus','This account is not authorized for store administration.');return}
 $('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');await loadProducts();await loadPromo()}
