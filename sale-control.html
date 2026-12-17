@@ -29,7 +29,8 @@ const KEY='sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa';
 const sb=window.supabase.createClient(URL,KEY);
 const $=id=>document.getElementById(id);
 function status(id,msg,ok=false){const e=$(id);e.textContent=msg;e.className='status '+(ok?'ok':'error')}
-function clearStatus(id){const e=$(id);e.textContent='';e.className='status'}\n$('resetPassword').onclick=async()=>{clearStatus('loginStatus');const email=$('email').value.trim();if(!email){status('loginStatus','Enter the authorized store email first.');return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:'https://turkorientalgifts.com/sale-control.html'});if(error){status('loginStatus',error.message);return}status('loginStatus','Password reset email sent. Check the store inbox and follow the secure link.',true)};
+function clearStatus(id){const e=$(id);e.textContent='';e.className='status'}
+$('resetPassword').onclick=async()=>{clearStatus('loginStatus');const email=$('email').value.trim();if(!email){status('loginStatus','Enter the authorized store email first.');return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:'https://turkorientalgifts.com/sale-control.html'});if(error){status('loginStatus',error.message);return}status('loginStatus','Password reset email sent. Check the store inbox and follow the secure link.',true)};
 async function checkAdmin(){const {data:{session}}=await sb.auth.getSession();if(!session){$('login').classList.remove('hidden');$('app').classList.add('hidden');$('logout').classList.add('hidden');return}
 const {data,isError,error}=await sb.rpc('is_store_admin');if(error||data!==true){await sb.auth.signOut();status('loginStatus','This account is not authorized for store administration.');return}
 $('login').classList.add('hidden');$('app').classList.remove('hidden');$('logout').classList.remove('hidden');await loadProducts();await loadPromo()}
