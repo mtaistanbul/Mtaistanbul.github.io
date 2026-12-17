@@ -208,15 +208,15 @@ html[dir="rtl"] .field{text-align:right}
 }
 
 
-/* FIX: enlarge hero artwork to 75% of the hero width */
+/* FIX: set hero artwork to full width of the hero width */
 .hero{
-  background-size:100% 100%, 75% 100%!important;
+  background-size:100% 100%, 100% 100%!important;
   background-position:center, center!important;
   background-repeat:no-repeat,no-repeat!important;
 }
 @media(max-width:760px){
   .hero{
-    background-size:100% 100%, 75% 100%!important;
+    background-size:100% 100%, 100% 100%!important;
     background-position:center, center!important;
   }
 }
