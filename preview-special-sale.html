@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Special Sale Banner Preview | Turk Oriental Gifts</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{color-scheme:light;--wine:#812b32;--wine-dark:#571b25;--gold:#f2d89a;--cream:#f7f1e6}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--cream);font-family:Georgia,"Times New Roman",serif;color:#34251e;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.preview-note{text-align:center;padding:0 18px;font:14px/1.5 Arial,sans-serif;color:#6d5a4b}
+.sale-bar{width:100%;overflow:hidden;background:linear-gradient(100deg,var(--wine-dark),var(--wine) 48%,var(--wine-dark));border-block:1px solid #d6b66e;box-shadow:0 5px 22px #5b20252b;padding:15px 0;position:relative}
+.sale-track{display:flex;width:max-content;align-items:center;animation:marquee 24s linear infinite}
+.sale-group{display:flex;align-items:center;gap:34px;padding-right:34px;white-space:nowrap;color:var(--gold);font:700 clamp(18px,3vw,28px)/1 Arial,sans-serif;letter-spacing:.11em;text-transform:uppercase}
+.sale-group .special{animation:glow 2s ease-in-out infinite;text-shadow:0 0 5px #ffe9ad,0 0 13px #e8bd65,0 0 25px #d9a84d}
+.sale-group .offer{color:#fff;font-size:.82em;letter-spacing:.16em}
+.sale-group .dot{font-size:20px;color:#fff0c9}
+.sale-bar:hover .sale-track{animation-play-state:paused}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes glow{0%,100%{opacity:.48;text-shadow:0 0 2px #ffe9ad}50%{opacity:1;text-shadow:0 0 7px #fff1c4,0 0 18px #e8bd65,0 0 30px #d9a84d}}
+@media(prefers-reduced-motion:reduce){.sale-track{animation:none;justify-content:center;width:100%}.sale-group:nth-child(2){display:none}.sale-group .special{animation:none;opacity:1}}
+@media(max-width:520px){.sale-bar{padding:13px 0}.sale-track{animation-duration:18s}.sale-group{gap:22px;padding-right:22px}}
+</style>
+</head>
+<body>
+<p class="preview-note">Preview only — this page is separate from the live store. The banner below demonstrates the proposed full-width moving sale strip.</p>
+<div class="sale-bar" role="region" aria-label="Special offers preview">
+  <div class="sale-track">
+    <div class="sale-group"><span class="special">✦ Special Sale ✦</span><span class="offer">Up to 30% Off</span><span class="dot">◆</span><span>Limited Time Offers</span><span class="dot">✦</span><span>Shop Now</span><span class="dot">◆</span></div>
+    <div class="sale-group" aria-hidden="true"><span class="special">✦ Special Sale ✦</span><span class="offer">Up to 30% Off</span><span class="dot">◆</span><span>Limited Time Offers</span><span class="dot">✦</span><span>Shop Now</span><span class="dot">◆</span></div>
+  </div>
+</div>
+<p class="preview-note">The text scrolls continuously across the screen; “SPECIAL SALE” softly fades brighter and dimmer. Hover pauses it on desktop.</p>
+</body>
+</html>
