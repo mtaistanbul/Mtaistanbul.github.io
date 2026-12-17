@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Special Sale Demo | Turk Oriental Gifts</title>
+<style>
+:root{--cream:#f7f2e8;--paper:#fffdf8;--ink:#17334a;--gold:#c49a4a;--wine:#481b27;--line:#e9dfcf}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
+header{background:var(--paper);border-bottom:1px solid var(--line);padding:17px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font: bold 21px Georgia,serif;letter-spacing:.2px}.brand small{display:block;font:10px Arial;letter-spacing:2px;color:var(--gold);margin-top:5px}
+.back{color:var(--ink);text-decoration:none;font-size:13px}
+.wrap{max-width:1100px;margin:28px auto;padding:0 16px}
+.intro{text-align:center;margin:26px 0}.intro h1{font:500 clamp(28px,5vw,42px) Georgia,serif;margin:0 0 8px}.intro p{color:#756d61;font-size:13px;line-height:1.7}
+.preview-label{font-size:11px;letter-spacing:2px;color:#8a6b36;text-align:center;margin:28px 0 12px}
+.sale-strip{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,30px);flex-wrap:wrap;min-height:112px;padding:20px 18px;background:linear-gradient(105deg,#32131d,#652b37 48%,#32131d);border:1px solid #b98c49;box-shadow:0 8px 28px #37182235,inset 0 0 22px #d4ad5b22;color:#fff7e8;text-align:center}
+.sale-strip:before{content:"";position:absolute;inset:7px;border:1px solid #d3b16e66;pointer-events:none}
+.sale-title{font:700 clamp(26px,5vw,43px) Georgia,serif;letter-spacing:2px;color:#ffe4a5;text-shadow:0 0 5px #ffdb86,0 0 13px #f4c46b,0 0 27px #e6a947;animation:flicker 2.8s infinite}
+.sale-sub{font:700 13px Arial;letter-spacing:2px;color:#fff5df}.sale-percent{font:700 clamp(27px,5vw,40px) Georgia,serif;color:#fff;text-shadow:0 0 12px #e4bd70}
+@keyframes flicker{0%,16%,19%,23%,60%,64%,100%{opacity:1;text-shadow:0 0 5px #ffdb86,0 0 13px #f4c46b,0 0 27px #e6a947}17%,22%,62%{opacity:.62;text-shadow:0 0 3px #ffdb86}}
+.preview-off{filter:grayscale(.7);opacity:.48}.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;margin:26px 0;box-shadow:0 8px 24px #49381b0b}
+.panel h2{font:500 25px Georgia,serif;margin:0 0 5px}.hint{font-size:12px;color:#786f63;line-height:1.7;margin:5px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-size:12px;font-weight:700;margin:0 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #d9cdb9;border-radius:7px;background:white;font:14px Arial;color:var(--ink)}
+.field{margin-bottom:14px}.checkline{display:flex;align-items:center;gap:9px;padding:12px;background:#f5efe4;border-radius:8px;font-size:13px}.checkline input{width:18px;height:18px;accent-color:#8a642d}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+button{border:0;border-radius:7px;padding:12px 18px;font-weight:700;cursor:pointer}
+.save{background:var(--ink);color:white}.reset{background:#eee6d9;color:#594b39}
+.status{font-size:12px;color:#326143;min-height:18px;margin-top:12px}
+.note{background:#fff4df;border:1px solid #e9d5a9;color:#70552a;border-radius:9px;padding:13px;font-size:12px;line-height:1.7;margin-top:15px}
+footer{text-align:center;color:#817767;font-size:11px;padding:18px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.sale-strip{gap:9px;min-height:130px}.sale-title{width:100%}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<header><div class="brand">Turk Oriental Gifts<small>SPECIAL SALE CONTROL — DEMO</small></div><a class="back" href="/">العودة إلى المتجر ↗</a></header>
+<main class="wrap">
+<section class="intro"><h1>معاينة عرض SPECIAL SALE</h1><p>جرّب شكل الشريط وإعدادات العرض قبل اعتماد التصميم النهائي.<br>كل التغييرات هنا تجريبية ومحفوظة على هذا المتصفح فقط.</p></section>
+<div class="preview-label">LIVE PREVIEW · STORE ANNOUNCEMENT</div>
+<section id="salePreview" class="sale-strip"><div class="sale-title" id="previewTitle">SPECIAL SALE</div><div class="sale-sub" id="previewMessage">LIMITED TIME OFFER</div><div class="sale-percent" id="previewPercent">UP TO 30% OFF</div></section>
+<section class="panel">
+<h2>لوحة إدارة العرض</h2><p class="hint">غيّر البيانات وشاهد النتيجة فورًا في المعاينة بالأعلى.</p>
+<div class="field"><label class="checkline"><input id="enabled" type="checkbox" checked> تشغيل العرض في المعاينة</label></div>
+<div class="grid">
+<div class="field"><label for="title">عنوان الشريط</label><input id="title" maxlength="32" value="SPECIAL SALE"></div>
+<div class="field"><label for="message">الرسالة</label><input id="message" maxlength="60" value="LIMITED TIME OFFER"></div>
+<div class="field"><label for="discount">نسبة الخصم</label><select id="discount"><option>5</option><option>10</option><option>15</option><option>20</option><option selected>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option><option>60</option><option>65</option><option>70</option></select></div>
+<div class="field"><label for="scope">نطاق العرض (تجريبي)</label><select id="scope"><option value="all">كل المنتجات</option><option value="selected">منتجات محددة</option></select></div>
+<div class="field"><label for="start">بداية العرض</label><input id="start" type="datetime-local"></div>
+<div class="field"><label for="end">نهاية العرض</label><input id="end" type="datetime-local"></div>
+</div>
+<div class="actions"><button class="save" id="save">حفظ إعدادات المعاينة</button><button class="reset" id="reset">إعادة الإعدادات الأصلية</button></div>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="note"><b>مهم:</b> دي صفحة عرض تجريبية فقط. لا تغيّر أسعار المنتجات ولا تفعّل خصومات حقيقية ولا تنشر الشريط على المتجر. ربط لوحة الإدارة بالمتجر يحتاج اعتماد الإعدادات النهائية وتأمين صلاحية دخول المدير.</div>
+</section>
+</main>
+<footer>Turk Oriental Gifts · Special Sale Preview</footer>
+<script>
+(()=>{const $=id=>document.getElementById(id);const keys=["enabled","title","message","discount","scope","start","end"];
+function render(){const on=$("enabled").checked;$("salePreview").classList.toggle("preview-off",!on);$("previewTitle").textContent=$("title").value.trim()||"SPECIAL SALE";$("previewMessage").textContent=$("message").value.trim()||"LIMITED TIME OFFER";$("previewPercent").textContent="UP TO "+$("discount").value+"% OFF";$("status").textContent=on?"العرض ظاهر في المعاينة.":"العرض متوقف في المعاينة."}
+keys.forEach(k=>$(k).addEventListener("input",render));$("save").addEventListener("click",()=>{const data={};keys.forEach(k=>data[k]=$(k).type==="checkbox"?$(k).checked:$(k).value);try{localStorage.setItem("tog-special-sale-demo",JSON.stringify(data));$("status").textContent="تم حفظ إعدادات المعاينة على هذا المتصفح."; }catch(e){$("status").textContent="تعذّر الحفظ على هذا المتصفح، لكن المعاينة تعمل."}});
+$("reset").addEventListener("click",()=>{localStorage.removeItem("tog-special-sale-demo");$("enabled").checked=true;$("title").value="SPECIAL SALE";$("message").value="LIMITED TIME OFFER";$("discount").value="30";$("scope").value="all";$("start").value="";$("end").value="";render();$("status").textContent="رجعت الإعدادات الأصلية."});
+try{const saved=JSON.parse(localStorage.getItem("tog-special-sale-demo")||"null");if(saved)keys.forEach(k=>{if(saved[k]!==undefined)$(k).type==="checkbox"?$(k).checked=!!saved[k]:$(k).value=saved[k]})}catch(e){}render();
+})();
+</script>
+</body></html>
