@@ -80,7 +80,9 @@
     const footerDivider = footer && footer.querySelector('.footer-bottom');
     if (headerTools) {
       host.style.cssText += ';width:auto!important;max-width:none!important;margin:0!important;padding:0!important;';
-      headerTools.insertBefore(host, headerTools.querySelector('.cart-open'));
+      const cartButton = headerTools.querySelector('.cart-open');
+      if (cartButton && cartButton.nextSibling) headerTools.insertBefore(host, cartButton.nextSibling);
+      else headerTools.appendChild(host);
     } else if (footer) {
       host.style.cssText += ';width:100%!important;max-width:1180px!important;margin:0 auto 12px!important;padding:0 5.5%!important;box-sizing:border-box!important;';
       if (footerDivider) footer.insertBefore(host, footerDivider);
