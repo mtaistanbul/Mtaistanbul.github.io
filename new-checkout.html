@@ -22,7 +22,7 @@ function fillCheckout(){
   });
  }
  const total=cart.reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.qty),0);
- document.querySelector("#checkout-total").textContent=money(total);
+ document.querySelector("#checkout-total").textContent=cart.some(item=>item.price===null)?"Price to be confirmed":money(total);
  const submit=document.querySelector('#checkout-form button[type="submit"]');
  if(submit)submit.disabled=!cart.length;
  return cart;
