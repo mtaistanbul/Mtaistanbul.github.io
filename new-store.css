@@ -175,6 +175,11 @@ html[dir="rtl"] .field{text-align:right}
 .hero .primary{background:#173348;border-color:#d4b675}
 @media(max-width:760px){.hero{background-position:center;background-image:linear-gradient(90deg,rgba(20,35,43,.48),rgba(20,35,43,.28)),url("tog-hero-q26.webp")}}
 
-/* TOG HERO BACKGROUND */
-.hero{background-image:linear-gradient(90deg,rgba(247,240,226,.76),rgba(255,250,240,.48)),url('/tog-hero-q26.webp');background-size:cover;background-position:center;background-repeat:no-repeat;}
+/* TOG HERO BACKGROUND — fit artwork without the zoomed crop */
+.hero{
+  background-image:linear-gradient(90deg,rgba(247,240,226,.42),rgba(255,250,240,.22)),url('/tog-hero-q26.webp');
+  background-size:100% 100%;
+  background-position:center;
+  background-repeat:no-repeat;
+}
 .hero:before,.hero:after{border-color:rgba(255,250,240,.28);}
