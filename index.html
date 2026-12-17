@@ -6493,7 +6493,7 @@ sec.querySelectorAll(".hc-plate-card").forEach(card=>{
 <script id="tog-basket-v2">
 (function(){
 'use strict';
-if(window.TOGBasket&&window.TOGBasket.version===2)return;
+if(window.TOGBasket&&window.TOGBasket.version===2&&document.getElementById('tog-basket-panel'))return;
 const KEY='mta-basket',cfg=window.MTA_SHIPPING||{currency:'USD',defaultRate:25,expressExtra:15,rates:{}},head=document.getElementById('mta-basket-header');
 let items=[],country='US',method='standard';
 try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(v))items=v.filter(x=>x&&typeof x.name==='string'&&Number(x.qty)>0).map(x=>({name:x.name,price:x.price||'Price on request',qty:Math.min(999,Math.max(1,Math.floor(Number(x.qty)||1)))}));country=localStorage.getItem('mta-shipping-country')||country;method=localStorage.getItem('mta-shipping-method')||method;}catch(e){}
