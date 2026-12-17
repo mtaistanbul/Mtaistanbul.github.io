@@ -6,7 +6,7 @@ const words={
 };
 const langs=["en","tr","ar"], names={en:"EN",tr:"TR",ar:"AR"};
 let lang=localStorage.getItem("tog-language");
-if(!langs.includes(lang))lang="en";
+if(!langs.includes(lang))lang="tr";
 const originals=new WeakMap();
 function translate(root=document.body){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
