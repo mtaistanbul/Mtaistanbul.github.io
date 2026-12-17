@@ -228,3 +228,11 @@ html[dir="rtl"] .field{text-align:right}
 .hero .eyebrow{background:transparent!important;color:#96702f!important}
 .hero h1{color:#173348!important;text-shadow:none!important}
 .hero p{color:#6c685e!important;text-shadow:none!important}
+
+
+/* HERO BACKGROUND VIDEO — autoplay, muted, looping; preserve all existing content */
+.hero{position:relative;isolation:isolate;overflow:hidden;background:#f7f0e2!important}
+.hero .hero-background-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2}
+.hero .hero-video-shade{position:absolute;inset:0;background:rgba(20,35,43,.30);z-index:-1;pointer-events:none}
+.hero .eyebrow,.hero h1,.hero p,.hero>a{position:relative;z-index:1}
+@media(max-width:760px){.hero .hero-background-video{object-position:center}}
