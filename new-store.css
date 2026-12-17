@@ -210,13 +210,13 @@ html[dir="rtl"] .field{text-align:right}
 
 /* FIX: keep overlay full-size and scale only the hero photo */
 .hero{
-  background-size:100% 100%, 50% auto!important;
+  background-size:100% 100%, 75% auto!important;
   background-position:center, center!important;
   background-repeat:no-repeat,no-repeat!important;
 }
 @media(max-width:760px){
   .hero{
-    background-size:100% 100%, 50% auto!important;
+    background-size:100% 100%, 75% auto!important;
     background-position:center, center!important;
   }
 }
