@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!form.reportValidity())return;
   const f=new FormData(form);
   const lines=cart.map(x=>x.title+" × "+Number(x.qty)+" — "+(x.price===null?"Price to confirm":money((Number(x.price)||0)*Number(x.qty))));
-  const msg="New order request — Turk Oriental Gifts\n"+lines.join("\n")+"\nSubtotal: "+money(cart.reduce((s,x)=>s+(Number(x.price)||0)*Number(x.qty),0))+"\nName: "+f.get("name")+"\nEmail: "+f.get("email")+"\nCountry: "+f.get("country")+"\nCity/ZIP: "+f.get("city")+"\nAddress: "+f.get("address")+"\nPayment preference: "+f.get("payment")+"\nPlease confirm shipping and payment details.";
+  const msg="New order request — Turk Oriental Gifts\n"+lines.join("\n")+"\nSubtotal: "+(cart.some(x=>x.price===null)?"Price to be confirmed":money(cart.reduce((s,x)=>s+(Number(x.price)||0)*Number(x.qty),0)))+"\nName: "+f.get("name")+"\nEmail: "+f.get("email")+"\nCountry: "+f.get("country")+"\nCity/ZIP: "+f.get("city")+"\nAddress: "+f.get("address")+"\nPayment preference: "+f.get("payment")+"\nPlease confirm shipping and payment details.";
   window.open("https://wa.me/905344921008?text="+encodeURIComponent(msg),"_blank","noopener");
  });
 });
