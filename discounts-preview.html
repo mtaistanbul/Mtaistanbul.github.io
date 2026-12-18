@@ -78,7 +78,7 @@ grid.addEventListener('input',e=>{
 });
 grid.addEventListener('change',e=>{const el=e.target;if(!el.dataset.field)return;const p=products[Number(el.dataset.key)];if(!p)return;const s=getSetting(p);if(el.dataset.field==='on')s.on=el.checked;settings[p.src]=s;render();saveStatus().textContent='Unsaved changes — press Save Changes to keep this preview on this device.';});
 search.addEventListener('input',render);category.addEventListener('change',render);mode.addEventListener('change',render);
-document.getElementById("save").addEventListener("click",()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(settings));saveStatus().textContent="Saved on this device and browser. Reopen this page here to restore your settings."; }catch(e){saveStatus().textContent="Could not save in this browser. Check browser storage settings.";}});
+document.getElementById("save").addEventListener("click",()=>{const btn=document.getElementById("save");try{localStorage.setItem(STORAGE_KEY,JSON.stringify(settings));saveStatus().textContent="✓ Saved successfully on this device and browser.";btn.textContent="Saved ✓";setTimeout(()=>{btn.textContent="Save Changes";},2200);}catch(e){saveStatus().textContent="✕ Save failed: browser storage is unavailable or full. Your changes were not saved.";btn.textContent="Save failed";setTimeout(()=>{btn.textContent="Save Changes";},2200);}});
 document.getElementById("reset").addEventListener("click",()=>{settings={};render();saveStatus().textContent="Preview reset in memory. Press Save Changes to save this reset on this device.";});
 (async()=>{
  try{
