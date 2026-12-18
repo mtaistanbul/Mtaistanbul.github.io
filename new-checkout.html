@@ -17,7 +17,7 @@ function fillCheckout(){
   cart.forEach(item=>{
    const row=document.createElement("div");row.className="order-row";
    const name=document.createElement("span");name.textContent=item.title+" × "+Number(item.qty);
-   const price=document.createElement("b");price.textContent=item.price===null?"Price to confirm":money((Number(item.price)||0)*Number(item.qty));
+   const price=document.createElement("b");price.innerHTML=item.discountActive?'<s>'+money((Number(item.originalPrice)||0)*Number(item.qty))+'</s> <strong>'+money((Number(item.price)||0)*Number(item.qty))+'</strong>':(item.price===null?"Price to confirm":money((Number(item.price)||0)*Number(item.qty)));
    row.append(name,price);root.append(row);
   });
  }
@@ -27,7 +27,8 @@ function fillCheckout(){
  if(submit)submit.disabled=!cart.length;
  return cart;
 }
-document.addEventListener("DOMContentLoaded",()=>{
+document.addEventListener("DOMContentLoaded",async()=>{
+ if(window.TOG_STORE_READY){try{await window.TOG_STORE_READY}catch(e){}}
  const cart=fillCheckout(),form=document.querySelector("#checkout-form");
  form.addEventListener("submit",e=>{
   e.preventDefault();
