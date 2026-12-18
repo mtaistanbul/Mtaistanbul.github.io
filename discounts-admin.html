@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173f32">
+<title>T.O.G Control Panel | Turk Oriental Gifts</title>
+<style>
+:root{--cream:#f7f1e6;--paper:#fffdf8;--ink:#30271f;--gold:#b58b4a;--green:#174d3c;--line:#e6dac7;--red:#a12d27}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:15px Arial,sans-serif}
+header{background:#173f32;color:#fff5df;padding:18px clamp(15px,4vw,38px);border-bottom:3px solid #c6a66a;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header strong{display:block;font:700 23px Georgia,serif}header small{display:block;margin-top:5px;letter-spacing:1.4px}
+main{max-width:1400px;margin:auto;padding:22px clamp(12px,3vw,30px) 50px}
+h1{font:700 clamp(25px,4vw,34px) Georgia,serif;margin:0 0 8px}.intro{color:#6b5c4b;line-height:1.5;margin:0 0 16px}
+.notice{background:#fff7e8;border:1px solid #dfc58f;padding:12px 14px;border-radius:10px;margin:16px 0;color:#654c26;line-height:1.45}
+.login{max-width:460px;margin:8vh auto;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:0 8px 30px #30271f12}
+.login h1{font-size:27px}.login p{line-height:1.5;color:#6b5c4b}
+input,select,button{font:inherit}input[type=email],input[type=search],select{padding:11px 12px;border:1px solid #d8cbb8;border-radius:8px;background:white;color:var(--ink)}
+input[type=email]{width:100%;margin:8px 0 12px}
+button{border:0;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:700}
+.primary{background:var(--green);color:white}.secondary{background:#efe4d2;color:#4c3d2d}.logout{background:#efe4d2;color:#4c3d2d;white-space:nowrap}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--paper);padding:14px;border:1px solid var(--line);border-radius:12px;margin-bottom:18px}
+input[type=search]{flex:1;min-width:180px}.count{margin-left:auto;color:#766957;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:15px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.photo{height:190px;background:#eee5d7;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:contain}
+.body{padding:12px;display:flex;flex-direction:column;gap:9px;flex:1}
+.name{font-weight:700;line-height:1.35;min-height:40px}.base{color:#746858;font-size:13px}
+.prices{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}.old{color:#8a8177;text-decoration:line-through}.new{font-weight:700;color:var(--red);font-size:20px}
+.controls{border-top:1px solid var(--line);padding-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.controls label{font-size:11px;color:#746858;display:block;margin-bottom:4px}
+.controls input{width:100%;padding:8px;border:1px solid #d8cbb8;border-radius:7px}
+.toggle{display:flex;align-items:center;gap:7px;font-size:13px;margin-top:2px}
+.status{font-size:12px;color:#766957;min-height:16px;line-height:1.35}.empty{padding:35px;text-align:center;color:#766957}
+#app[hidden],#login[hidden]{display:none!important}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:145px}.body{padding:9px}.name{font-size:13px;min-height:52px}.controls{gap:6px}.controls input{padding:7px}.count{width:100%;margin:0}header strong{font-size:20px}}
+</style>
+</head>
+<body>
+<header><div><strong>Turk Oriental Gifts</strong><small>PRIVATE ADMINISTRATION · PRODUCT DISCOUNTS</small></div><button class="logout" id="logout" hidden>Sign out</button></header>
+<section id="login" class="login">
+<h1>Admin sign in</h1>
+<p>This is a private control panel. Sign in using the authorized store administrator email. A one-time sign-in link will be sent to your inbox.</p>
+<label for="email">Administrator email</label>
+<input id="email" type="email" autocomplete="email" value="info@turkorientalgifts.com" required>
+<button class="primary" id="sendLink" style="width:100%">Send secure sign-in link</button>
+<p class="status" id="loginStatus" role="status" aria-live="polite">Only the authorized store administrator can access saved discounts.</p>
+</section>
+<main id="app" hidden>
+<h1>Product Discounts</h1>
+<p class="intro">Manage original prices, sale prices and discount status for every product in the current catalogue.</p>
+<div class="notice"><b>Private control panel:</b> changes are saved centrally to the protected database. They are NOT connected to storefront prices, product pages or checkout. Nothing is published to customers from this panel.</div>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search products by name…">
+<select id="category"><option value="">All categories</option></select>
+<select id="mode"><option value="all">All products</option><option value="discounted">Discount enabled</option><option value="regular">No discount</option></select>
+<button class="primary" id="save">Save Changes</button>
+<button class="secondary" id="reset">Reset all discounts</button>
+<span class="status" id="saveStatus" role="status" aria-live="polite">Loading saved settings…</span><span class="count" id="count">Loading products…</span>
+</div>
+<div class="grid" id="products"></div>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.89.0';
+const SUPABASE_URL='https://ymwxaeyhbszurvducnnr.supabase.co';
+const SUPABASE_KEY='sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa';
+const ADMIN_EMAIL='info@turkorientalgifts.com';
+const SETTINGS_KEY='product_discounts_admin';
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const login=document.getElementById('login'),app=document.getElementById('app'),logout=document.getElementById('logout');
+const loginStatus=document.getElementById('loginStatus'),saveStatus=document.getElementById('saveStatus');
+const grid=document.getElementById('products'),category=document.getElementById('category'),search=document.getElementById('search'),mode=document.getElementById('mode');
+let products=[],settings={},loaded=false;
+const labels={'mosaic-lamps':'Mosaic Lamps','turkish-gifts':'Turkish Mugs & Cups','decorative-gifts':'Decorative Gifts & Clocks','turkish-delights':'Turkish Delight','textile':'Textile & Gobelin Cushions','tea-coffee':'Tea & Coffee','handbags':'Handbags','handmade-ceramic':'Handmade Ceramics','stone-art':'Stone Art & Paintings'};
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const getSetting=p=>settings[p.src]||{on:false,percent:20,old:p.price??0,sale:p.price??0};
+function card(p,i){
+ const s=getSetting(p),old=Number(s.old)||0,sale=Number(s.sale)||0,discounted=!!s.on&&old>0&&sale>=0&&sale<old;
+ return '<article class="card"><div class="photo"><img loading="lazy" src="'+safe(p.src)+'" alt="'+safe(p.title)+'" onerror="this.style.display=\'none\';this.parentElement.textContent=\'Image unavailable\'"></div><div class="body"><div class="name">'+safe(p.title)+'</div><div class="base">'+safe(labels[p.id]||p.id)+'</div><div class="prices">'+(discounted?'<span class="old">'+money(old)+'</span><span class="new">'+money(sale)+'</span>':'<span class="new" style="color:#30271f">'+(p.price==null?'Price on request':money(p.price))+'</span>')+'</div><div class="controls"><div><label>Original price ($)</label><input type="number" min="0" step=".01" data-field="old" data-key="'+i+'" value="'+(s.old??'')+'"></div><div><label>Sale price ($)</label><input type="number" min="0" step=".01" data-field="sale" data-key="'+i+'" value="'+(s.sale??'')+'"></div><div><label>Discount (%)</label><input type="number" min="0" max="99" step="1" data-field="percent" data-key="'+i+'" value="'+(s.percent??20)+'"></div><div class="toggle"><input type="checkbox" data-field="on" data-key="'+i+'" '+(s.on?'checked':'')+'><span>Enable discount</span></div></div><div class="status">'+(discounted?'Preview: '+Math.round((1-sale/old)*100)+'% off':s.on?'Sale price must be lower than original':'Discount inactive')+'</div></div></article>';
+}
+function render(){
+ const q=search.value.trim().toLowerCase(),cat=category.value,filter=mode.value;
+ const shown=products.map((p,i)=>({p,i})).filter(({p})=>{
+ const s=getSetting(p),d=s.on&&Number(s.old)>0&&Number(s.sale)<Number(s.old);
+ return (!cat||p.id===cat)&&(!q||p.title.toLowerCase().includes(q))&&(filter==='all'||(filter==='discounted'?d:!d));
+ });
+ document.getElementById('count').textContent=shown.length+' of '+products.length+' products';
+ grid.innerHTML=shown.length?shown.map(({p,i})=>card(p,i)).join(''):'<div class="empty">No products match this filter.</div>';
+}
+async function loadProducts(){
+ const response=await fetch('/new-store.js',{cache:'no-store'});if(!response.ok)throw new Error('Could not load the product catalogue.');
+ const js=await response.text(),match=js.match(/const PRODUCTS=(\[.*?\]);\s*const LABELS/s);
+ if(!match)throw new Error('Product catalogue format was not recognized.');
+ products=JSON.parse(match[1]);
+ [...new Set(products.map(p=>p.id))].forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=labels[id]||id;category.appendChild(o)});
+ render();
+}
+async function loadSettings(){
+ saveStatus.textContent='Loading saved discounts from the secure database…';
+ const {data,error}=await supabase.from('store_settings').select('value').eq('key',SETTINGS_KEY).maybeSingle();
+ if(error)throw error;
+ settings=data?.value&&typeof data.value==='object'&&!Array.isArray(data.value)?data.value:{};
+ loaded=true;render();saveStatus.textContent='✓ Central settings loaded. No storefront changes have been made.';
+}
+async function showAdmin(session){
+ const email=session?.user?.email?.toLowerCase();
+ if(!email){login.hidden=false;app.hidden=true;logout.hidden=true;return;}
+ if(email!==ADMIN_EMAIL){await supabase.auth.signOut();login.hidden=false;app.hidden=true;logout.hidden=true;loginStatus.textContent='Access denied. This email is not authorized for store administration.';return;}
+ login.hidden=true;app.hidden=false;logout.hidden=false;
+ try{if(!products.length)await loadProducts();await loadSettings();}
+ catch(e){saveStatus.textContent='Could not load admin data: '+(e.message||'Unknown error');}
+}
+document.getElementById('sendLink').addEventListener('click',async()=>{
+ const email=document.getElementById('email').value.trim().toLowerCase();
+ if(email!==ADMIN_EMAIL){loginStatus.textContent='Only the authorized administrator email can request access.';return;}
+ const btn=document.getElementById('sendLink');btn.disabled=true;loginStatus.textContent='Sending secure sign-in link…';
+ try{
+  const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+window.location.pathname}});
+  if(error)throw error;
+  loginStatus.textContent='Sign-in link sent. Open the email on this device, tap the link, then return to this control panel.';
+ }catch(e){loginStatus.textContent='Could not send sign-in link: '+(e.message||'Check Supabase email delivery and allowed redirect URLs.');}
+ finally{btn.disabled=false;}
+});
+document.getElementById('logout').addEventListener('click',async()=>{await supabase.auth.signOut();});
+supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>showAdmin(session),0);});
+const {data:{session}}=await supabase.auth.getSession();await showAdmin(session);
+grid.addEventListener('input',e=>{
+ const el=e.target;if(!el.dataset.field)return;const p=products[Number(el.dataset.key)];if(!p)return;
+ const s=getSetting(p);if(el.dataset.field==='on')s.on=el.checked;else s[el.dataset.field]=Number(el.value);
+ if(el.dataset.field==='percent'){s.sale=Number((Number(s.old)*(1-Number(s.percent)/100)).toFixed(2));const saleInput=grid.querySelector('input[data-key="'+el.dataset.key+'"][data-field="sale"]');if(saleInput)saleInput.value=s.sale;}
+ if(el.dataset.field==='sale'&&Number(s.old)>0)s.percent=Math.max(0,Math.round((1-Number(s.sale)/Number(s.old))*100));
+ settings[p.src]=s;
+});
+grid.addEventListener('change',e=>{if(!e.target.dataset.field)return;const p=products[Number(e.target.dataset.key)];if(!p)return;const s=getSetting(p);if(e.target.dataset.field==='on')s.on=e.target.checked;settings[p.src]=s;render();saveStatus.textContent='Unsaved changes — press Save Changes to store them centrally.';});
+search.addEventListener('input',render);category.addEventListener('change',render);mode.addEventListener('change',render);
+document.getElementById('save').addEventListener('click',async()=>{
+ if(!loaded){saveStatus.textContent='Settings are not loaded. Sign in again or reload this page.';return;}
+ const btn=document.getElementById('save');btn.disabled=true;btn.textContent='Saving…';
+ try{
+  const {error}=await supabase.from('store_settings').upsert({key:SETTINGS_KEY,value:settings,updated_at:new Date().toISOString()},{onConflict:'key'});
+  if(error)throw error;
+  saveStatus.textContent='✓ Saved centrally and securely. Storefront and checkout remain unchanged.';btn.textContent='Saved ✓';
+ }catch(e){saveStatus.textContent='✕ Save failed: '+(e.message||'Database error');btn.textContent='Save failed';}
+ finally{setTimeout(()=>{btn.disabled=false;btn.textContent='Save Changes';},1800);}
+});
+document.getElementById('reset').addEventListener('click',()=>{
+ if(!confirm('Clear all saved discount settings in this admin panel? This will not change the storefront. Press Save Changes afterward to confirm the reset.'))return;
+ settings={};render();saveStatus.textContent='All discounts cleared in this panel only. Press Save Changes to save this reset.';
+});
+</script>
+</body></html>
