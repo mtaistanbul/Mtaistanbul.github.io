@@ -105,38 +105,47 @@ document.addEventListener("DOMContentLoaded",async()=>{try{await window.TOG_STOR
 
 
 
-/* Category-only browsing: homepage shows collection cards, product lists open on selection. */
+/* Category-only browsing: wait for async product rendering and keep the homepage clean. */
 (function(){
  function setup(){
   const root=document.getElementById("product-groups");
   const nav=document.getElementById("collections");
   if(!root||!nav||root.dataset.collectionBrowseReady==="1")return;
   root.dataset.collectionBrowseReady="1";
-  const back=document.createElement("button");
-  back.type="button";back.className="btn outline category-back-live";
-  back.textContent="Back to Collections";back.hidden=true;
-  back.style.cssText="display:block;margin:22px auto 28px;min-width:190px";
-  root.insertBefore(back,root.firstChild);
   let active=null;
+  let back=null;
   const sections=()=>Array.from(root.querySelectorAll(".product-section"));
+  function ensureBack(){
+   back=root.querySelector(".category-back-live");
+   if(!back){
+    back=document.createElement("button");
+    back.type="button";
+    back.className="btn outline category-back-live";
+    back.textContent="Back to Collections";
+    back.hidden=true;
+    back.style.cssText="display:block;margin:22px auto 28px;min-width:190px";
+    back.addEventListener("click",()=>home(true));
+    root.insertBefore(back,root.firstChild);
+   }
+  }
   function apply(){
    const q=(document.getElementById("store-search-input")?.value||"").trim().toLocaleLowerCase();
    sections().forEach(section=>{
     const match=!!q&&section.textContent.toLocaleLowerCase().includes(q);
     section.hidden=active?section.id!==active:!q||!match;
    });
-   back.hidden=!active;
+   if(back)back.hidden=!active;
    nav.querySelectorAll("a[href^='#']").forEach(a=>{
-    a.setAttribute("aria-current",a.getAttribute("href")==="#"+active?"page":"false");
+    a.setAttribute("aria-current",active&&a.getAttribute("href")==="#"+active?"page":"false");
    });
   }
   function open(id,scroll){
    if(!sections().some(s=>s.id===id))return;
-   active=id;apply();
+   active=id;ensureBack();apply();
    if(scroll)requestAnimationFrame(()=>root.querySelector("#"+CSS.escape(id))?.scrollIntoView({behavior:"smooth",block:"start"}));
   }
   function home(scroll){
-   active=null;apply();
+   active=null;ensureBack();apply();
    if(location.hash!=="#collections")history.replaceState(null,"",location.pathname+location.search+"#collections");
    if(scroll)requestAnimationFrame(()=>nav.scrollIntoView({behavior:"smooth",block:"start"}));
   }
@@ -145,7 +154,6 @@ document.addEventListener("DOMContentLoaded",async()=>{try{await window.TOG_STOR
    const id=decodeURIComponent(a.getAttribute("href").slice(1));
    if(sections().some(s=>s.id===id)){e.preventDefault();history.pushState(null,"","#"+id);open(id,true);}
   });
-  back.addEventListener("click",()=>home(true));
   window.addEventListener("hashchange",()=>{
    const id=decodeURIComponent(location.hash.slice(1));
    if(sections().some(s=>s.id===id))open(id,false);else home(false);
@@ -154,10 +162,19 @@ document.addEventListener("DOMContentLoaded",async()=>{try{await window.TOG_STOR
    const id=decodeURIComponent(location.hash.slice(1));
    if(sections().some(s=>s.id===id))open(id,false);else home(false);
   });
-  document.addEventListener("input",e=>{if(e.target?.id==="store-search-input"){active=null;apply();}});
-  document.addEventListener("click",e=>{if(e.target.closest("#search-close")){active=null;apply();}});
+  document.addEventListener("input",e=>{if(e.target?.id==="store-search-input"){active=null;ensureBack();apply();}});
+  document.addEventListener("click",e=>{if(e.target.closest("#search-close")){active=null;ensureBack();apply();}});
+  ensureBack();
   const initial=decodeURIComponent(location.hash.slice(1));
-  if(sections().some(s=>s.id===initial))open(initial,false);else home(false);
+  if(sections().some(s=>s.id===initial))active=initial;
+  apply();
+  /* renderProducts() awaits Supabase, then replaces root.innerHTML; reapply after it finishes. */
+  new MutationObserver(()=>{
+   ensureBack();
+   const current=decodeURIComponent(location.hash.slice(1));
+   if(!active&&sections().some(s=>s.id===current))active=current;
+   apply();
+  }).observe(root,{childList:true});
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup);
  else setup();
