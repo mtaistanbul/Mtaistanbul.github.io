@@ -102,3 +102,92 @@ document.addEventListener("DOMContentLoaded",async()=>{try{await window.TOG_STOR
  const mark=()=>document.querySelectorAll("img").forEach(im=>{if(!im.closest("#tog-image-zoom")&&!im.closest("a,button"))im.classList.add("tog-zoomable");});
  new MutationObserver(mark).observe(document.documentElement,{childList:true,subtree:true});mark();
 })();
+
+
+/* Category focus view: show one collection at a time without changing product data/cards. */
+(function(){
+  function initCategoryFocus(){
+    const root=document.getElementById("product-groups");
+    const nav=document.querySelector(".collections");
+    if(!root||root.dataset.categoryFocusReady==="1")return;
+    root.dataset.categoryFocusReady="1";
+
+    const back=document.createElement("button");
+    back.type="button";
+    back.className="btn outline category-back";
+    back.setAttribute("data-i18n","Back to store");
+    back.textContent="Back to store";
+    back.hidden=true;
+    root.insertBefore(back,root.firstChild);
+
+    const style=document.createElement("style");
+    style.textContent=
+      ".category-back{display:block;margin:24px auto 0;min-width:180px}" +
+      ".category-back[hidden]{display:none!important}" +
+      ".product-section[hidden]{display:none!important}" +
+      ".collections a[aria-current=page]{background:#173348;color:#fff4dc;border-color:#173348}";
+    document.head.appendChild(style);
+
+    let activeCategory=null;
+    const sections=()=>Array.from(root.querySelectorAll(".product-section"));
+    function apply(){
+      const query=(document.getElementById("store-search-input")?.value||"").trim();
+      sections().forEach(section=>{
+        const matchesCategory=!activeCategory||section.id===activeCategory;
+        const hasSearchMatch=!query||!!section.querySelector(".product-card:not([hidden])");
+        section.hidden=!(matchesCategory&&hasSearchMatch);
+      });
+      back.hidden=!activeCategory;
+      if(nav)nav.querySelectorAll("a[href^='#']").forEach(link=>{
+        const id=decodeURIComponent(link.getAttribute("href").slice(1));
+        link.setAttribute("aria-current",id===activeCategory?"page":"false");
+      });
+    }
+    function showCategory(id,scroll){
+      if(!sections().some(section=>section.id===id))return;
+      activeCategory=id;
+      apply();
+      if(scroll){
+        const target=document.getElementById(id);
+        requestAnimationFrame(()=>target?.scrollIntoView({behavior:"smooth",block:"start"}));
+      }
+    }
+    function showAll(scroll){
+      activeCategory=null;
+      apply();
+      if(scroll)requestAnimationFrame(()=>nav?.scrollIntoView({behavior:"smooth",block:"start"}));
+    }
+
+    if(nav)nav.addEventListener("click",event=>{
+      const link=event.target.closest("a[href^='#']");
+      if(!link)return;
+      const id=decodeURIComponent(link.getAttribute("href").slice(1));
+      if(sections().some(section=>section.id===id))showCategory(id,false);
+    });
+    back.addEventListener("click",()=>{
+      showAll(false);
+      if(location.hash!=="#product-groups")history.replaceState(null,"",location.pathname+location.search+"#product-groups");
+      requestAnimationFrame(()=>nav?.scrollIntoView({behavior:"smooth",block:"start"}));
+    });
+    window.addEventListener("hashchange",()=>{
+      const id=decodeURIComponent(location.hash.slice(1));
+      if(sections().some(section=>section.id===id))showCategory(id,false);
+      else if(!id||id==="product-groups")showAll(false);
+    });
+    document.addEventListener("input",event=>{
+      if(event.target?.id==="store-search-input")apply();
+    });
+    document.addEventListener("click",event=>{
+      if(event.target.closest("#search-close")){
+        activeCategory=null;
+        apply();
+      }
+    });
+    const id=decodeURIComponent(location.hash.slice(1));
+    if(sections().some(section=>section.id===id))showCategory(id,false);
+    else apply();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCategoryFocus);
+  else initCategoryFocus();
+  window.addEventListener("load",initCategoryFocus);
+})();
