@@ -47,7 +47,7 @@ input[type=search]{flex:1;min-width:180px}.count{margin-left:auto;color:#766957;
 <p class="status" id="loginStatus" role="status" aria-live="polite">Only the authorized store administrator can access saved discounts.</p>
 </section>
 <main id="app" hidden>
-<h1>Product Discounts</h1>
+<h1>Product Discounts</h1><p class="intro"><a href="/sale-control.html">＋ Add or edit products</a> · Products created there will also appear in this discount list.</p>
 <p class="intro">Manage original prices, sale prices and discount status for every product in the current catalogue.</p>
 <div class="notice"><b>Private control panel:</b> changes are saved centrally to the protected database. They are NOT connected to storefront prices, product pages or checkout. Nothing is published to customers from this panel.</div>
 <div class="toolbar">
@@ -74,7 +74,7 @@ let products=[],settings={},loaded=false;
 const labels={'mosaic-lamps':'Mosaic Lamps','turkish-gifts':'Turkish Mugs & Cups','decorative-gifts':'Decorative Gifts & Clocks','turkish-delights':'Turkish Delight','textile':'Textile & Gobelin Cushions','tea-coffee':'Tea & Coffee','handbags':'Handbags','handmade-ceramic':'Handmade Ceramics','stone-art':'Stone Art & Paintings'};
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const getSetting=p=>settings[p.src]||{on:false,percent:20,old:p.price??0,sale:p.price??0};
+const getSetting=p=>settings[p.discountKey||p.src]||{on:false,percent:20,old:p.price??0,sale:p.price??0};
 function card(p,i){
  const s=getSetting(p),old=Number(s.old)||0,sale=Number(s.sale)||0,discounted=!!s.on&&old>0&&sale>=0&&sale<old;
  return '<article class="card"><div class="photo"><img loading="lazy" src="'+safe(p.src)+'" alt="'+safe(p.title)+'" onerror="this.style.display=\'none\';this.parentElement.textContent=\'Image unavailable\'"></div><div class="body"><div class="name">'+safe(p.title)+'</div><div class="base">'+safe(labels[p.id]||p.id)+'</div><div class="prices">'+(discounted?'<span class="old">'+money(old)+'</span><span class="new">'+money(sale)+'</span>':'<span class="new" style="color:#30271f">'+(p.price==null?'Price on request':money(p.price))+'</span>')+'</div><div class="controls"><div><label>Original price ($)</label><input type="number" min="0" step=".01" data-field="old" data-key="'+i+'" value="'+(s.old??'')+'"></div><div><label>Sale price ($)</label><input type="number" min="0" step=".01" data-field="sale" data-key="'+i+'" value="'+(s.sale??'')+'"></div><div><label>Discount (%)</label><input type="number" min="0" max="99" step="1" data-field="percent" data-key="'+i+'" value="'+(s.percent??20)+'"></div><div class="toggle"><input type="checkbox" data-field="on" data-key="'+i+'" '+(s.on?'checked':'')+'><span>Enable discount</span></div></div><div class="status">'+(discounted?'Preview: '+Math.round((1-sale/old)*100)+'% off':s.on?'Sale price must be lower than original':'Discount inactive')+'</div></div></article>';
@@ -90,9 +90,17 @@ function render(){
 }
 async function loadProducts(){
  const response=await fetch('/new-store.js',{cache:'no-store'});if(!response.ok)throw new Error('Could not load the product catalogue.');
- const js=await response.text(),match=js.match(/const PRODUCTS=(\[.*?\]);\s*const LABELS/s);
+ const js=await response.text(),match=js.match(/(?:const|let) PRODUCTS=(\[.*?\]);/s);
  if(!match)throw new Error('Product catalogue format was not recognized.');
- products=JSON.parse(match[1]);
+ products=JSON.parse(match[1]).map(p=>({...p,discountKey:p.src}));
+ const {data:managed,error:managedError}=await supabase.from('store_products').select('*').order('created_at',{ascending:false});
+ if(managedError)throw managedError;
+ for(const row of (managed||[])){
+  const src=Array.isArray(row.images)&&row.images.length?row.images[0]:'';
+  const raw=String(row.category||'Other').trim();
+  const id=raw.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'other';
+  products.push({id,title:row.name_en||row.name_tr||'Turkish product',src,price:Number(row.price_usd),discountKey:src||('db:'+row.id),dbProductId:row.id});
+ }
  [...new Set(products.map(p=>p.id))].forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=labels[id]||id;category.appendChild(o)});
  render();
 }
@@ -107,6 +115,8 @@ async function showAdmin(session){
  const email=session?.user?.email?.toLowerCase();
  if(!email){login.hidden=false;app.hidden=true;logout.hidden=true;return;}
  if(email!==ADMIN_EMAIL){await supabase.auth.signOut();login.hidden=false;app.hidden=true;logout.hidden=true;loginStatus.textContent='Access denied. This email is not authorized for store administration.';return;}
+ const {data:isAdmin,error:adminError}=await supabase.rpc('is_store_admin');
+ if(adminError||isAdmin!==true){await supabase.auth.signOut();login.hidden=false;app.hidden=true;logout.hidden=true;loginStatus.textContent='This account is not authorized for store administration.';return;}
  login.hidden=true;app.hidden=false;logout.hidden=false;
  try{if(!products.length)await loadProducts();await loadSettings();}
  catch(e){saveStatus.textContent='Could not load admin data: '+(e.message||'Unknown error');}
@@ -130,9 +140,9 @@ grid.addEventListener('input',e=>{
  const s=getSetting(p);if(el.dataset.field==='on')s.on=el.checked;else s[el.dataset.field]=Number(el.value);
  if(el.dataset.field==='percent'){s.sale=Number((Number(s.old)*(1-Number(s.percent)/100)).toFixed(2));const saleInput=grid.querySelector('input[data-key="'+el.dataset.key+'"][data-field="sale"]');if(saleInput)saleInput.value=s.sale;}
  if(el.dataset.field==='sale'&&Number(s.old)>0)s.percent=Math.max(0,Math.round((1-Number(s.sale)/Number(s.old))*100));
- settings[p.src]=s;
+ settings[p.discountKey||p.src]=s;
 });
-grid.addEventListener('change',e=>{if(!e.target.dataset.field)return;const p=products[Number(e.target.dataset.key)];if(!p)return;const s=getSetting(p);if(e.target.dataset.field==='on')s.on=e.target.checked;settings[p.src]=s;render();saveStatus.textContent='Unsaved changes — press Save Changes to store them centrally.';});
+grid.addEventListener('change',e=>{if(!e.target.dataset.field)return;const p=products[Number(e.target.dataset.key)];if(!p)return;const s=getSetting(p);if(e.target.dataset.field==='on')s.on=e.target.checked;settings[p.discountKey||p.src]=s;render();saveStatus.textContent='Unsaved changes — press Save Changes to store them centrally.';});
 search.addEventListener('input',render);category.addEventListener('change',render);mode.addEventListener('change',render);
 document.getElementById('save').addEventListener('click',async()=>{
  if(!loaded){saveStatus.textContent='Settings are not loaded. Sign in again or reload this page.';return;}
