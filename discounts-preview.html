@@ -35,11 +35,12 @@ button{border:0;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:7
 <main>
 <h1>Product Discounts</h1>
 <p class="intro">Choose any product, set its original and sale price, and preview the crossed-out price exactly as it could appear in the store.</p>
-<div class="notice"><b>Safe test page:</b> Changes here are only a local preview in this browser. They do not change the live store, product prices, banner, checkout, or database.</div>
+<div class="notice"><b>Safe test page:</b> Saved changes stay in this browser on this device only. They do not change the live store, product prices, banner, checkout, or database. To use another device/browser, its saved settings will be separate.</div>
 <div class="toolbar">
 <input id="search" type="search" placeholder="Search products by name…">
 <select id="category"><option value="">All categories</option></select>
 <select id="mode"><option value="all">All products</option><option value="discounted">Discount enabled</option><option value="regular">No discount</option></select>
+<button class="primary" id="save">Save Changes</button>
 <button class="secondary" id="reset">Reset preview</button>
 <span class="count" id="count">Loading products…</span>
 </div>
@@ -48,6 +49,8 @@ button{border:0;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:7
 <script>
 const grid=document.getElementById('products'), category=document.getElementById('category'), search=document.getElementById('search'), mode=document.getElementById('mode');
 let products=[], settings={};
+const STORAGE_KEY="tog_product_discounts_preview_v1";
+const saveStatus=()=>{let el=document.getElementById("saveStatus");if(el)return el;el=document.createElement("span");el.id="saveStatus";el.className="status";el.style.width="100%";document.querySelector(".toolbar").appendChild(el);return el;};
 const labels={"mosaic-lamps":"Mosaic Lamps","turkish-gifts":"Turkish Mugs & Cups","decorative-gifts":"Decorative Gifts & Clocks","turkish-delights":"Turkish Delight","textile":"Textile & Gobelin Cushions","tea-coffee":"Tea & Coffee","handbags":"Handbags","handmade-ceramic":"Handmade Ceramics","stone-art":"Stone Art & Paintings"};
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -75,13 +78,15 @@ grid.addEventListener('input',e=>{
 });
 grid.addEventListener('change',e=>{if(e.target.dataset.field==='on'){const p=products[Number(e.target.dataset.key)];const s=getSetting(p);s.on=e.target.checked;settings[p.src]=s;render();}});
 search.addEventListener('input',render);category.addEventListener('change',render);mode.addEventListener('change',render);
-document.getElementById('reset').addEventListener('click',()=>{settings={};render();});
+document.getElementById("save").addEventListener("click",()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(settings));saveStatus().textContent="Saved on this device and browser. Reopen this page here to restore your settings."; }catch(e){saveStatus().textContent="Could not save in this browser. Check browser storage settings.";}});
+document.getElementById("reset").addEventListener("click",()=>{settings={};render();saveStatus().textContent="Preview reset in memory. Previously saved settings are unchanged; press Save Changes to overwrite them.";});
 (async()=>{
  try{
  const response=await fetch('/new-store.js',{cache:'no-store'});if(!response.ok)throw new Error('Could not load product catalogue');
  const js=await response.text(), match=js.match(/const PRODUCTS=(\[.*?\]);\s*const LABELS/s);
  if(!match)throw new Error('Product catalogue format not recognized');
  products=JSON.parse(match[1]);
+ try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed))settings=parsed;saveStatus().textContent="Saved settings restored from this device.";}}catch(e){saveStatus().textContent="Saved settings could not be read; starting with a blank preview.";}
  [...new Set(products.map(p=>p.id))].forEach(id=>{const o=document.createElement('option');o.value=id;o.textContent=labels[id]||id;category.appendChild(o)});
  render();
  }catch(err){document.getElementById('count').textContent='Could not load products';grid.innerHTML='<div class="empty">'+safe(err.message)+'</div>';}
