@@ -42,7 +42,7 @@ button{border:0;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:7
 <select id="mode"><option value="all">All products</option><option value="discounted">Discount enabled</option><option value="regular">No discount</option></select>
 <button class="primary" id="save">Save Changes</button>
 <button class="secondary" id="reset">Reset preview</button>
-<span class="count" id="count">Loading products…</span>
+<span class="status" id="saveStatus" role="status" aria-live="polite">No changes saved yet.</span><span class="count" id="count">Loading products…</span>
 </div>
 <div class="grid" id="products"></div>
 </main>
@@ -50,7 +50,7 @@ button{border:0;border-radius:8px;padding:10px 13px;cursor:pointer;font-weight:7
 const grid=document.getElementById('products'), category=document.getElementById('category'), search=document.getElementById('search'), mode=document.getElementById('mode');
 let products=[], settings={};
 const STORAGE_KEY="tog_product_discounts_preview_v1";
-const saveStatus=()=>{let el=document.getElementById("saveStatus");if(el)return el;el=document.createElement("span");el.id="saveStatus";el.className="status";el.style.width="100%";document.querySelector(".toolbar").appendChild(el);return el;};
+const saveStatus=()=>document.getElementById("saveStatus");
 const labels={"mosaic-lamps":"Mosaic Lamps","turkish-gifts":"Turkish Mugs & Cups","decorative-gifts":"Decorative Gifts & Clocks","turkish-delights":"Turkish Delight","textile":"Textile & Gobelin Cushions","tea-coffee":"Tea & Coffee","handbags":"Handbags","handmade-ceramic":"Handmade Ceramics","stone-art":"Stone Art & Paintings"};
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -74,12 +74,12 @@ grid.addEventListener('input',e=>{
  const s=getSetting(p);if(el.dataset.field==='on')s.on=el.checked;else s[el.dataset.field]=Number(el.value);
  if(el.dataset.field==='percent'){s.sale=Number((Number(s.old)*(1-Number(s.percent)/100)).toFixed(2));}
  if(el.dataset.field==='sale'&&Number(s.old)>0)s.percent=Math.max(0,Math.round((1-Number(s.sale)/Number(s.old))*100));
- settings[p.src]=s;render();
+ settings[p.src]=s;
 });
-grid.addEventListener('change',e=>{if(e.target.dataset.field==='on'){const p=products[Number(e.target.dataset.key)];const s=getSetting(p);s.on=e.target.checked;settings[p.src]=s;render();}});
+grid.addEventListener('change',e=>{const el=e.target;if(!el.dataset.field)return;const p=products[Number(el.dataset.key)];if(!p)return;const s=getSetting(p);if(el.dataset.field==='on')s.on=el.checked;settings[p.src]=s;render();saveStatus().textContent='Unsaved changes — press Save Changes to keep this preview on this device.';});
 search.addEventListener('input',render);category.addEventListener('change',render);mode.addEventListener('change',render);
 document.getElementById("save").addEventListener("click",()=>{try{localStorage.setItem(STORAGE_KEY,JSON.stringify(settings));saveStatus().textContent="Saved on this device and browser. Reopen this page here to restore your settings."; }catch(e){saveStatus().textContent="Could not save in this browser. Check browser storage settings.";}});
-document.getElementById("reset").addEventListener("click",()=>{settings={};render();saveStatus().textContent="Preview reset in memory. Previously saved settings are unchanged; press Save Changes to overwrite them.";});
+document.getElementById("reset").addEventListener("click",()=>{settings={};render();saveStatus().textContent="Preview reset in memory. Press Save Changes to save this reset on this device.";});
 (async()=>{
  try{
  const response=await fetch('/new-store.js',{cache:'no-store'});if(!response.ok)throw new Error('Could not load product catalogue');
