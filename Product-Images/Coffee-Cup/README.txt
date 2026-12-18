@@ -1,0 +1,1 @@
+Coffee cup product images folder.
