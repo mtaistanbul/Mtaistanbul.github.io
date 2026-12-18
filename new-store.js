@@ -191,3 +191,37 @@ document.addEventListener("DOMContentLoaded",async()=>{try{await window.TOG_STOR
   else initCategoryFocus();
   window.addEventListener("load",initCategoryFocus);
 })();
+
+/* Keep the collection return control after renderProducts replaces #product-groups. */
+(function(){
+  function installCollectionBack(){
+    const root=document.getElementById("product-groups");
+    if(!root)return;
+    let button=root.querySelector(".category-back-live");
+    if(!button){
+      button=document.createElement("button");
+      button.type="button";
+      button.className="btn outline category-back category-back-live";
+      button.textContent="Back to Collections";
+      button.style.cssText="display:block;margin:24px auto;min-width:190px";
+      button.addEventListener("click",()=>{
+        root.querySelectorAll(".product-section").forEach(section=>section.hidden=false);
+        root.querySelectorAll(".product-section").forEach(section=>section.removeAttribute("aria-hidden"));
+        const nav=document.getElementById("collections");
+        if(location.hash!=="#collections")history.replaceState(null,"",location.pathname+location.search+"#collections");
+        nav?.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+      root.insertBefore(button,root.firstChild);
+    }
+  }
+  function start(){
+    const root=document.getElementById("product-groups");
+    if(!root||root.dataset.collectionBackObserver==="1")return;
+    root.dataset.collectionBackObserver="1";
+    installCollectionBack();
+    new MutationObserver(installCollectionBack).observe(root,{childList:true});
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
+  else start();
+  window.addEventListener("load",start);
+})();
