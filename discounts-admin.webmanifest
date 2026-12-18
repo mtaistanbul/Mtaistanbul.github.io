@@ -1,0 +1,19 @@
+{
+  "id": "/discounts-admin.html",
+  "name": "T.O.G Control Panel",
+  "short_name": "T.O.G Admin",
+  "description": "Private Turk Oriental Gifts product discount administration",
+  "start_url": "/discounts-admin.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f1e6",
+  "theme_color": "#173f32",
+  "icons": [
+    {
+      "src": "/discounts-admin-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
