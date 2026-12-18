@@ -64,7 +64,7 @@ function refreshCartPrices(){
 }
 window.TOG_STORE_READY=loadStoreManagedData();
 const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:CURRENCY}).format(n);
-const priceMarkup=p=>p.discountActive?'<span style="text-decoration:line-through;color:#81776b;margin-right:7px">'+money(p.originalPrice)+'</span><strong style="color:#a12d27">'+money(p.price)+'</strong>':priceMarkup(p);
+const priceMarkup=p=>p.discountActive?'<span style="text-decoration:line-through;color:#81776b;margin-right:7px">'+money(p.originalPrice)+'</span><strong style="color:#a12d27">'+money(p.price)+'</strong>':(p.price===null?'Ask for price':money(p.price));
 const readCart=()=>{try{return JSON.parse(localStorage.getItem(CART_KEY)||"[]")}catch(e){return[]}};
 const writeCart=a=>{localStorage.setItem(CART_KEY,JSON.stringify(a));updateCartBadge()};
 const updateCartBadge=()=>{const n=readCart().reduce((s,x)=>s+x.qty,0);document.querySelectorAll("[data-cart-count]").forEach(e=>e.textContent=n)};
