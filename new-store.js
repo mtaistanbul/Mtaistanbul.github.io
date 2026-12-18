@@ -104,124 +104,62 @@ document.addEventListener("DOMContentLoaded",async()=>{try{await window.TOG_STOR
 })();
 
 
-/* Category focus view: show one collection at a time without changing product data/cards. */
+
+/* Category-only browsing: homepage shows collection cards, product lists open on selection. */
 (function(){
-  function initCategoryFocus(){
-    const root=document.getElementById("product-groups");
-    const nav=document.querySelector(".collections");
-    if(!root||root.dataset.categoryFocusReady==="1")return;
-    root.dataset.categoryFocusReady="1";
-
-    const back=document.createElement("button");
-    back.type="button";
-    back.className="btn outline category-back";
-    back.setAttribute("data-i18n","Back to store");
-    back.textContent="Back to store";
-    back.hidden=true;
-    root.insertBefore(back,root.firstChild);
-
-    const style=document.createElement("style");
-    style.textContent=
-      ".category-back{display:block;margin:24px auto 0;min-width:180px}" +
-      ".category-back[hidden]{display:none!important}" +
-      ".product-section[hidden]{display:none!important}" +
-      ".collections a[aria-current=page]{background:#173348;color:#fff4dc;border-color:#173348}";
-    document.head.appendChild(style);
-
-    let activeCategory=null;
-    const sections=()=>Array.from(root.querySelectorAll(".product-section"));
-    function apply(){
-      const query=(document.getElementById("store-search-input")?.value||"").trim();
-      sections().forEach(section=>{
-        const matchesCategory=!activeCategory||section.id===activeCategory;
-        const hasSearchMatch=!query||!!section.querySelector(".product-card:not([hidden])");
-        section.hidden=!(matchesCategory&&hasSearchMatch);
-      });
-      back.hidden=!activeCategory;
-      if(nav)nav.querySelectorAll("a[href^='#']").forEach(link=>{
-        const id=decodeURIComponent(link.getAttribute("href").slice(1));
-        link.setAttribute("aria-current",id===activeCategory?"page":"false");
-      });
-    }
-    function showCategory(id,scroll){
-      if(!sections().some(section=>section.id===id))return;
-      activeCategory=id;
-      apply();
-      if(scroll){
-        const target=document.getElementById(id);
-        requestAnimationFrame(()=>target?.scrollIntoView({behavior:"smooth",block:"start"}));
-      }
-    }
-    function showAll(scroll){
-      activeCategory=null;
-      apply();
-      if(scroll)requestAnimationFrame(()=>nav?.scrollIntoView({behavior:"smooth",block:"start"}));
-    }
-
-    if(nav)nav.addEventListener("click",event=>{
-      const link=event.target.closest("a[href^='#']");
-      if(!link)return;
-      const id=decodeURIComponent(link.getAttribute("href").slice(1));
-      if(sections().some(section=>section.id===id))showCategory(id,false);
-    });
-    back.addEventListener("click",()=>{
-      showAll(false);
-      if(location.hash!=="#product-groups")history.replaceState(null,"",location.pathname+location.search+"#product-groups");
-      requestAnimationFrame(()=>nav?.scrollIntoView({behavior:"smooth",block:"start"}));
-    });
-    window.addEventListener("hashchange",()=>{
-      const id=decodeURIComponent(location.hash.slice(1));
-      if(sections().some(section=>section.id===id))showCategory(id,false);
-      else if(!id||id==="product-groups")showAll(false);
-    });
-    document.addEventListener("input",event=>{
-      if(event.target?.id==="store-search-input")apply();
-    });
-    document.addEventListener("click",event=>{
-      if(event.target.closest("#search-close")){
-        activeCategory=null;
-        apply();
-      }
-    });
-    const id=decodeURIComponent(location.hash.slice(1));
-    if(sections().some(section=>section.id===id))showCategory(id,false);
-    else apply();
+ function setup(){
+  const root=document.getElementById("product-groups");
+  const nav=document.getElementById("collections");
+  if(!root||!nav||root.dataset.collectionBrowseReady==="1")return;
+  root.dataset.collectionBrowseReady="1";
+  const back=document.createElement("button");
+  back.type="button";back.className="btn outline category-back-live";
+  back.textContent="Back to Collections";back.hidden=true;
+  back.style.cssText="display:block;margin:22px auto 28px;min-width:190px";
+  root.insertBefore(back,root.firstChild);
+  let active=null;
+  const sections=()=>Array.from(root.querySelectorAll(".product-section"));
+  function apply(){
+   const q=(document.getElementById("store-search-input")?.value||"").trim().toLocaleLowerCase();
+   sections().forEach(section=>{
+    const match=!!q&&section.textContent.toLocaleLowerCase().includes(q);
+    section.hidden=active?section.id!==active:!q||!match;
+   });
+   back.hidden=!active;
+   nav.querySelectorAll("a[href^='#']").forEach(a=>{
+    a.setAttribute("aria-current",a.getAttribute("href")==="#"+active?"page":"false");
+   });
   }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initCategoryFocus);
-  else initCategoryFocus();
-  window.addEventListener("load",initCategoryFocus);
-})();
-
-/* Keep the collection return control after renderProducts replaces #product-groups. */
-(function(){
-  function installCollectionBack(){
-    const root=document.getElementById("product-groups");
-    if(!root)return;
-    let button=root.querySelector(".category-back-live");
-    if(!button){
-      button=document.createElement("button");
-      button.type="button";
-      button.className="btn outline category-back category-back-live";
-      button.textContent="Back to Collections";
-      button.style.cssText="display:block;margin:24px auto;min-width:190px";
-      button.addEventListener("click",()=>{
-        root.querySelectorAll(".product-section").forEach(section=>section.hidden=false);
-        root.querySelectorAll(".product-section").forEach(section=>section.removeAttribute("aria-hidden"));
-        const nav=document.getElementById("collections");
-        if(location.hash!=="#collections")history.replaceState(null,"",location.pathname+location.search+"#collections");
-        nav?.scrollIntoView({behavior:"smooth",block:"start"});
-      });
-      root.insertBefore(button,root.firstChild);
-    }
+  function open(id,scroll){
+   if(!sections().some(s=>s.id===id))return;
+   active=id;apply();
+   if(scroll)requestAnimationFrame(()=>root.querySelector("#"+CSS.escape(id))?.scrollIntoView({behavior:"smooth",block:"start"}));
   }
-  function start(){
-    const root=document.getElementById("product-groups");
-    if(!root||root.dataset.collectionBackObserver==="1")return;
-    root.dataset.collectionBackObserver="1";
-    installCollectionBack();
-    new MutationObserver(installCollectionBack).observe(root,{childList:true});
+  function home(scroll){
+   active=null;apply();
+   if(location.hash!=="#collections")history.replaceState(null,"",location.pathname+location.search+"#collections");
+   if(scroll)requestAnimationFrame(()=>nav.scrollIntoView({behavior:"smooth",block:"start"}));
   }
-  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);
-  else start();
-  window.addEventListener("load",start);
+  nav.addEventListener("click",e=>{
+   const a=e.target.closest("a[href^='#']");if(!a)return;
+   const id=decodeURIComponent(a.getAttribute("href").slice(1));
+   if(sections().some(s=>s.id===id)){e.preventDefault();history.pushState(null,"","#"+id);open(id,true);}
+  });
+  back.addEventListener("click",()=>home(true));
+  window.addEventListener("hashchange",()=>{
+   const id=decodeURIComponent(location.hash.slice(1));
+   if(sections().some(s=>s.id===id))open(id,false);else home(false);
+  });
+  window.addEventListener("popstate",()=>{
+   const id=decodeURIComponent(location.hash.slice(1));
+   if(sections().some(s=>s.id===id))open(id,false);else home(false);
+  });
+  document.addEventListener("input",e=>{if(e.target?.id==="store-search-input"){active=null;apply();}});
+  document.addEventListener("click",e=>{if(e.target.closest("#search-close")){active=null;apply();}});
+  const initial=decodeURIComponent(location.hash.slice(1));
+  if(sections().some(s=>s.id===initial))open(initial,false);else home(false);
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",setup);
+ else setup();
+ window.addEventListener("load",setup);
 })();
