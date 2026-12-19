@@ -3,73 +3,107 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Payoneer Multi-Currency Preview | Turk Oriental Gifts</title>
+<title>Payoneer Order Flow Demo | Turk Oriental Gifts</title>
 <link rel="stylesheet" href="new-store.css">
 <script defer src="new-store.js?v=admin-db-dec18-1"></script>
 <style>
-.currency-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
-.currency-option{border:1px solid #d8c39b;border-radius:12px;background:#fffdf8;padding:14px 8px;text-align:center;cursor:pointer;color:#493a2a;font-weight:700}
-.currency-option[aria-pressed="true"]{border:2px solid #4b2d78;background:#f4eff9}
-.currency-option small{display:block;font-weight:400;color:#756b5d;margin-top:4px}
-.currency-panel{border:1px solid #d8c39b;border-radius:12px;background:#fffaf0;padding:16px;margin-top:12px}.bank-detail{display:grid;grid-template-columns:120px 1fr;gap:7px 12px;margin-top:12px;font-size:14px}.bank-detail span{color:#756b5d}.bank-detail strong{overflow-wrap:anywhere;color:#493a2a}@media(max-width:520px){.bank-detail{grid-template-columns:1fr;gap:2px}.bank-detail strong{margin-bottom:8px}}
-.preview-note{font-size:12px;line-height:1.55;color:#756b5d;background:#fff9ec;border:1px dashed #b58b45;padding:12px;border-radius:10px}
-@media(max-width:520px){.currency-options{gap:6px}.currency-option{padding:12px 4px;font-size:13px}}
+:root{--demo-cream:#fffaf0;--demo-line:#d8c39b;--demo-ink:#493a2a;--demo-muted:#756b5d}
+.demo-wrap{max-width:850px;margin:28px auto;padding:0 16px}.demo-card{background:#fff;border:1px solid var(--demo-line);border-radius:14px;padding:20px;margin:16px 0}.demo-card h2{margin-top:0;color:var(--demo-ink)}.demo-note{font-size:13px;line-height:1.55;color:var(--demo-muted);background:#fff9ec;border:1px dashed #b58b45;padding:12px;border-radius:10px}.steps{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.step{background:#f4efe5;border-radius:30px;padding:7px 12px;font-size:12px;color:var(--demo-muted)}.step.active{background:#eee5f7;color:#4b2d78;font-weight:700}.currency-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}.currency-option{border:1px solid var(--demo-line);border-radius:12px;background:#fffdf8;padding:14px 8px;text-align:center;cursor:pointer;color:var(--demo-ink);font-weight:700}.currency-option[aria-pressed=true]{border:2px solid #4b2d78;background:#f4eff9}.currency-option small{display:block;font-weight:400;color:var(--demo-muted);margin-top:4px}.bank-panel{border:1px solid var(--demo-line);border-radius:12px;background:var(--demo-cream);padding:15px;margin-top:12px}.bank-detail{display:grid;grid-template-columns:130px 1fr;gap:7px 12px;margin-top:12px;font-size:14px}.bank-detail span{color:var(--demo-muted)}.bank-detail strong{overflow-wrap:anywhere;color:var(--demo-ink)}.demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.demo-field{display:block;font-weight:600;color:var(--demo-ink);font-size:14px}.demo-field input,.demo-field textarea,.demo-field select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:11px;border:1px solid #d8cbb8;border-radius:8px;font:inherit;background:white}.demo-field.full{grid-column:1/-1}.demo-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.demo-actions button{cursor:pointer}.demo-btn{border:0;border-radius:8px;padding:12px 18px;font-weight:700}.demo-primary{background:#4b2d78;color:white}.demo-secondary{background:#f0e8d9;color:var(--demo-ink)}.order-line{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #eee5d7}.invoice{background:#fffdf8;border:1px solid var(--demo-line);border-radius:12px;padding:18px}.invoice[hidden]{display:none}.status-pill{display:inline-block;background:#fff0d6;color:#805a18;border-radius:30px;padding:5px 10px;font-size:12px;font-weight:700}.hidden{display:none!important}
+@media(max-width:560px){.demo-grid{grid-template-columns:1fr}.demo-field.full{grid-column:auto}.bank-detail{grid-template-columns:1fr;gap:2px}.bank-detail strong{margin-bottom:8px}.currency-options{gap:6px}.currency-option{padding:12px 4px;font-size:13px}.demo-card{padding:16px}}
 </style>
 </head>
 <body>
 <div class="topbar">PREVIEW ONLY · TURKISH GIFTS • ART • HANDCRAFTED PRODUCTS</div>
 <header class="site-header"><nav class="nav"><a href="new-store.html">Continue Shopping</a></nav><a class="brand" href="new-store.html"><strong>Turk Oriental Gifts</strong><span>ONLINE STORE</span><small>Turkish Gifts • Art • Handcrafted Products</small></a></header>
-<main class="checkout-wrap">
-<div class="section-heading"><span class="eyebrow">MULTI-CURRENCY PAYMENT PREVIEW</span><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Payoneer_logo.svg" alt="Payoneer logo" style="display:block;width:180px;max-width:48%;height:auto;object-fit:contain"><span style="font-size:12px;color:#756b5d">Bank transfer option</span></div><h2>Bank Transfer</h2><p>Select the receiving-account currency for your order.</p><p class="preview-note"><strong>DEMO ONLY:</strong> This is a separate preview. No account or routing numbers are shown, and no payment is collected. The final payable amount and transfer instructions must be confirmed for the selected currency before the customer sends money.</p></div>
-<section class="checkout-card"><h2>Your Order</h2><div id="checkout-items"><p class="muted">Sample order preview</p></div><div class="cart-total"><span>Order total</span><b id="checkout-total">To be confirmed</b></div><p class="muted">The final total will be quoted in the selected currency after shipping is confirmed.</p></section>
-<section class="checkout-card">
-<h2>Choose transfer currency</h2>
-<div class="currency-options" role="group" aria-label="Receiving account currency">
+<main class="demo-wrap">
+<div class="section-heading"><span class="eyebrow">INTERACTIVE ORDER FLOW DEMO</span><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:14px"><img src="https://upload.wikimedia.org/wikipedia/commons/e/e7/Payoneer_logo.svg" alt="Payoneer logo" style="display:block;width:180px;max-width:48%;height:auto;object-fit:contain"><span style="font-size:12px;color:#756b5d">Bank transfer order request</span></div><h2>Place a Test Order</h2><p>Complete the steps below to preview the customer order, invoice and WhatsApp request.</p><p class="demo-note"><strong>DEMO ONLY — NO PAYMENT IS COLLECTED.</strong> This page creates a test order summary and opens a WhatsApp message for review. It does not charge a card, receive a transfer, save an order in the store database, or mark an order as paid.</p></div>
+<div class="steps"><span class="step active" id="step1">1 · Order details</span><span class="step" id="step2">2 · Customer details</span><span class="step" id="step3">3 · Review & send</span></div>
+<section class="demo-card">
+<h2>1. Your Order</h2>
+<div class="demo-grid">
+<label class="demo-field full">Product / item name<input id="product" value="Sample Turkish gift item" required></label>
+<label class="demo-field">Quantity<input id="qty" type="number" min="1" max="99" value="1" required></label>
+<label class="demo-field">Unit price (USD)<input id="price" type="number" min="0" step="0.01" placeholder="Leave blank if not confirmed"></label>
+</div>
+<div class="order-line"><span>Estimated subtotal</span><strong id="subtotal">To be confirmed</strong></div>
+<p class="demo-note">For this test, enter any sample product and price you want. Shipping and the final payable amount are confirmed separately before the customer transfers money.</p>
+</section>
+<section class="demo-card">
+<h2>2. Customer & Delivery Details</h2>
+<form id="order-form">
+<div class="demo-grid">
+<label class="demo-field">Full name<input name="name" autocomplete="name" required></label>
+<label class="demo-field">Email address<input name="email" type="email" autocomplete="email" required></label>
+<label class="demo-field">Country<input name="country" autocomplete="country-name" required></label>
+<label class="demo-field">City / ZIP code<input name="city" required></label>
+<label class="demo-field full">Full delivery address<textarea name="address" rows="3" required></textarea></label>
+</div>
+</form>
+</section>
+<section class="demo-card">
+<h2>3. Choose Transfer Currency</h2>
+<p>Select which currency you want the seller to quote for this test order.</p>
+<div class="currency-options" role="group" aria-label="Transfer currency">
 <button class="currency-option" type="button" data-currency="USD" aria-pressed="true">USD<small>United States</small></button>
 <button class="currency-option" type="button" data-currency="CAD" aria-pressed="false">CAD<small>Canada</small></button>
 <button class="currency-option" type="button" data-currency="EUR" aria-pressed="false">EUR<small>Euro account</small></button>
 </div>
-<div class="currency-panel" aria-live="polite">
-<p style="font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#8a7657;margin:0 0 8px">Selected receiving account</p>
-<h3 id="selected-currency" style="margin:0 0 8px;color:#493a2a">USD · United States</h3>
-<p style="margin:0;color:#665b4b">Payoneer receiving account</p>
-<p style="font-size:17px;font-weight:700;margin:8px 0 0">Beneficiary: AYMAN MOUSTAFA ELERAKY</p>
-<div id="account-details" class="bank-detail" aria-live="polite"></div><p class="preview-note" style="margin-top:14px">Demo page only. Confirm the account is eligible for customer commercial payments with Payoneer before using these details for live orders. Never mark an order paid until the incoming funds are verified.</p>
+<div class="bank-panel" aria-live="polite">
+<h3 id="selected-currency" style="margin:0 0 8px;color:var(--demo-ink)">USD · United States</h3>
+<p style="margin:0;color:var(--demo-muted)">Payoneer receiving account · Beneficiary: AYMAN MOUSTAFA ELERAKY</p>
+<div id="account-details" class="bank-detail"></div>
+<p class="demo-note" style="margin-top:14px">Bank details are displayed only where entered. USD account details are to be confirmed in this demo; CAD details are pending account setup. Do not send money until the seller confirms the correct account and final amount.</p>
 </div>
 </section>
-<section class="checkout-card">
+<section class="demo-card">
 <h2>Seller Details</h2>
-<p style="font-size:18px;font-weight:700;margin:0">AYMAN MOUSTAFA ELERAKY</p>
-<p style="margin:4px 0 0">Manager</p>
-<p style="margin:4px 0 0">Turk Oriental Gifts</p>
-<p class="muted" style="margin-top:14px">The seller's legal details will be shown on the appropriate sales document. The bank-transfer beneficiary remains the exact name registered on the selected Payoneer account.</p>
+<p style="font-size:18px;font-weight:700;margin:0">AYMAN MOUSTAFA ELERAKY</p><p style="margin:4px 0 0">Manager · Turk Oriental Gifts</p>
 </section>
-<section class="checkout-card">
-<h2>After payment</h2>
-<div class="notice"><strong>Payment status: Awaiting payment</strong><br>The order is marked PAID only after the incoming transfer is received and verified in the matching Payoneer currency account. A buyer receipt is then issued with the confirmed amount and currency.</div>
-<button class="btn primary full" type="button" id="send-preview">Preview order request via WhatsApp</button>
-<p class="preview-note" style="margin-top:12px">Preview button only. This demo does not send an order, open a payment request, or transfer funds.</p>
+<section class="demo-card">
+<h2>4. Review & Create Test Invoice</h2>
+<div class="demo-actions"><button class="demo-btn demo-primary" type="button" id="review-order">Review order & create preview invoice</button><button class="demo-btn demo-secondary" type="button" id="reset-demo">Reset test form</button></div>
+<div id="invoice" class="invoice" hidden style="margin-top:16px">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><strong>Turk Oriental Gifts</strong><div style="font-size:12px;color:var(--demo-muted)">Order / Proforma Invoice Preview</div></div><span class="status-pill">AWAITING PAYMENT</span></div>
+<hr style="border:0;border-top:1px solid #e8dcc9;margin:14px 0">
+<p><strong>Test order reference:</strong> <span id="invoice-ref"></span></p>
+<p><strong>Customer:</strong> <span id="invoice-customer"></span></p>
+<p><strong>Email:</strong> <span id="invoice-email"></span></p>
+<p><strong>Delivery:</strong> <span id="invoice-address"></span></p>
+<p><strong>Product:</strong> <span id="invoice-product"></span></p>
+<p><strong>Quantity:</strong> <span id="invoice-qty"></span></p>
+<p><strong>Transfer currency requested:</strong> <span id="invoice-currency"></span></p>
+<div class="order-line"><span>Subtotal (shipping not included)</span><strong id="invoice-total"></strong></div>
+<p class="demo-note">This is a proforma preview, not proof of payment or a tax invoice. Status remains Awaiting Payment until funds are actually received and verified.</p>
+<div class="demo-actions"><button class="demo-btn demo-primary" type="button" id="whatsapp-order">Send test order request via WhatsApp</button><button class="demo-btn demo-secondary" type="button" id="copy-order">Copy order summary</button></div>
+<p id="action-status" role="status" style="font-size:13px;color:var(--demo-muted)"></p>
+</div>
 </section>
 </main>
 <footer class="footer"><a href="new-store.html">Back to store</a> · <a href="policies-tr.html">Policies</a> · <a href="customer-service.html">Customer Service</a> · info@turkorientalgifts.com</footer>
 <script>
+(()=>{
 const labels={USD:"USD · United States",CAD:"CAD · Canada",EUR:"EUR · Euro account"};
-const accountDetails={
- USD:[["Account status","Existing USD account — details not shown in this preview"]],
+const details={
+ USD:[["Account status","Existing USD account — confirm details with seller"]],
  CAD:[["Account status","Details pending — add after the CAD Receiving Account is created"]],
  EUR:[["Bank name","Banking Circle S.A."],["Bank address","2, Boulevard de la Foire, L-1528 Luxembourg"],["IBAN","LU084080000074833059"],["BIC / SWIFT","BCIRLULL"],["Beneficiary","AYMAN MOUSTAFA ELERAKY"]]
 };
-function renderAccountDetails(){document.querySelector("#account-details").innerHTML=accountDetails[selected].map(([label,value])=>`<span>${label}</span><strong>${value}</strong>`).join("");}
-renderAccountDetails();
-let selected="USD";
-document.querySelectorAll(".currency-option").forEach(button=>button.addEventListener("click",()=>{
- selected=button.dataset.currency;
- document.querySelectorAll(".currency-option").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
- document.querySelector("#selected-currency").textContent=labels[selected];
- renderAccountDetails();
-}));
-document.querySelector("#send-preview").addEventListener("click",()=>{
- alert("Preview only: "+selected+" receiving account selected. No order has been sent.");
-});
+let selected="USD",currentOrder=null;
+const $=id=>document.getElementById(id);
+function renderAccount(){ $("selected-currency").textContent=labels[selected];$("account-details").replaceChildren();details[selected].forEach(([k,v])=>{const a=document.createElement("span"),b=document.createElement("strong");a.textContent=k;b.textContent=v;$("account-details").append(a,b)});document.querySelectorAll(".currency-option").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.currency===selected))); }
+function amount(){const raw=$("price").value,qty=Math.max(1,Number($("qty").value)||1);return raw.trim()===""?null:Number(raw)*qty}
+function money(v){return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(v)}
+function updateSubtotal(){const v=amount();$("subtotal").textContent=v===null?"To be confirmed":money(v)}
+function collect(){const form=$("order-form");if(!form.reportValidity())return null;const name=$("product").value.trim(),qty=Number($("qty").value),price=$("price").value.trim()===""?null:Number($("price").value);if(!name||!Number.isInteger(qty)||qty<1||qty>99||price!==null&&(!Number.isFinite(price)||price<0)){alert("Please enter a valid product, quantity and price.");return null}const f=new FormData(form);return {ref:"TOG-DEMO-"+new Date().toISOString().replace(/[-:TZ.]/g,"").slice(0,14),product:name,qty,price,total:price===null?null:price*qty,currency:selected,name:f.get("name"),email:f.get("email"),country:f.get("country"),city:f.get("city"),address:f.get("address")}}
+function summary(o){return ["TEST ORDER REQUEST — TURK ORIENTAL GIFTS","Reference: "+o.ref,"Product: "+o.product,"Quantity: "+o.qty,"Subtotal: "+(o.total===null?"To be confirmed":money(o.total)),"Shipping: To be confirmed","Requested transfer currency: "+o.currency,"Customer: "+o.name,"Email: "+o.email,"Country: "+o.country,"City / ZIP: "+o.city,"Delivery address: "+o.address,"Payment status: AWAITING PAYMENT","Please confirm shipping, final amount and the correct receiving-account details. This is a test order from the preview page."].join("\n")}
+function renderInvoice(o){$("invoice-ref").textContent=o.ref;$("invoice-customer").textContent=o.name;$("invoice-email").textContent=o.email;$("invoice-address").textContent=o.address+", "+o.city+", "+o.country;$("invoice-product").textContent=o.product;$("invoice-qty").textContent=String(o.qty);$("invoice-currency").textContent=o.currency;$("invoice-total").textContent=o.total===null?"To be confirmed":money(o.total);$("invoice").hidden=false;$("step1").classList.remove("active");$("step2").classList.remove("active");$("step3").classList.add("active");}
+document.querySelectorAll(".currency-option").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.currency;renderAccount();if(currentOrder){currentOrder=null;$("invoice").hidden=true;$("step3").classList.remove("active");$("step2").classList.add("active")}}));
+$("price").addEventListener("input",updateSubtotal);$("qty").addEventListener("input",updateSubtotal);
+$("review-order").addEventListener("click",()=>{const o=collect();if(!o)return;currentOrder=o;renderInvoice(o);$("action-status").textContent="Test invoice preview created. No payment has been taken."});
+$("whatsapp-order").addEventListener("click",()=>{if(!currentOrder)return;const url="https://wa.me/905344921008?text="+encodeURIComponent(summary(currentOrder));window.open(url,"_blank","noopener,noreferrer");$("action-status").textContent="WhatsApp opened with the test order message. Review it before sending."});
+$("copy-order").addEventListener("click",async()=>{if(!currentOrder)return;const t=summary(currentOrder);try{await navigator.clipboard.writeText(t);$("action-status").textContent="Order summary copied."}catch(e){$("action-status").textContent="Copy is unavailable in this browser. You can send the WhatsApp test request instead."}});
+$("reset-demo").addEventListener("click",()=>{ $("order-form").reset();$("product").value="Sample Turkish gift item";$("qty").value="1";$("price").value="";selected="USD";currentOrder=null;$("invoice").hidden=true;$("action-status").textContent="";$("step1").classList.add("active");$("step2").classList.remove("active");$("step3").classList.remove("active");renderAccount();updateSubtotal();});
+renderAccount();updateSubtotal();
+})();
 </script>
 </body></html>
