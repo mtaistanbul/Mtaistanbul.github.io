@@ -365,3 +365,28 @@ html[dir="rtl"] .field{text-align:right}
     padding:8px!important;
   }
 }
+
+
+/* Refine only the three longer homepage collection captions. */
+.collections-wrap .collection-card[href="#turkish-gifts"] .collection-card-title,
+.collections-wrap .collection-card[href="#handmade-ceramic"] .collection-card-title,
+.collections-wrap .collection-card[href="#stone-art"] .collection-card-title{
+  min-height:64px;
+  padding:10px 14px;
+  font-size:15px;
+  line-height:1.3;
+  letter-spacing:0;
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+}
+@media(max-width:760px){
+  .collections-wrap .collection-card[href="#turkish-gifts"] .collection-card-title,
+  .collections-wrap .collection-card[href="#handmade-ceramic"] .collection-card-title,
+  .collections-wrap .collection-card[href="#stone-art"] .collection-card-title{
+    min-height:56px;
+    padding:9px 8px;
+    font-size:13px;
+    line-height:1.25;
+  }
+}
