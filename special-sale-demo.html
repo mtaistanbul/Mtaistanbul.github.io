@@ -43,8 +43,8 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 <h2>لوحة إدارة العرض</h2><p class="hint">غيّر البيانات وشاهد النتيجة فورًا في المعاينة بالأعلى.</p>
 <div class="field"><label class="checkline"><input id="enabled" type="checkbox" checked> تشغيل العرض في المعاينة</label></div>
 <div class="grid">
-<div class="field"><label for="title">عنوان الشريط</label><input id="title" maxlength="32" value="SPECIAL SALE"></div>
-<div class="field"><label for="message">الرسالة</label><input id="message" maxlength="60" value="LIMITED TIME OFFER"></div>
+<div class="field" style="grid-column:1/-1"><label>عنوان اليافطة حسب اللغة</label><div class="grid"><div><label for="title_tr">Türkçe</label><input id="title_tr" maxlength="40" value="ÖZEL İNDİRİM"></div><div><label for="title_en">English</label><input id="title_en" maxlength="40" value="SPECIAL SALE"></div><div><label for="title_ar">العربية</label><input id="title_ar" maxlength="40" value="عرض خاص"></div></div></div>
+<div class="field" style="grid-column:1/-1"><label>رسالة اليافطة حسب اللغة</label><div class="grid"><div><label for="message_tr">Türkçe</label><input id="message_tr" maxlength="60" value="SINIRLI SÜRELİ FIRSAT"></div><div><label for="message_en">English</label><input id="message_en" maxlength="60" value="LIMITED TIME OFFER"></div><div><label for="message_ar">العربية</label><input id="message_ar" maxlength="60" value="عرض لفترة محدودة"></div></div></div>
 <div class="field"><label for="discount">نسبة الخصم</label><select id="discount"><option>5</option><option>10</option><option>15</option><option>20</option><option selected>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option><option>60</option><option>65</option><option>70</option></select></div>
 <div class="field"><label for="speed">سرعة الفلاش</label><select id="speed"><option value="0.4s">سريع جدًا · 0.4 ثانية</option><option value="0.6s">سريع · 0.6 ثانية</option><option value="0.8s">متوسط سريع · 0.8 ثانية</option><option value="1s">هادئ · ثانية واحدة</option><option value="1.2s" selected>متبادل · 1.2 ثانية</option></select></div>\n<div class="field"><label for="start">بداية العرض</label><input id="start" type="datetime-local"></div>
 <div class="field"><label for="end">نهاية العرض</label><input id="end" type="datetime-local"></div>
@@ -61,24 +61,26 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 const $=id=>document.getElementById(id);
 const URL='https://ymwxaeyhbszurvducnnr.supabase.co';
 const KEY='sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa';
-const DEFAULTS={enabled:true,title:'SPECIAL SALE',message:'LIMITED TIME OFFER',discount:'30',speed:'1.2s',start:'',end:''};
+const DEFAULTS={enabled:true,title_tr:'ÖZEL İNDİRİM',title_en:'SPECIAL SALE',title_ar:'عرض خاص',message_tr:'SINIRLI SÜRELİ FIRSAT',message_en:'LIMITED TIME OFFER',message_ar:'عرض لفترة محدودة',discount:'30',speed:'1.2s',start:'',end:''};
 const keys=Object.keys(DEFAULTS);
+function normalize(data){const d={...DEFAULTS,...(data||{})};if(data?.translations){for(const l of ['tr','en','ar']){if(data.translations[l]?.title)d['title_'+l]=data.translations[l].title;if(data.translations[l]?.message)d['message_'+l]=data.translations[l].message}}if(data?.title){d.title_en=data.title;d.title_tr=d.title_tr||'ÖZEL İNDİRİM';d.title_ar=d.title_ar||'عرض خاص'}if(data?.message){d.message_en=data.message;if(data.message==='Grand opening sale'){d.message_tr='Açılışa Özel Kampanya';d.message_ar='عرض الافتتاح الكبير'}else{d.message_tr=d.message_tr||'SINIRLI SÜRELİ FIRSAT';d.message_ar=d.message_ar||'عرض لفترة محدودة'}}return d}
+function toPayload(){const d=formData();return {enabled:d.enabled,discount:d.discount,speed:d.speed,start:d.start,end:d.end,translations:{tr:{title:d.title_tr,message:d.message_tr},en:{title:d.title_en,message:d.message_en},ar:{title:d.title_ar,message:d.message_ar}}}}
 let sb=null,authorized=false;
 function showStatus(message,ok=false){$('status').textContent=message;$('status').style.color=ok?'#326143':'#8a2e1d'}
 function formData(){const data={};keys.forEach(k=>data[k]=$(k).type==='checkbox'?$(k).checked:$(k).value);return data}
-function fill(data){keys.forEach(k=>{if(data[k]!==undefined){if($(k).type==='checkbox')$(k).checked=!!data[k];else $(k).value=data[k]}});render()}
+function fill(data){const d=normalize(data);keys.forEach(k=>{if(d[k]!==undefined){if($(k).type==='checkbox')$(k).checked=!!d[k];else $(k).value=d[k]}});render()}
 function render(){
  $('salePreview').style.setProperty('--flash-speed',$('speed').value||'1.2s');
  const on=$('enabled').checked;
  $('salePreview').classList.toggle('preview-off',!on);
- $('previewTitle').textContent=$('title').value.trim()||'SPECIAL SALE';
- $('previewMessage').textContent=$('message').value.trim()||'LIMITED TIME OFFER';
+ $('previewTitle').textContent=$('title_tr').value.trim()||'ÖZEL İNDİRİM';
+ $('previewMessage').textContent=$('message_tr').value.trim()||'SINIRLI SÜRELİ FIRSAT';
  $('previewPercent').textContent='UP TO '+$('discount').value+'% OFF';
 }
 async function saveSettings(){
  if(!authorized){showStatus('سجّل الدخول أولًا من لوحة الإدارة ثم ارجع إلى هنا.');return}
  const button=$('save');button.disabled=true;showStatus('جارٍ حفظ التغييرات على الموقع…');
- const data=formData();
+ const data=toPayload();
  try{
   const {error}=await sb.from('store_settings').upsert({key:'homepage_banner',value:data,updated_at:new Date().toISOString()},{onConflict:'key'});
   if(error)throw error;
