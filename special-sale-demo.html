@@ -93,8 +93,18 @@ async function saveSettings(){
   if(error)throw error;
   const {data:saved,error:verifyError}=await sb.from('store_settings').select('value').eq('key','homepage_banner').maybeSingle();
   if(verifyError)throw verifyError;
-  const expected=JSON.stringify(data.translations),actual=JSON.stringify(saved?.value?.translations);
-  if(!saved?.value||expected!==actual||String(saved.value.discount)!==String(data.discount))throw new Error('تم إرسال الحفظ لكن البيانات المقروءة لا تطابق الخانات. لم نغيّر أي إعداد آخر.');
+  const savedValue=saved?.value;
+  const translationsMatch=['tr','en','ar'].every(lang=>
+   savedValue?.translations?.[lang]?.title===data.translations[lang].title&&
+   savedValue?.translations?.[lang]?.message===data.translations[lang].message
+  );
+  const settingsMatch=!!savedValue&&
+   String(savedValue.enabled)===String(data.enabled)&&
+   String(savedValue.discount)===String(data.discount)&&
+   savedValue.speed===data.speed&&
+   String(savedValue.start||'')===String(data.start||'')&&
+   String(savedValue.end||'')===String(data.end||'');
+  if(!settingsMatch||!translationsMatch)throw new Error('لم تتطابق كل الإعدادات بعد إعادة القراءة. راجع الاتصال وحاول مرة أخرى.');
   showStatus('تم الحفظ والتحقق: كل لغة محفوظة في خانتها الصحيحة. حدّث الصفحة الرئيسية لمراجعة النتيجة.',true);
  }catch(error){showStatus('لم يتم الحفظ: '+(error.message||'حدث خطأ غير معروف'))}
  finally{button.disabled=false}
