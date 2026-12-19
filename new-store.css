@@ -348,3 +348,20 @@ html[dir="rtl"] .field{text-align:right}
 /* Cream surround directly around homepage collection photos. */
 .collections-wrap .collection-card{background:#f3ead8!important}
 .collections-wrap .collection-card img{background:#f3ead8!important}
+
+
+/* Show embedded lettering fully on the mug, ceramic and framed-art collection photos. */
+.collections-wrap .collection-card[href="#turkish-gifts"] img,
+.collections-wrap .collection-card[href="#handmade-ceramic"] img,
+.collections-wrap .collection-card[href="#stone-art"] img{
+  object-fit:contain!important;
+  padding:12px!important;
+  background:#f3ead8!important;
+}
+@media(max-width:760px){
+  .collections-wrap .collection-card[href="#turkish-gifts"] img,
+  .collections-wrap .collection-card[href="#handmade-ceramic"] img,
+  .collections-wrap .collection-card[href="#stone-art"] img{
+    padding:8px!important;
+  }
+}
