@@ -399,3 +399,24 @@ html[dir="rtl"] .field{text-align:right}
   object-fit:cover!important;
   padding:0!important;
 }
+
+
+/* Give the Stone Art & Paintings caption more room without changing its photo. */
+.collections-wrap .collection-card[href="#stone-art"] .collection-card-title{
+  min-height:64px;
+  padding:10px 16px;
+  font-size:14px;
+  line-height:1.3;
+  letter-spacing:0;
+  word-break:normal;
+  overflow-wrap:normal;
+  hyphens:none;
+}
+@media(max-width:760px){
+  .collections-wrap .collection-card[href="#stone-art"] .collection-card-title{
+    min-height:56px;
+    padding:9px 10px;
+    font-size:12px;
+    line-height:1.25;
+  }
+}
