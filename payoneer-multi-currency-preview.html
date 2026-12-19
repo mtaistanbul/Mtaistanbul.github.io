@@ -11,7 +11,7 @@
 .currency-option{border:1px solid #d8c39b;border-radius:12px;background:#fffdf8;padding:14px 8px;text-align:center;cursor:pointer;color:#493a2a;font-weight:700}
 .currency-option[aria-pressed="true"]{border:2px solid #4b2d78;background:#f4eff9}
 .currency-option small{display:block;font-weight:400;color:#756b5d;margin-top:4px}
-.currency-panel{border:1px solid #d8c39b;border-radius:12px;background:#fffaf0;padding:16px;margin-top:12px}
+.currency-panel{border:1px solid #d8c39b;border-radius:12px;background:#fffaf0;padding:16px;margin-top:12px}.bank-detail{display:grid;grid-template-columns:120px 1fr;gap:7px 12px;margin-top:12px;font-size:14px}.bank-detail span{color:#756b5d}.bank-detail strong{overflow-wrap:anywhere;color:#493a2a}@media(max-width:520px){.bank-detail{grid-template-columns:1fr;gap:2px}.bank-detail strong{margin-bottom:8px}}
 .preview-note{font-size:12px;line-height:1.55;color:#756b5d;background:#fff9ec;border:1px dashed #b58b45;padding:12px;border-radius:10px}
 @media(max-width:520px){.currency-options{gap:6px}.currency-option{padding:12px 4px;font-size:13px}}
 </style>
@@ -34,7 +34,7 @@
 <h3 id="selected-currency" style="margin:0 0 8px;color:#493a2a">USD · United States</h3>
 <p style="margin:0;color:#665b4b">Payoneer receiving account</p>
 <p style="font-size:17px;font-weight:700;margin:8px 0 0">Beneficiary: AYMAN MOUSTAFA ELERAKY</p>
-<p class="preview-note" style="margin-top:14px">Bank name, account number, routing / SWIFT details, and exact transfer instructions are intentionally not displayed in this preview. They must be taken directly from the matching active Payoneer Receiving Account and shared privately with the buyer.</p>
+<div id="account-details" class="bank-detail" aria-live="polite"></div><p class="preview-note" style="margin-top:14px">Demo page only. Confirm the account is eligible for customer commercial payments with Payoneer before using these details for live orders. Never mark an order paid until the incoming funds are verified.</p>
 </div>
 </section>
 <section class="checkout-card">
@@ -54,11 +54,19 @@
 <footer class="footer"><a href="new-store.html">Back to store</a> · <a href="policies-tr.html">Policies</a> · <a href="customer-service.html">Customer Service</a> · info@turkorientalgifts.com</footer>
 <script>
 const labels={USD:"USD · United States",CAD:"CAD · Canada",EUR:"EUR · Euro account"};
+const accountDetails={
+ USD:[["Account status","Existing USD account — details not shown in this preview"]],
+ CAD:[["Account status","Details pending — add after the CAD Receiving Account is created"]],
+ EUR:[["Bank name","Banking Circle S.A."],["Bank address","2, Boulevard de la Foire, L-1528 Luxembourg"],["IBAN","LU084080000074833059"],["BIC / SWIFT","BCIRLULL"],["Beneficiary","AYMAN MOUSTAFA ELERAKY"]]
+};
+function renderAccountDetails(){document.querySelector("#account-details").innerHTML=accountDetails[selected].map(([label,value])=>`<span>${label}</span><strong>${value}</strong>`).join("");}
+renderAccountDetails();
 let selected="USD";
 document.querySelectorAll(".currency-option").forEach(button=>button.addEventListener("click",()=>{
  selected=button.dataset.currency;
  document.querySelectorAll(".currency-option").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
  document.querySelector("#selected-currency").textContent=labels[selected];
+ renderAccountDetails();
 }));
 document.querySelector("#send-preview").addEventListener("click",()=>{
  alert("Preview only: "+selected+" receiving account selected. No order has been sent.");
