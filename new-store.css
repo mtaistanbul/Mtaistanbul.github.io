@@ -343,3 +343,8 @@ html[dir="rtl"] .field{text-align:right}
 .collections-wrap{background:#f3ead8}
 .collections-wrap .collection-card,
 .collections-wrap .collection-card-title{background:#fffaf0}
+
+
+/* Cream surround directly around homepage collection photos. */
+.collections-wrap .collection-card{background:#f3ead8!important}
+.collections-wrap .collection-card img{background:#f3ead8!important}
