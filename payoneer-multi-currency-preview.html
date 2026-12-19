@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Payoneer Multi-Currency Preview | Turk Oriental Gifts</title>
+<link rel="stylesheet" href="new-store.css">
+<script defer src="new-store.js?v=admin-db-dec18-1"></script>
+<style>
+.currency-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.currency-option{border:1px solid #d8c39b;border-radius:12px;background:#fffdf8;padding:14px 8px;text-align:center;cursor:pointer;color:#493a2a;font-weight:700}
+.currency-option[aria-pressed="true"]{border:2px solid #4b2d78;background:#f4eff9}
+.currency-option small{display:block;font-weight:400;color:#756b5d;margin-top:4px}
+.currency-panel{border:1px solid #d8c39b;border-radius:12px;background:#fffaf0;padding:16px;margin-top:12px}
+.preview-note{font-size:12px;line-height:1.55;color:#756b5d;background:#fff9ec;border:1px dashed #b58b45;padding:12px;border-radius:10px}
+@media(max-width:520px){.currency-options{gap:6px}.currency-option{padding:12px 4px;font-size:13px}}
+</style>
+</head>
+<body>
+<div class="topbar">PREVIEW ONLY · TURKISH GIFTS • ART • HANDCRAFTED PRODUCTS</div>
+<header class="site-header"><nav class="nav"><a href="new-store.html">Continue Shopping</a></nav><a class="brand" href="new-store.html"><strong>Turk Oriental Gifts</strong><span>ONLINE STORE</span><small>Turkish Gifts • Art • Handcrafted Products</small></a></header>
+<main class="checkout-wrap">
+<div class="section-heading"><span class="eyebrow">MULTI-CURRENCY PAYMENT PREVIEW</span><h2>Payoneer Bank Transfer</h2><p>Select the receiving-account currency for your order.</p><p class="preview-note"><strong>DEMO ONLY:</strong> This is a separate preview. No account or routing numbers are shown, and no payment is collected. The final payable amount and transfer instructions must be confirmed for the selected currency before the customer sends money.</p></div>
+<section class="checkout-card"><h2>Your Order</h2><div id="checkout-items"><p class="muted">Sample order preview</p></div><div class="cart-total"><span>Order total</span><b id="checkout-total">To be confirmed</b></div><p class="muted">The final total will be quoted in the selected currency after shipping is confirmed.</p></section>
+<section class="checkout-card">
+<h2>Choose transfer currency</h2>
+<div class="currency-options" role="group" aria-label="Receiving account currency">
+<button class="currency-option" type="button" data-currency="USD" aria-pressed="true">USD<small>United States</small></button>
+<button class="currency-option" type="button" data-currency="CAD" aria-pressed="false">CAD<small>Canada</small></button>
+<button class="currency-option" type="button" data-currency="EUR" aria-pressed="false">EUR<small>Euro account</small></button>
+</div>
+<div class="currency-panel" aria-live="polite">
+<p style="font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#8a7657;margin:0 0 8px">Selected receiving account</p>
+<h3 id="selected-currency" style="margin:0 0 8px;color:#493a2a">USD · United States</h3>
+<p style="margin:0;color:#665b4b">Payoneer receiving account</p>
+<p style="font-size:17px;font-weight:700;margin:8px 0 0">Beneficiary: AYMAN MOUSTAFA ELERAKY</p>
+<p class="preview-note" style="margin-top:14px">Bank name, account number, routing / SWIFT details, and exact transfer instructions are intentionally not displayed in this preview. They must be taken directly from the matching active Payoneer Receiving Account and shared privately with the buyer.</p>
+</div>
+</section>
+<section class="checkout-card">
+<h2>Seller Details</h2>
+<p style="font-size:18px;font-weight:700;margin:0">AYMAN MOUSTAFA ELERAKY</p>
+<p style="margin:4px 0 0">Manager</p>
+<p style="margin:4px 0 0">Turk Oriental Gifts</p>
+<p class="muted" style="margin-top:14px">The seller's legal details will be shown on the appropriate sales document. The bank-transfer beneficiary remains the exact name registered on the selected Payoneer account.</p>
+</section>
+<section class="checkout-card">
+<h2>After payment</h2>
+<div class="notice"><strong>Payment status: Awaiting payment</strong><br>The order is marked PAID only after the incoming transfer is received and verified in the matching Payoneer currency account. A buyer receipt is then issued with the confirmed amount and currency.</div>
+<button class="btn primary full" type="button" id="send-preview">Preview order request via WhatsApp</button>
+<p class="preview-note" style="margin-top:12px">Preview button only. This demo does not send an order, open a payment request, or transfer funds.</p>
+</section>
+</main>
+<footer class="footer"><a href="new-store.html">Back to store</a> · <a href="policies-tr.html">Policies</a> · <a href="customer-service.html">Customer Service</a> · info@turkorientalgifts.com</footer>
+<script>
+const labels={USD:"USD · United States",CAD:"CAD · Canada",EUR:"EUR · Euro account"};
+let selected="USD";
+document.querySelectorAll(".currency-option").forEach(button=>button.addEventListener("click",()=>{
+ selected=button.dataset.currency;
+ document.querySelectorAll(".currency-option").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+ document.querySelector("#selected-currency").textContent=labels[selected];
+}));
+document.querySelector("#send-preview").addEventListener("click",()=>{
+ alert("Preview only: "+selected+" receiving account selected. No order has been sent.");
+});
+</script>
+</body></html>
