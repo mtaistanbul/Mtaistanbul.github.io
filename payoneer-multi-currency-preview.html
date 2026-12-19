@@ -53,7 +53,7 @@
 <h3 id="selected-currency" style="margin:0 0 8px;color:var(--demo-ink)">USD · United States</h3>
 <p style="margin:0;color:var(--demo-muted)">Payoneer receiving account · Beneficiary: AYMAN MOUSTAFA ELERAKY</p>
 <div id="account-details" class="bank-detail"></div>
-<p class="demo-note" style="margin-top:14px">Bank details are displayed only where entered. USD account details are to be confirmed in this demo; CAD details are pending account setup. Do not send money until the seller confirms the correct account and final amount.</p>
+<p class="demo-note" style="margin-top:14px">Bank details are displayed for the selected currency. USD details must be confirmed with the seller. Do not send money until the seller confirms the correct account and final amount.</p>
 </div>
 </section>
 <section class="demo-card">
@@ -86,7 +86,7 @@
 const labels={USD:"USD · United States",CAD:"CAD · Canada",EUR:"EUR · Euro account"};
 const details={
  USD:[["Account status","Existing USD account — confirm details with seller"]],
- CAD:[["Account status","Details pending — add after the CAD Receiving Account is created"]],
+ CAD:[["Bank name","Citibank N.A. Canadian Branch"],["Bank address","123 Front St. West, Toronto, ON M5J 2M3, Canada"],["Institution number","0328"],["Transit number","20012"],["Account type","CHECKING"],["Account number","3013211958"],["Beneficiary","AYMAN MOUSTAFA ELERAKY"]],
  EUR:[["Bank name","Banking Circle S.A."],["Bank address","2, Boulevard de la Foire, L-1528 Luxembourg"],["IBAN","LU084080000074833059"],["BIC / SWIFT","BCIRLULL"],["Beneficiary","AYMAN MOUSTAFA ELERAKY"]]
 };
 let selected="USD",currentOrder=null;
