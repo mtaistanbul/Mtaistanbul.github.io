@@ -420,3 +420,15 @@ html[dir="rtl"] .field{text-align:right}
     line-height:1.25;
   }
 }
+
+
+/* Warm cream header directly beneath the blue announcement strip. */
+.site-header{
+  background:#f3ead8!important;
+}
+.site-header .header-icon{
+  background:#fffaf0!important;
+}
+.search-bar{
+  background:#f3ead8!important;
+}
