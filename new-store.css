@@ -262,3 +262,78 @@ html[dir="rtl"] .field{text-align:right}
 .category-back-live[hidden]{display:none!important}
 @media(max-width:760px){.collections-wrap{padding:32px 4%}.collections-wrap .collections{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.collections-wrap .collection-card{min-height:145px;aspect-ratio:1.12;border-radius:9px}.collections-wrap .collection-card-title{left:11px;bottom:12px;font-size:16px}.collections-wrap .collection-card-arrow{right:9px;bottom:9px;width:25px;height:25px}}
 @media(max-width:370px){.collections-wrap .collections{gap:8px}.collections-wrap .collection-card{min-height:130px}}
+
+
+/* Refined homepage collection gallery: calm editorial cards with clear labels. */
+.collections-wrap{
+  padding:clamp(38px,5vw,64px) 5%;
+  background:#fbf7ee;
+}
+.collections-intro{margin-bottom:32px}
+.collections-intro .eyebrow{font-size:10px;letter-spacing:2.4px}
+.collections-intro h2{margin:8px 0 0;font-size:clamp(27px,3.5vw,35px);letter-spacing:.1px}
+.collections-intro p{display:none}
+.collections-wrap .collections{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:24px 22px;
+  max-width:1160px;
+}
+.collections-wrap .collection-card{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:0;
+  aspect-ratio:auto;
+  overflow:hidden;
+  border:1px solid #e5dac4;
+  border-radius:8px;
+  background:#fffdf8;
+  box-shadow:0 3px 12px rgba(50,42,29,.055);
+  transition:transform .25s ease,box-shadow .25s ease;
+}
+.collections-wrap .collection-card:hover{
+  transform:translateY(-3px);
+  box-shadow:0 9px 22px rgba(50,42,29,.10);
+}
+.collections-wrap .collection-card img{
+  position:relative;
+  inset:auto;
+  display:block;
+  width:100%;
+  aspect-ratio:1.42;
+  height:auto;
+  object-fit:cover;
+  transition:transform .4s ease;
+}
+.collections-wrap .collection-card-shade{display:none}
+.collections-wrap .collection-card-title{
+  position:relative;
+  inset:auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:58px;
+  width:100%;
+  padding:12px 10px;
+  color:#243b49;
+  background:#fffdf8;
+  text-align:center;
+  font:600 clamp(15px,1.5vw,18px)/1.25 Georgia,serif;
+  letter-spacing:.1px;
+  text-shadow:none;
+  overflow-wrap:anywhere;
+}
+.collections-wrap .collection-card-arrow{display:none}
+@media(max-width:760px){
+  .collections-wrap{padding:34px 4.5%}
+  .collections-intro{margin-bottom:24px}
+  .collections-wrap .collections{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+  .collections-wrap .collection-card{min-height:0}
+  .collections-wrap .collection-card img{aspect-ratio:1.12}
+  .collections-wrap .collection-card-title{min-height:54px;padding:10px 7px;font-size:15px;line-height:1.2}
+}
+@media(max-width:370px){
+  .collections-wrap .collections{gap:13px 9px}
+  .collections-wrap .collection-card-title{font-size:14px}
+}
