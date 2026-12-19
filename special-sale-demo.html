@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Special Sale Demo | Turk Oriental Gifts</title>
+<title>Sale Banner Control | Turk Oriental Gifts</title>
 <style>
 :root{--cream:#f7f2e8;--paper:#fffdf8;--ink:#17334a;--gold:#c49a4a;--wine:#8f1735;--line:#e9dfcf}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}
@@ -36,7 +36,7 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 <body>
 <header><div class="brand">Turk Oriental Gifts<small>SPECIAL SALE CONTROL</small></div><a class="back" href="/sale-control.html">العودة إلى لوحة الإدارة ↗</a></header>
 <main class="wrap">
-<section class="intro"><h1>معاينة عرض SPECIAL SALE</h1><p>جرّب شكل الشريط وإعدادات العرض قبل اعتماد التصميم النهائي.<br>التغييرات التي تحفظها هنا تُنشر على يافطة الصفحة الرئيسية مباشرة.</p></section>
+<section class="intro"><h1>إدارة يافطة SPECIAL SALE</h1><p>عدّل اليافطة واحفظ التغييرات لتظهر على الصفحة الرئيسية.<br>التغييرات التي تحفظها هنا تُنشر على يافطة الصفحة الرئيسية مباشرة.</p></section>
 <div class="preview-label">LIVE PREVIEW · STORE ANNOUNCEMENT</div>
 <section id="salePreview" class="sale-strip"><div class="sale-title" id="previewTitle">SPECIAL SALE</div><div class="sale-sub" id="previewMessage">LIMITED TIME OFFER</div><div class="sale-percent" id="previewPercent">UP TO 30% OFF</div></section>
 <section class="panel">
@@ -46,8 +46,7 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 <div class="field"><label for="title">عنوان الشريط</label><input id="title" maxlength="32" value="SPECIAL SALE"></div>
 <div class="field"><label for="message">الرسالة</label><input id="message" maxlength="60" value="LIMITED TIME OFFER"></div>
 <div class="field"><label for="discount">نسبة الخصم</label><select id="discount"><option>5</option><option>10</option><option>15</option><option>20</option><option selected>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option><option>60</option><option>65</option><option>70</option></select></div>
-<div class="field"><label for="speed">سرعة الفلاش</label><select id="speed"><option value="0.4s">سريع جدًا · 0.4 ثانية</option><option value="0.6s">سريع · 0.6 ثانية</option><option value="0.8s">متوسط سريع · 0.8 ثانية</option><option value="1s">هادئ · ثانية واحدة</option><option value="1.2s" selected>متبادل · 1.2 ثانية</option></select></div>\n<div class="field"><label for="scope">نطاق العرض (تجريبي)</label><select id="scope"><option value="all">كل المنتجات</option><option value="selected">منتجات محددة</option></select></div>
-<div class="field"><label for="start">بداية العرض</label><input id="start" type="datetime-local"></div>
+<div class="field"><label for="speed">سرعة الفلاش</label><select id="speed"><option value="0.4s">سريع جدًا · 0.4 ثانية</option><option value="0.6s">سريع · 0.6 ثانية</option><option value="0.8s">متوسط سريع · 0.8 ثانية</option><option value="1s">هادئ · ثانية واحدة</option><option value="1.2s" selected>متبادل · 1.2 ثانية</option></select></div>\n<div class="field"><label for="start">بداية العرض</label><input id="start" type="datetime-local"></div>
 <div class="field"><label for="end">نهاية العرض</label><input id="end" type="datetime-local"></div>
 </div>
 <div class="actions"><button class="save" id="save">حفظ التغييرات على الموقع</button><button class="reset" id="reset">استعادة الإعدادات الافتراضية</button></div>
@@ -62,7 +61,7 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 const $=id=>document.getElementById(id);
 const URL='https://ymwxaeyhbszurvducnnr.supabase.co';
 const KEY='sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa';
-const DEFAULTS={enabled:true,title:'SPECIAL SALE',message:'LIMITED TIME OFFER',discount:'30',scope:'all',speed:'1.2s',start:'',end:''};
+const DEFAULTS={enabled:true,title:'SPECIAL SALE',message:'LIMITED TIME OFFER',discount:'30',speed:'1.2s',start:'',end:''};
 const keys=Object.keys(DEFAULTS);
 let sb=null,authorized=false;
 function showStatus(message,ok=false){$('status').textContent=message;$('status').style.color=ok?'#326143':'#8a2e1d'}
