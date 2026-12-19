@@ -100,10 +100,18 @@ async function init(){
  authorized=true;
  const {data,error:readError}=await sb.from('store_settings').select('value').eq('key','homepage_banner').maybeSingle();
  if(readError){showStatus('تعذر تحميل إعدادات البانر: '+readError.message);return}
- if(data?.value&&typeof data.value==='object')fill(data.value);else fill(DEFAULTS);
- showStatus('متصل بالموقع. أي حفظ هنا سيظهر على الصفحة الرئيسية.',true);
+ if(data?.value&&typeof data.value==='object'){fill(data.value);showStatus('تم تحميل إعدادات البانر المحفوظة من الموقع.',true);}
+ else{
+  let previous=null;try{previous=JSON.parse(localStorage.getItem('tog-special-sale-demo')||'null')}catch(e){}
+  if(previous&&typeof previous==='object'){
+   fill(previous);
+   const {error:moveError}=await sb.from('store_settings').upsert({key:'homepage_banner',value:previous,updated_at:new Date().toISOString()},{onConflict:'key'});
+   if(moveError)showStatus('وجدت إعداداتك السابقة على هذا الجهاز لكن تعذر نقلها: '+moveError.message);
+   else showStatus('تم نقل إعداداتك السابقة وحفظها للموقع. افتح الصفحة الرئيسية لمراجعة البانر.',true);
+  }else{fill(DEFAULTS);showStatus('متصل بالموقع. أي حفظ هنا سيظهر على الصفحة الرئيسية.',true);}
+ }
 }
 init().catch(error=>showStatus('تعذر تشغيل لوحة البانر: '+(error.message||String(error))));
 })();
-</script></script>
+</script>
 </body></html>
