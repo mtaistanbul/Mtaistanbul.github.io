@@ -34,9 +34,9 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 </style>
 </head>
 <body>
-<header><div class="brand">Turk Oriental Gifts<small>SPECIAL SALE CONTROL — DEMO</small></div><a class="back" href="/">العودة إلى المتجر ↗</a></header>
+<header><div class="brand">Turk Oriental Gifts<small>SPECIAL SALE CONTROL</small></div><a class="back" href="/sale-control.html">العودة إلى لوحة الإدارة ↗</a></header>
 <main class="wrap">
-<section class="intro"><h1>معاينة عرض SPECIAL SALE</h1><p>جرّب شكل الشريط وإعدادات العرض قبل اعتماد التصميم النهائي.<br>كل التغييرات هنا تجريبية ومحفوظة على هذا المتصفح فقط.</p></section>
+<section class="intro"><h1>معاينة عرض SPECIAL SALE</h1><p>جرّب شكل الشريط وإعدادات العرض قبل اعتماد التصميم النهائي.<br>التغييرات التي تحفظها هنا تُنشر على يافطة الصفحة الرئيسية مباشرة.</p></section>
 <div class="preview-label">LIVE PREVIEW · STORE ANNOUNCEMENT</div>
 <section id="salePreview" class="sale-strip"><div class="sale-title" id="previewTitle">SPECIAL SALE</div><div class="sale-sub" id="previewMessage">LIMITED TIME OFFER</div><div class="sale-percent" id="previewPercent">UP TO 30% OFF</div></section>
 <section class="panel">
@@ -50,18 +50,60 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 <div class="field"><label for="start">بداية العرض</label><input id="start" type="datetime-local"></div>
 <div class="field"><label for="end">نهاية العرض</label><input id="end" type="datetime-local"></div>
 </div>
-<div class="actions"><button class="save" id="save">حفظ إعدادات المعاينة</button><button class="reset" id="reset">إعادة الإعدادات الأصلية</button></div>
+<div class="actions"><button class="save" id="save">حفظ التغييرات على الموقع</button><button class="reset" id="reset">استعادة الإعدادات الافتراضية</button></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
-<div class="note"><b>مهم:</b> دي صفحة عرض تجريبية فقط. لا تغيّر أسعار المنتجات ولا تفعّل خصومات حقيقية ولا تنشر الشريط على المتجر. ربط لوحة الإدارة بالمتجر يحتاج اعتماد الإعدادات النهائية وتأمين صلاحية دخول المدير.</div>
+<div class="note"><b>مهم:</b> التعديلات هنا تتحكم في يافطة الصفحة الرئيسية فقط. لا تغيّر أسعار المنتجات ولا إعدادات خصومات المنتجات. يلزم تسجيل الدخول كمدير من لوحة الإدارة أولًا.</div>
 </section>
 </main>
-<footer>Turk Oriental Gifts · Special Sale Preview</footer>
+<footer>Turk Oriental Gifts · Special Sale Control</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-(()=>{const $=id=>document.getElementById(id);const keys=["enabled","title","message","discount","scope","speed","start","end"];
-function render(){$("salePreview").style.setProperty("--flash-speed",$("speed").value||"0.8s");const on=$("enabled").checked;$("salePreview").classList.toggle("preview-off",!on);$("previewTitle").textContent=$("title").value.trim()||"SPECIAL SALE";$("previewMessage").textContent=$("message").value.trim()||"LIMITED TIME OFFER";$("previewPercent").textContent="UP TO "+$("discount").value+"% OFF";$("status").textContent=on?"العرض ظاهر في المعاينة.":"العرض متوقف في المعاينة."}
-keys.forEach(k=>$(k).addEventListener("input",render));$("save").addEventListener("click",()=>{const data={};keys.forEach(k=>data[k]=$(k).type==="checkbox"?$(k).checked:$(k).value);try{localStorage.setItem("tog-special-sale-demo",JSON.stringify(data));$("status").textContent="تم حفظ إعدادات المعاينة على هذا المتصفح."; }catch(e){$("status").textContent="تعذّر الحفظ على هذا المتصفح، لكن المعاينة تعمل."}});
-$("reset").addEventListener("click",()=>{localStorage.removeItem("tog-special-sale-demo");$("enabled").checked=true;$("title").value="SPECIAL SALE";$("message").value="LIMITED TIME OFFER";$("discount").value="30";$("scope").value="all";$("speed").value="1.2s";$("start").value="";$("end").value="";render();$("status").textContent="رجعت الإعدادات الأصلية."});
-try{const saved=JSON.parse(localStorage.getItem("tog-special-sale-demo")||"null");if(saved)keys.forEach(k=>{if(saved[k]!==undefined)$(k).type==="checkbox"?$(k).checked=!!saved[k]:$(k).value=saved[k]})}catch(e){}render();
+(()=>{
+const $=id=>document.getElementById(id);
+const URL='https://ymwxaeyhbszurvducnnr.supabase.co';
+const KEY='sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa';
+const DEFAULTS={enabled:true,title:'SPECIAL SALE',message:'LIMITED TIME OFFER',discount:'30',scope:'all',speed:'1.2s',start:'',end:''};
+const keys=Object.keys(DEFAULTS);
+let sb=null,authorized=false;
+function showStatus(message,ok=false){$('status').textContent=message;$('status').style.color=ok?'#326143':'#8a2e1d'}
+function formData(){const data={};keys.forEach(k=>data[k]=$(k).type==='checkbox'?$(k).checked:$(k).value);return data}
+function fill(data){keys.forEach(k=>{if(data[k]!==undefined){if($(k).type==='checkbox')$(k).checked=!!data[k];else $(k).value=data[k]}});render()}
+function render(){
+ $('salePreview').style.setProperty('--flash-speed',$('speed').value||'1.2s');
+ const on=$('enabled').checked;
+ $('salePreview').classList.toggle('preview-off',!on);
+ $('previewTitle').textContent=$('title').value.trim()||'SPECIAL SALE';
+ $('previewMessage').textContent=$('message').value.trim()||'LIMITED TIME OFFER';
+ $('previewPercent').textContent='UP TO '+$('discount').value+'% OFF';
+}
+async function saveSettings(){
+ if(!authorized){showStatus('سجّل الدخول أولًا من لوحة الإدارة ثم ارجع إلى هنا.');return}
+ const button=$('save');button.disabled=true;showStatus('جارٍ حفظ التغييرات على الموقع…');
+ const data=formData();
+ try{
+  const {error}=await sb.from('store_settings').upsert({key:'homepage_banner',value:data,updated_at:new Date().toISOString()},{onConflict:'key'});
+  if(error)throw error;
+  showStatus('تم حفظ التغييرات ونشرها على يافطة الصفحة الرئيسية. حدّث الصفحة الرئيسية لرؤية النتيجة.',true);
+ }catch(error){showStatus('لم يتم الحفظ: '+(error.message||'حدث خطأ غير معروف'))}
+ finally{button.disabled=false}
+}
+async function init(){
+ keys.forEach(k=>$(k).addEventListener('input',render));
+ $('save').addEventListener('click',saveSettings);
+ $('reset').addEventListener('click',()=>{fill(DEFAULTS);saveSettings()});
+ if(!window.supabase?.createClient){showStatus('تعذر تحميل خدمة الحفظ. حدّث الصفحة وحاول مرة أخرى.');return}
+ sb=window.supabase.createClient(URL,KEY);
+ const {data:{session}}=await sb.auth.getSession();
+ if(!session){showStatus('يلزم تسجيل الدخول أولًا من لوحة الإدارة: افتح sale-control ثم ارجع إلى Sale Banner.');return}
+ const {data:isAdmin,error}=await sb.rpc('is_store_admin');
+ if(error||isAdmin!==true){showStatus('الحساب الحالي غير مصرح له بإدارة البانر.');return}
+ authorized=true;
+ const {data,error:readError}=await sb.from('store_settings').select('value').eq('key','homepage_banner').maybeSingle();
+ if(readError){showStatus('تعذر تحميل إعدادات البانر: '+readError.message);return}
+ if(data?.value&&typeof data.value==='object')fill(data.value);else fill(DEFAULTS);
+ showStatus('متصل بالموقع. أي حفظ هنا سيظهر على الصفحة الرئيسية.',true);
+}
+init().catch(error=>showStatus('تعذر تشغيل لوحة البانر: '+(error.message||String(error))));
 })();
-</script>
+</script></script>
 </body></html>
