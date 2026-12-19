@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Payoneer Transfer Preview | Turk Oriental Gifts</title><meta name="description" content="Discover Turkish handmade gifts, mosaic lamps, gobelin cushions, ceramics, tea and coffee sets."><link rel="stylesheet" href="new-store.css"><script defer src="new-store.js?v=admin-db-dec18-1"></script><script defer src="new-language.js?v=payoneer-transfer-dec19-1"></script></head><body><div class="topbar">PREVIEW ONLY · TURKISH GIFTS • ART • HANDCRAFTED PRODUCTS</div><header class="site-header"><nav class="nav"><a href="new-store.html">Continue Shopping</a></nav><a class="brand" href="new-store.html"><strong>Turk Oriental Gifts</strong><span>ONLINE STORE</span><small>Turkish Gifts • Art • Handcrafted Products</small></a></header><main class="checkout-wrap"><div class="section-heading"><span class="eyebrow">PAYMENT METHOD PREVIEW</span><h2>Checkout</h2><p>Review your order and send your details to our team.</p><p style="margin-top:10px;padding:10px 14px;border:1px dashed #b58b45;border-radius:10px;background:#fff9ec;color:#75551f;font-size:13px"><strong>DEMO PAGE ONLY:</strong> This is a separate preview. No bank account or routing details are displayed and no payment is collected here.</p></div><section class="checkout-card"><h2>Your Order</h2><div id="checkout-items"></div><div class="cart-total"><span>Subtotal</span><b id="checkout-total">$0.00</b></div><p class="muted">Shipping will be confirmed according to destination and parcel details.</p></section><form id="checkout-form" class="checkout-card"><h2>Customer & Delivery Details</h2><div class="form-grid"><label class="field">Full name<input name="name" required></label><label class="field">Email address<input type="email" name="email" required></label><label class="field">Country<input name="country" required></label><label class="field">City / ZIP code<input name="city" required></label><label class="field fullrow">Full delivery address<textarea name="address" rows="3" required></textarea></label><label class="field fullrow">Payment preference<select name="payment"><option>Pay by WhatsApp (payment instructions)</option><option>Bank Transfer – Payoneer</option><option>Card payment (available after gateway activation)</option></select></label></div><section class="checkout-card" style="margin-top:16px;border:1px solid #d8c39b;background:#fffaf0">
+<h2 style="display:flex;align-items:center;gap:10px"><span style="display:inline-block;padding:5px 10px;border-radius:6px;background:#4b2d78;color:#fff;font-size:13px;letter-spacing:.4px">Payoneer</span> Bank Transfer</h2>
+<p style="margin:8px 0 14px;color:#665b4b">Beneficiary name for the bank transfer:</p>
+<p style="font-size:18px;font-weight:700;letter-spacing:.3px;margin:0 0 16px">AYMAN MOUSTAFA ELERAKY</p>
+<div style="border-top:1px solid #e5d8c1;padding-top:14px">
+<p style="font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:#8a7657;margin:0 0 7px">Seller details shown on the order document</p>
+<p style="font-weight:700;margin:0">MTA İstanbul İç ve Dış Ticaret Limited Şirketi</p>
+<p style="margin:4px 0 0">Turk Oriental Gifts</p>
+<p style="margin:4px 0 0">info@turkorientalgifts.com</p>
+</div>
+<p style="font-size:12px;color:#756b5d;margin:14px 0 0">Bank account details are intentionally hidden in this preview. They would only be shared privately after the order and payment method are confirmed. This page is an order summary preview, not a tax invoice or proof of payment.</p>
+</section><p class="notice">This preview does not collect payment. Shipping and the final amount will be confirmed with you before any transfer.</p><button class="btn primary full" type="submit">Send Order via WhatsApp</button></form></main><footer class="footer"><a href="new-store.html">Back to store</a> · <a href="policies-tr.html">Policies</a> · <a href="customer-service.html">Customer Service</a> · info@turkorientalgifts.com</footer><script>
+const CART_KEY="tog-new-cart-v1";
+const money=v=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(v);
+function readCheckoutCart(){
+ try{
+  const value=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
+  return Array.isArray(value)?value.filter(x=>x&&typeof x.title==="string"&&Number.isFinite(Number(x.qty))&&Number(x.qty)>0):[];
+ }catch(e){return []}
+}
+function fillCheckout(){
+ const cart=readCheckoutCart(),root=document.querySelector("#checkout-items");
+ root.replaceChildren();
+ if(!cart.length){
+  const p=document.createElement("p");p.className="empty";p.textContent="Your basket is empty. ";
+  const a=document.createElement("a");a.href="new-store.html";a.textContent="Return to store";p.append(a);root.append(p);
+ }else{
+  cart.forEach(item=>{
+   const row=document.createElement("div");row.className="order-row";
+   const name=document.createElement("span");name.textContent=item.title+" × "+Number(item.qty);
+   const price=document.createElement("b");price.innerHTML=item.discountActive?'<s>'+money((Number(item.originalPrice)||0)*Number(item.qty))+'</s> <strong>'+money((Number(item.price)||0)*Number(item.qty))+'</strong>':(item.price===null?"Price to confirm":money((Number(item.price)||0)*Number(item.qty)));
+   row.append(name,price);root.append(row);
+  });
+ }
+ const total=cart.reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.qty),0);
+ document.querySelector("#checkout-total").textContent=cart.some(item=>item.price===null)?"Price to be confirmed":money(total);
+ const submit=document.querySelector('#checkout-form button[type="submit"]');
+ if(submit)submit.disabled=!cart.length;
+ return cart;
+}
+document.addEventListener("DOMContentLoaded",async()=>{
+ if(window.TOG_STORE_READY){try{await window.TOG_STORE_READY}catch(e){}}
+ const cart=fillCheckout(),form=document.querySelector("#checkout-form");
+ form.addEventListener("submit",e=>{
+  e.preventDefault();
+  if(!cart.length){alert("Your basket is empty. Please add a product first.");return;}
+  if(!form.reportValidity())return;
+  const f=new FormData(form);
+  const lines=cart.map(x=>x.title+" × "+Number(x.qty)+" — "+(x.price===null?"Price to confirm":money((Number(x.price)||0)*Number(x.qty))));
+  const msg="New order request — Turk Oriental Gifts\n"+lines.join("\n")+"\nSubtotal: "+(cart.some(x=>x.price===null)?"Price to be confirmed":money(cart.reduce((s,x)=>s+(Number(x.price)||0)*Number(x.qty),0)))+"\nName: "+f.get("name")+"\nEmail: "+f.get("email")+"\nCountry: "+f.get("country")+"\nCity/ZIP: "+f.get("city")+"\nAddress: "+f.get("address")+"\nPayment preference: "+f.get("payment")+"\nPlease confirm shipping and payment details.";
+  window.open("https://wa.me/905344921008?text="+encodeURIComponent(msg),"_blank","noopener");
+ });
+});
+</script></body></html>
