@@ -390,3 +390,12 @@ html[dir="rtl"] .field{text-align:right}
     line-height:1.25;
   }
 }
+
+
+/* Restore the original photo crop for these homepage collection cards. */
+.collections-wrap .collection-card[href="#turkish-gifts"] img,
+.collections-wrap .collection-card[href="#handmade-ceramic"] img,
+.collections-wrap .collection-card[href="#stone-art"] img{
+  object-fit:cover!important;
+  padding:0!important;
+}
