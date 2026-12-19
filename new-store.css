@@ -337,3 +337,9 @@ html[dir="rtl"] .field{text-align:right}
   .collections-wrap .collections{gap:13px 9px}
   .collections-wrap .collection-card-title{font-size:14px}
 }
+
+
+/* Warm cream finish for the homepage collection gallery. */
+.collections-wrap{background:#f3ead8}
+.collections-wrap .collection-card,
+.collections-wrap .collection-card-title{background:#fffaf0}
