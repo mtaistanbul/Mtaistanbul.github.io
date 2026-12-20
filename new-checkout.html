@@ -14,7 +14,7 @@
 <div class="checkout-grid">
 <section class="checkout-card"><h2>Your Order</h2><div id="checkout-items"><p class="muted">Loading basket…</p></div>
 <div class="totals"><div class="total-row"><span>Products subtotal (USD)</span><strong id="subtotal">$0.00</strong></div><div class="total-row"><span>Estimated KargoGO shipping</span><strong id="shipping">$0.00</strong></div><div class="total-row"><span>Estimated parcel weight</span><strong id="weight">1 kg</strong></div><div class="total-row grand"><span>Estimated total (USD)</span><strong id="total">$44.00</strong></div></div>
-<p class="muted-small">Handmade soaps include free shipping. Other products use the shipping estimate of $44 per kg worldwide. Final parcel / volumetric weight and total are confirmed by our team before payment.</p></section>
+<p class="muted-small">Products marked Free Shipping in our control panel ship free. Other products use the shipping estimate of $44 per kg worldwide. Final parcel / volumetric weight and total are confirmed by our team before payment.</p></section>
 <section class="checkout-card"><h2>Customer & Delivery Details</h2><form id="checkout-form" novalidate><div class="form-grid">
 <label class="field">Full name<input name="name" autocomplete="name" required maxlength="120"></label>
 <label class="field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
@@ -48,10 +48,12 @@ const accounts={
  EUR:[["Bank name","Banking Circle S.A."],["Bank address","2, Boulevard de la Foire, L-1528 Luxembourg"],["IBAN","LU084080000074833059"],["BIC / SWIFT","BCIRLULL"]]
 };
 const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
-let cart=[],lastOrder=null;
+let cart=[],lastOrder=null,shippingSettings={};
 function readCart(){try{const a=JSON.parse(localStorage.getItem(CART_KEY)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.title==="string"&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0):[]}catch(e){return[]}}
-function kgFor(title){const n=String(title||"").toLowerCase();if(n.includes("handmade soap"))return 0;if(n.includes("seven-globe")||n.includes("seven globe")||n.includes("seven-glob")||n.includes("seven globe chandelier"))return 10;if(n.includes("three-globe")||n.includes("three globe")||n.includes("three-glob")||n.includes("five-globe")||n.includes("five globe")||n.includes("five-glob"))return 5;return 1}
-function totals(){let subtotal=0,weight=0,valid=true;for(const x of cart){const p=Number(x.price);if(x.price===null||!Number.isFinite(p)||p<0)valid=false;else subtotal+=p*Number(x.qty);weight+=kgFor(x.title)*Number(x.qty)}if(weight>0)weight=Math.max(1,weight);return{subtotal:Number(subtotal.toFixed(2)),weight,shipping:Number((weight*44).toFixed(2)),valid}}
+function kgFor(title){const n=String(title||"").toLowerCase();if(n.includes("seven-globe")||n.includes("seven globe")||n.includes("seven-glob")||n.includes("seven globe chandelier"))return 10;if(n.includes("three-globe")||n.includes("three globe")||n.includes("three-glob")||n.includes("five-globe")||n.includes("five globe")||n.includes("five-glob"))return 5;return 1}
+function hasFreeShipping(x){const saved=shippingSettings[x.src];const soap=String(x.title||'').toLowerCase().startsWith('handmade soap – design ')||String(x.title||'').toLowerCase().startsWith('handmade soap - design ');return saved&&typeof saved.freeShipping==='boolean'?saved.freeShipping:soap}
+async function loadShippingSettings(){try{const r=await fetch('https://ymwxaeyhbszurvducnnr.supabase.co/rest/v1/store_settings?key=eq.product_discounts_admin&select=value',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});if(r.ok){const rows=await r.json();shippingSettings=rows?.[0]?.value&&typeof rows[0].value==='object'?rows[0].value:{}}}catch(e){console.warn('Shipping settings unavailable; retaining soap free-shipping default.',e)}}
+function totals(){let subtotal=0,weight=0,valid=true;for(const x of cart){const p=Number(x.price);if(x.price===null||!Number.isFinite(p)||p<0)valid=false;else subtotal+=p*Number(x.qty);if(!hasFreeShipping(x))weight+=kgFor(x.title)*Number(x.qty)}if(weight>0)weight=Math.max(1,weight);return{subtotal:Number(subtotal.toFixed(2)),weight,shipping:Number((weight*44).toFixed(2)),valid}}
 function render(){const root=$("checkout-items");root.replaceChildren();if(!cart.length){const p=document.createElement("p");p.className="muted";p.textContent="Your basket is empty. Return to the store to add products.";root.append(p);$("submit-order").disabled=true;return}for(const x of cart){const row=document.createElement("div");row.className="order-row";const label=document.createElement("span");label.textContent=x.title+" × "+x.qty;const val=document.createElement("b");val.textContent=x.price===null?"Price to be confirmed":money(Number(x.price)*Number(x.qty));row.append(label,val);root.append(row)}const t=totals();$("subtotal").textContent=t.valid?money(t.subtotal):"Price to be confirmed";$("shipping").textContent=t.shipping===0?"FREE":money(t.shipping);$("weight").textContent=t.weight+" kg";$("total").textContent=t.valid?money(t.subtotal+t.shipping):"To be confirmed";$("submit-order").disabled=!t.valid}
 function renderBank(currency){$("bank-heading").textContent="Payoneer receiving account · "+currency;$("bank-details").replaceChildren();for(const [k,v] of accounts[currency]){const a=document.createElement("span"),b=document.createElement("strong");a.textContent=k;b.textContent=v;$("bank-details").append(a,b)}}
 $("checkout-form").addEventListener("submit",async e=>{
@@ -129,6 +131,6 @@ $("checkout-form").addEventListener("submit",async e=>{
 document.querySelectorAll('input[name="currency"]').forEach(el=>el.addEventListener("change",()=>{if(el.checked&&lastOrder===null){} }));
 $("copy-bank").addEventListener("click",async()=>{if(!lastOrder)return;const rows=accounts[lastOrder.currency].map(([k,v])=>k+": "+v).join("\n");const txt="Payoneer · "+lastOrder.currency+"\nBeneficiary: AYMAN MOUSTAFA ELERAKY\n"+rows;try{await navigator.clipboard.writeText(txt);$("copy-bank").textContent="Copied";}catch(e){$("copy-bank").textContent="Select and copy the details manually";}});
 
-cart=readCart();render();
+cart=readCart();loadShippingSettings().finally(render);
 })();
 </script></body></html>
