@@ -91,18 +91,28 @@ const isTurkish=()=>((localStorage.getItem('mta-language-v5')||'tr')==='tr');
 const money=n=>new Intl.NumberFormat(isTurkish()?'tr-TR':'en-US',{style:'currency',currency:isTurkish()?'TRY':'USD'}).format(n*(isTurkish()&&fx>0?fx:1));
 function amount(v){if(typeof v==='number')return v;const n=parseFloat(String(v||'').replace(/[^0-9.]/g,''));return Number.isFinite(n)?n:null}
 function persist(){try{localStorage.setItem('mta-basket',JSON.stringify(basket));localStorage.setItem('mta-shipping-country',country.value);localStorage.setItem('mta-shipping-method',method.value)}catch(e){}}
+function shippingWeightKg(){
+ let totalLampWeight=0;
+ basket.forEach(x=>{
+  const n=String(x.name||'').toLowerCase(), q=Math.max(1,Number(x.qty)||1);
+  let kg=0;
+  if(n.includes('seven-globe')||n.includes('seven globe')) kg=10;
+  else if(n.includes('three-globe')||n.includes('three globe')||n.includes('five-globe')||n.includes('five globe')) kg=5;
+  else if(n.includes('table lamp')||n.includes('handmade turkish mosaic lamp')||n.includes('one-globe')||n.includes('one globe')) kg=1;
+  totalLampWeight+=kg*q;
+ });
+ return totalLampWeight>0?totalLampWeight:1;
+}
 function calc(){
-let subtotal=0,priced=true;
-basket.forEach(x=>{const v=amount(x.price);if(v===null)priced=false;else subtotal+=v*Number(x.qty)});
-const base=Object.prototype.hasOwnProperty.call(cfg.rates||{},country.value)?Number(cfg.rates[country.value]):Number(cfg.defaultRate||0);
-const shipping=base+(method.value==='express'?Number(cfg.expressExtra||15):0);
-const free=cfg.freeShippingFrom!=null&&priced&&subtotal>=Number(cfg.freeShippingFrom);
-const ship=free?0:shipping;
-document.getElementById('products-subtotal').textContent=priced?money(subtotal):'To be confirmed';
-document.getElementById('shipping-cost').textContent=money(ship)+(free?' (free)':'');
-document.getElementById('order-total').textContent=priced?money(subtotal+ship):'To be confirmed';
-const methodKey=method.value==='express'?'express':'standard';\n const carrier=(cfg.carriers&&cfg.carriers[methodKey])||(methodKey==='express'?'DHL Express':'PTT');\n const windows=(cfg.deliveryDays&&cfg.deliveryDays[country.value])||(cfg.deliveryDays&&cfg.deliveryDays.OTHER)||{};\n const days=windows[methodKey]||'10–25';\n document.getElementById('shipping-note').textContent=carrier+' estimated delivery: '+days+' business days after dispatch to '+country.options[country.selectedIndex].text+'. Customs clearance and public holidays may add time. Delivery windows are estimates, not guarantees. Final postage is confirmed according to parcel weight and dimensions.';
-return {subtotal,priced,ship,total:priced?subtotal+ship:null};
+ let subtotal=0,priced=true;
+ basket.forEach(x=>{const v=amount(x.price);if(v===null)priced=false;else subtotal+=v*Number(x.qty)});
+ const weight=shippingWeightKg(), shipping=weight*Number(cfg.ratePerKg||44);
+ const free=cfg.freeShippingFrom!=null&&priced&&subtotal>=Number(cfg.freeShippingFrom), ship=free?0:shipping;
+ document.getElementById('products-subtotal').textContent=priced?money(subtotal):'To be confirmed';
+ document.getElementById('shipping-cost').textContent=money(ship)+(free?' (free)':'');
+ document.getElementById('order-total').textContent=priced?money(subtotal+ship):'To be confirmed';
+ document.getElementById('shipping-note').textContent='Worldwide shipping estimate via KargoGO: '+weight+' kg × $44/kg. Non-lamp orders are charged as 1 kg ($44). Lamp shipping uses the lamp category and quantity. Final charge may be confirmed against actual or volumetric parcel weight before payment.';
+ return {subtotal,priced,ship,total:priced?subtotal+ship:null,weight};
 }
 function render(){
 list.innerHTML='';
