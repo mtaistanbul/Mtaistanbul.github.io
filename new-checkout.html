@@ -54,7 +54,57 @@ function kgFor(title){const n=String(title||"").toLowerCase();if(n.includes("sev
 function totals(){let subtotal=0,weight=0,valid=true;for(const x of cart){const p=Number(x.price);if(x.price===null||!Number.isFinite(p)||p<0)valid=false;else subtotal+=p*Number(x.qty);weight+=kgFor(x.title)*Number(x.qty)}weight=Math.max(1,weight);return{subtotal:Number(subtotal.toFixed(2)),weight,shipping:Number((weight*44).toFixed(2)),valid}}
 function render(){const root=$("checkout-items");root.replaceChildren();if(!cart.length){const p=document.createElement("p");p.className="muted";p.textContent="Your basket is empty. Return to the store to add products.";root.append(p);$("submit-order").disabled=true;return}for(const x of cart){const row=document.createElement("div");row.className="order-row";const label=document.createElement("span");label.textContent=x.title+" × "+x.qty;const val=document.createElement("b");val.textContent=x.price===null?"Price to be confirmed":money(Number(x.price)*Number(x.qty));row.append(label,val);root.append(row)}const t=totals();$("subtotal").textContent=t.valid?money(t.subtotal):"Price to be confirmed";$("shipping").textContent=money(t.shipping);$("weight").textContent=t.weight+" kg";$("total").textContent=t.valid?money(t.subtotal+t.shipping):"To be confirmed";$("submit-order").disabled=!t.valid}
 function renderBank(currency){$("bank-heading").textContent="Payoneer receiving account · "+currency;$("bank-details").replaceChildren();for(const [k,v] of accounts[currency]){const a=document.createElement("span"),b=document.createElement("strong");a.textContent=k;b.textContent=v;$("bank-details").append(a,b)}}
-$("checkout-form").addEventListener("submit",async e=>{e.preventDefault();if(!cart.length)return;if(!totals().valid){$("form-status").textContent="A product price must be confirmed before checkout. Please contact us for a quote.";return}const form=e.currentTarget;if(!form.reportValidity())return;const f=new FormData(form),currency=String(f.get("currency")||"USD"),t=totals(),btn=$("submit-order");btn.disabled=true;btn.textContent="Submitting order…";$("form-status").textContent="Saving your order securely…";try{const res=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({name:f.get("name"),email:f.get("email"),country:f.get("country"),city:f.get("city"),address:f.get("address"),currency,items:cart.map(x=>({title:x.title,src:x.src||"",qty:Number(x.qty),price:Number(x.price)}))})});const data=await res.json();if(!res.ok||!data.success)throw new Error(data.error||"Unable to submit your order.");lastOrder={...data,name:f.get("name"),email:f.get("email"),currency};const mailStatus=data.email_status?.customer;if(mailStatus==="sent"){$("email-notice").className="notice success";$("email-notice").textContent="Thank you! Your order confirmation and proforma summary have been sent to "+f.get("email")+". Please also check your spam folder if needed.";}else{$("email-notice").className="notice";$("email-notice").textContent="Your order is safely saved, but we could not send the confirmation email automatically. Please contact info@turkorientalgifts.com and quote order "+data.order_number+".";}$("order-ref").textContent=data.order_number;$("order-customer").textContent=f.get("name");$("order-email").textContent=f.get("email");$("order-subtotal").textContent=money(data.subtotal_usd);$("order-shipping").textContent=money(data.shipping_usd)+" · "+data.shipping_weight_kg+" kg";$("order-total-usd").textContent=money(data.total_usd);$("order-transfer").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency}).format(data.transfer_total)+" "+currency;renderBank(currency);$("order-result").classList.remove("hidden");localStorage.removeItem(CART_KEY);$("checkout-items").innerHTML='<p class="success notice">Your order has been saved successfully.</p>';$("submit-order").textContent="Order Submitted";$("form-status").textContent="Order reference: "+data.order_number+". Payment is still awaiting confirmation.";window.scrollTo({top:$("order-result").getBoundingClientRect().top+window.scrollY-20,behavior:"smooth"});}catch(err){$("form-status").textContent=err.message||"Something went wrong. Please try again.";btn.disabled=false;btn.textContent="Place Order & View Payoneer Details"}});
+$("checkout-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const btn=$("submit-order");
+ if(btn.dataset.submitting==="1" || btn.dataset.submitted==="1") return;
+ if(!cart.length){$("form-status").textContent="Your basket is empty. Return to the store to add products.";return;}
+ if(!totals().valid){$("form-status").textContent="A product price must be confirmed before checkout. Please contact us for a quote.";return;}
+ const form=e.currentTarget;
+ if(!form.reportValidity())return;
+ const f=new FormData(form),currency=String(f.get("currency")||"USD"),t=totals();
+ btn.dataset.submitting="1";btn.disabled=true;btn.textContent="Submitting order…";
+ $("form-status").textContent="Saving your order securely…";
+ let serverAccepted=false, acceptedOrderNumber="";
+ try{
+  const res=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({name:f.get("name"),email:f.get("email"),country:f.get("country"),city:f.get("city"),address:f.get("address"),currency,items:cart.map(x=>({title:x.title,src:x.src||"",qty:Number(x.qty),price:Number(x.price)}))})});
+  let data;
+  try{data=await res.json();}catch(parseError){throw new Error(res.ok?"The server responded, but the confirmation could not be read. Please contact the store before submitting again.":"The server response was not valid. Please try again.");}
+  if(!res.ok||!data.success)throw new Error(data.error||"Unable to submit your order.");
+  serverAccepted=true;acceptedOrderNumber=String(data.order_number||"");
+  btn.dataset.submitted="1";btn.dataset.submitting="0";btn.disabled=true;btn.textContent="Order Submitted";
+  $("form-status").textContent="Your order has been saved. Reference: "+(acceptedOrderNumber||"saved order")+". Payment is still awaiting confirmation.";
+  if(data.email_status?.customer==="sent"){
+   $("email-notice").className="notice success";
+   $("email-notice").textContent="Thank you! Your order confirmation and proforma summary have been sent to "+f.get("email")+". Please also check your spam folder if needed.";
+  }else{
+   $("email-notice").className="notice";
+   $("email-notice").textContent="Your order is safely saved, but we could not send the confirmation email automatically. Please contact info@turkorientalgifts.com and quote order "+acceptedOrderNumber+".";
+  }
+  $("order-ref").textContent=acceptedOrderNumber;
+  $("order-customer").textContent=f.get("name");
+  $("order-email").textContent=f.get("email");
+  $("order-subtotal").textContent=money(data.subtotal_usd);
+  $("order-shipping").textContent=money(data.shipping_usd)+" · "+data.shipping_weight_kg+" kg";
+  $("order-total-usd").textContent=money(data.total_usd);
+  $("order-transfer").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency}).format(data.transfer_total)+" "+currency;
+  renderBank(currency);
+  $("order-result").classList.remove("hidden");
+  localStorage.removeItem(CART_KEY);
+  $("checkout-items").innerHTML='<p class="success notice">Your order has been saved successfully.</p>';
+  window.scrollTo({top:$("order-result").getBoundingClientRect().top+window.scrollY-20,behavior:"smooth"});
+ }catch(err){
+  if(serverAccepted){
+   btn.dataset.submitted="1";btn.dataset.submitting="0";btn.disabled=true;btn.textContent="Order Submitted";
+   $("form-status").textContent="Your order was saved successfully. Reference: "+(acceptedOrderNumber||"saved order")+". If the summary is not visible, contact info@turkorientalgifts.com. Do not submit again.";
+   $("order-result").classList.remove("hidden");
+   $("order-ref").textContent=acceptedOrderNumber||"Saved order";
+   return;
+  }
+  btn.dataset.submitting="0";btn.disabled=false;btn.textContent="Place Order & View Payoneer Details";
+  $("form-status").textContent=err.message||"Something went wrong. If you are unsure whether the order was saved, contact the store before trying again.";
+ }
+});
 document.querySelectorAll('input[name="currency"]').forEach(el=>el.addEventListener("change",()=>{if(el.checked&&lastOrder===null){} }));
 $("copy-bank").addEventListener("click",async()=>{if(!lastOrder)return;const rows=accounts[lastOrder.currency].map(([k,v])=>k+": "+v).join("\n");const txt="Payoneer · "+lastOrder.currency+"\nBeneficiary: AYMAN MOUSTAFA ELERAKY\n"+rows;try{await navigator.clipboard.writeText(txt);$("copy-bank").textContent="Copied";}catch(e){$("copy-bank").textContent="Select and copy the details manually";}});
 
