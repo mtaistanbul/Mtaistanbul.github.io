@@ -448,3 +448,6 @@ html[dir="rtl"] .field{text-align:right}
 /* Soap free-shipping text shares the price row and sits at the right. */
 .product-price{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .soap-free-shipping{margin-left:auto;color:#c62828;font:700 12px/1 Arial,sans-serif;letter-spacing:.35px;white-space:nowrap}
+
+/* Force the soap FREE SHIPPING label to red, overriding any inherited badge/theme color. */
+.product-info .product-price .soap-free-shipping{color:#e00000!important;-webkit-text-fill-color:#e00000!important}
