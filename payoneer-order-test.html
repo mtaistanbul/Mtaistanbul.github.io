@@ -88,6 +88,26 @@
 </main>
 <footer class="footer"><a href="new-store.html">Back to store</a> · <a href="policies-tr.html">Policies</a> · <a href="customer-service.html">Customer Service</a> · info@turkorientalgifts.com</footer>
 <script>
+(()=> {
+  const status = document.getElementById("action-status");
+  window.addEventListener("error", e => {
+    if (status) status.textContent = "Page script error: " + (e.message || "unknown JavaScript error") + (e.lineno ? " (line " + e.lineno + ")" : "");
+  });
+  window.addEventListener("unhandledrejection", e => {
+    if (status) status.textContent = "Page script error: " + String(e.reason || "unhandled promise rejection");
+  });
+  const review = document.getElementById("review-order");
+  if (review) review.addEventListener("click", () => {
+    window.setTimeout(() => {
+      const invoice = document.getElementById("invoice");
+      if (invoice && invoice.hidden && status && !status.textContent) {
+        status.textContent = "The button received your tap, but the invoice script did not complete. Please send us this message.";
+      }
+    }, 300);
+  }, true);
+})();
+</script>
+<script>
 (()=>{
 const labels={USD:"USD · United States",CAD:"CAD · Canada",EUR:"EUR · Euro account"};
 const details={
