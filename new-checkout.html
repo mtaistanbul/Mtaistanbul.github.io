@@ -61,7 +61,17 @@ $("checkout-form").addEventListener("submit",async e=>{
  if(!cart.length){$("form-status").textContent="Your basket is empty. Return to the store to add products.";return;}
  if(!totals().valid){$("form-status").textContent="A product price must be confirmed before checkout. Please contact us for a quote.";return;}
  const form=e.currentTarget;
- if(!form.reportValidity())return;
+ const requiredFields=[...form.querySelectorAll("[required]")];
+ let firstInvalid=null;
+ for(const field of requiredFields){
+  field.value=String(field.value||"").trim();
+  field.setCustomValidity("");
+  if(!field.value){field.setCustomValidity("Please complete this field.");firstInvalid=firstInvalid||field;}
+  else if(field.type==="email"&&!field.validity.valid){field.setCustomValidity("Please enter a valid email address.");firstInvalid=firstInvalid||field;}
+ }
+ if(firstInvalid){firstInvalid.reportValidity();firstInvalid.focus();$("form-status").textContent="Please check the highlighted customer detail: "+(firstInvalid.name||"required field")+".";
+  return;
+ }
  const f=new FormData(form),currency=String(f.get("currency")||"USD"),t=totals();
  btn.dataset.submitting="1";btn.disabled=true;btn.textContent="Submitting order…";
  $("form-status").textContent="Saving your order securely…";
