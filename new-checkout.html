@@ -1,43 +1,63 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow"><title>Turk Oriental Gifts | Turkish Gifts, Art & Handcrafted Products</title><meta name="description" content="Discover Turkish handmade gifts, mosaic lamps, gobelin cushions, ceramics, tea and coffee sets."><link rel="canonical" href="https://turkorientalgifts.com/new-checkout.html"><link rel="stylesheet" href="new-store.css"><script defer src="new-store.js?v=admin-db-dec18-1"></script><script defer src="new-language.js?v=payoneer-transfer-dec19-1"></script></head><body><div class="topbar">TURKISH GIFTS • ART • HANDCRAFTED PRODUCTS</div><header class="site-header"><nav class="nav"><a href="new-store.html">Continue Shopping</a></nav><a class="brand" href="new-store.html"><strong>Turk Oriental Gifts</strong><span>ONLINE STORE</span><small>Turkish Gifts • Art • Handcrafted Products</small></a></header><main class="checkout-wrap"><div class="section-heading"><span class="eyebrow">SECURE ORDER REQUEST</span><h2>Checkout</h2><p>Review your order and send your details to our team.</p></div><section class="checkout-card"><h2>Your Order</h2><div id="checkout-items"></div><div class="cart-total"><span>Subtotal</span><b id="checkout-total">$0.00</b></div><p class="muted">Shipping will be confirmed according to destination and parcel details.</p></section><form id="checkout-form" class="checkout-card"><h2>Customer & Delivery Details</h2><div class="form-grid"><label class="field">Full name<input name="name" required></label><label class="field">Email address<input type="email" name="email" required></label><label class="field">Country<input name="country" required></label><label class="field">City / ZIP code<input name="city" required></label><label class="field fullrow">Full delivery address<textarea name="address" rows="3" required></textarea></label><label class="field fullrow">Payment preference<select name="payment"><option>Pay by WhatsApp (payment instructions)</option><option>Bank transfer via Payoneer (request transfer details)</option><option>Card payment (available after gateway activation)</option></select></label></div><div class="notice"><strong>PAYONEER BANK TRANSFER</strong><br>Choose this option to request the verified Payoneer bank-transfer instructions for your order. We will confirm the final total and beneficiary details privately before you send any money.</div><p class="notice">Card payment is not activated on this new preview yet. We will confirm the available payment method and final shipping cost before charging you.</p><button class="btn primary full" type="submit">Send Order via WhatsApp</button></form></main><footer class="footer"><a href="new-store.html">Back to store</a> · <a href="policies-tr.html">Policies</a> · <a href="customer-service.html">Customer Service</a> · info@turkorientalgifts.com</footer><script>
-const CART_KEY="tog-new-cart-v1";
-const money=v=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(v);
-function readCheckoutCart(){
- try{
-  const value=JSON.parse(localStorage.getItem(CART_KEY)||"[]");
-  return Array.isArray(value)?value.filter(x=>x&&typeof x.title==="string"&&Number.isFinite(Number(x.qty))&&Number(x.qty)>0):[];
- }catch(e){return []}
-}
-function fillCheckout(){
- const cart=readCheckoutCart(),root=document.querySelector("#checkout-items");
- root.replaceChildren();
- if(!cart.length){
-  const p=document.createElement("p");p.className="empty";p.textContent="Your basket is empty. ";
-  const a=document.createElement("a");a.href="new-store.html";a.textContent="Return to store";p.append(a);root.append(p);
- }else{
-  cart.forEach(item=>{
-   const row=document.createElement("div");row.className="order-row";
-   const name=document.createElement("span");name.textContent=item.title+" × "+Number(item.qty);
-   const price=document.createElement("b");price.innerHTML=item.discountActive?'<s>'+money((Number(item.originalPrice)||0)*Number(item.qty))+'</s> <strong>'+money((Number(item.price)||0)*Number(item.qty))+'</strong>':(item.price===null?"Price to confirm":money((Number(item.price)||0)*Number(item.qty)));
-   row.append(name,price);root.append(row);
-  });
- }
- const total=cart.reduce((sum,item)=>sum+(Number(item.price)||0)*Number(item.qty),0);
- document.querySelector("#checkout-total").textContent=cart.some(item=>item.price===null)?"Price to be confirmed":money(total);
- const submit=document.querySelector('#checkout-form button[type="submit"]');
- if(submit)submit.disabled=!cart.length;
- return cart;
-}
-document.addEventListener("DOMContentLoaded",async()=>{
- if(window.TOG_STORE_READY){try{await window.TOG_STORE_READY}catch(e){}}
- const cart=fillCheckout(),form=document.querySelector("#checkout-form");
- form.addEventListener("submit",e=>{
-  e.preventDefault();
-  if(!cart.length){alert("Your basket is empty. Please add a product first.");return;}
-  if(!form.reportValidity())return;
-  const f=new FormData(form);
-  const lines=cart.map(x=>x.title+" × "+Number(x.qty)+" — "+(x.price===null?"Price to confirm":money((Number(x.price)||0)*Number(x.qty))));
-  const msg="New order request — Turk Oriental Gifts\n"+lines.join("\n")+"\nSubtotal: "+(cart.some(x=>x.price===null)?"Price to be confirmed":money(cart.reduce((s,x)=>s+(Number(x.price)||0)*Number(x.qty),0)))+"\nName: "+f.get("name")+"\nEmail: "+f.get("email")+"\nCountry: "+f.get("country")+"\nCity/ZIP: "+f.get("city")+"\nAddress: "+f.get("address")+"\nPayment preference: "+f.get("payment")+"\nPlease confirm shipping and payment details.";
-  window.open("https://wa.me/905344921008?text="+encodeURIComponent(msg),"_blank","noopener");
- });
-});
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">
+<title>Checkout | Turk Oriental Gifts</title><meta name="description" content="Place an order with Turk Oriental Gifts and request a Payoneer bank transfer.">
+<link rel="canonical" href="https://turkorientalgifts.com/new-checkout.html"><link rel="stylesheet" href="new-store.css">
+<script defer src="new-store.js?v=payoneer-live-dec20-1"></script><script defer src="new-language.js?v=payoneer-live-dec20-1"></script>
+<style>
+.checkout-wrap{max-width:980px;margin:30px auto;padding:0 16px}.checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.checkout-card{background:#fff;border:1px solid #e5dac8;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #3c2b1608}.checkout-card h2{margin:0 0 14px;color:#493a2a}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:block;font-size:13px;font-weight:700;color:#514536}.field input,.field textarea,.field select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px;border:1px solid #d8cbb8;border-radius:9px;background:#fff;font:inherit;color:#2f2a23}.field.full{grid-column:1/-1}.order-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee7dc;font-size:14px}.order-row b{text-align:right}.totals{margin-top:12px;border-top:1px solid #e9dfd1;padding-top:10px}.total-row{display:flex;justify-content:space-between;padding:7px 0}.total-row.grand{font-size:19px;font-weight:800;color:#493a2a;border-top:1px solid #eee;margin-top:6px;padding-top:12px}.currency-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.currency-options label{border:1px solid #d8c39b;border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-weight:800}.currency-options input{margin-right:5px}.bank-panel{background:#fffaf0;border:1px solid #dfcfad;border-radius:12px;padding:16px;margin-top:12px}.bank-grid{display:grid;grid-template-columns:140px 1fr;gap:8px 12px;font-size:13px}.bank-grid span{color:#766b5b}.bank-grid strong{overflow-wrap:anywhere}.notice{background:#fff8e9;border:1px solid #ead8b5;border-radius:10px;padding:12px;font-size:13px;line-height:1.55;color:#655333}.success{background:#eff8f0;border:1px solid #a9d0af;color:#245d32}.hidden{display:none!important}.primary-action{width:100%;border:0;border-radius:28px;background:#173b5c;color:white;padding:15px;font-weight:800;font-size:15px;cursor:pointer}.primary-action:disabled{opacity:.5;cursor:not-allowed}.muted-small{font-size:12px;color:#786f64;line-height:1.55}.invoice{border:1px solid #d8c39b;border-radius:12px;padding:18px;background:#fffdf8;margin-top:14px}.invoice h3{margin:0 0 8px;color:#493a2a}.status-pill{display:inline-block;border-radius:20px;padding:6px 10px;background:#fff0d6;color:#805a18;font-size:11px;font-weight:800}.footer{text-align:center}
+@media(max-width:700px){.checkout-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.bank-grid{grid-template-columns:1fr;gap:2px}.bank-grid strong{margin-bottom:8px}.checkout-card{padding:16px}}
+</style></head>
+<body><div class="topbar">TURKISH GIFTS • ART • HANDCRAFTED PRODUCTS</div>
+<header class="site-header"><nav class="nav"><a href="new-store.html">Continue Shopping</a></nav><a class="brand" href="new-store.html"><strong>Turk Oriental Gifts</strong><span>ONLINE STORE</span><small>Turkish Gifts • Art • Handcrafted Products</small></a></header>
+<main class="checkout-wrap">
+<div class="section-heading"><span class="eyebrow">SECURE ORDER REQUEST</span><h2>Checkout</h2><p>Review your basket, enter delivery details and choose the currency for your Payoneer bank transfer.</p></div>
+<div class="checkout-grid">
+<section class="checkout-card"><h2>Your Order</h2><div id="checkout-items"><p class="muted">Loading basket…</p></div>
+<div class="totals"><div class="total-row"><span>Products subtotal (USD)</span><strong id="subtotal">$0.00</strong></div><div class="total-row"><span>Estimated KargoGO shipping</span><strong id="shipping">$44.00</strong></div><div class="total-row"><span>Estimated parcel weight</span><strong id="weight">1 kg</strong></div><div class="total-row grand"><span>Estimated total (USD)</span><strong id="total">$44.00</strong></div></div>
+<p class="muted-small">Shipping estimate: $44 per kg worldwide. Non-lamp items use 1 kg per item; lamp categories use the weight rules agreed for each lamp type. Final parcel / volumetric weight and total are confirmed by our team before payment.</p></section>
+<section class="checkout-card"><h2>Customer & Delivery Details</h2><form id="checkout-form"><div class="form-grid">
+<label class="field">Full name<input name="name" autocomplete="name" required maxlength="120"></label>
+<label class="field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<label class="field">Country<input name="country" autocomplete="country-name" required maxlength="100"></label>
+<label class="field">City / ZIP code<input name="city" required maxlength="120"></label>
+<label class="field full">Full delivery address<textarea name="address" rows="3" required maxlength="1000"></textarea></label>
+</div><p class="muted-small">Your email and order details are stored so we can process your order and contact you about it.</p>
+<h2 style="margin-top:18px">Transfer Currency</h2><div class="currency-options" role="radiogroup" aria-label="Transfer currency">
+<label><input type="radio" name="currency" value="USD" checked> USD</label>
+<label><input type="radio" name="currency" value="CAD"> CAD</label>
+<label><input type="radio" name="currency" value="EUR"> EUR</label></div>
+<div class="notice">The displayed amount in CAD or EUR is an estimate using the current reference exchange rate. Our team will confirm the final amount and account details before you transfer.</div>
+<button class="primary-action" id="submit-order" type="submit">Place Order & View Payoneer Details</button>
+<p id="form-status" class="muted-small" role="status" aria-live="polite"></p></form></section>
+</div>
+<section id="order-result" class="checkout-card hidden" aria-live="polite">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Order Request Received</h2><span class="status-pill">AWAITING PAYMENT</span></div>
+<div class="invoice"><h3>TURK ORIENTAL GIFTS</h3><p class="muted-small">Proforma order summary · Not a paid invoice</p><div class="order-row"><span>Order reference</span><b id="order-ref"></b></div><div class="order-row"><span>Customer</span><b id="order-customer"></b></div><div class="order-row"><span>Email</span><b id="order-email"></b></div><div class="order-row"><span>Products subtotal</span><b id="order-subtotal"></b></div><div class="order-row"><span>KargoGO shipping</span><b id="order-shipping"></b></div><div class="order-row"><span>Total (USD reference)</span><b id="order-total-usd"></b></div><div class="order-row"><span>Transfer amount</span><b id="order-transfer"></b></div><p class="notice" style="margin-top:14px">Payment status: AWAITING PAYMENT. No money has been collected or verified. Please wait for the seller to confirm the final payable amount and transfer instructions before sending funds.</p></div>
+<div class="bank-panel"><h3 id="bank-heading" style="margin:0 0 10px">Payoneer receiving account</h3><p class="muted-small">Beneficiary: <strong>AYMAN MOUSTAFA ELERAKY</strong></p><div id="bank-details" class="bank-grid"></div><p class="muted-small" style="margin-top:12px">Only transfer after you receive final confirmation from Turk Oriental Gifts. Never send money if the beneficiary or amount differs from the confirmed order instructions.</p><button type="button" class="btn outline" id="copy-bank">Copy bank details</button></div>
+<p class="muted-small">Your order reference has been saved. Our team can review it in the order administration page. This page does not automatically mark an order as paid.</p>
+<button type="button" class="primary-action" id="whatsapp-followup" style="margin-top:12px">Send Order Reference via WhatsApp</button>
+</section></main>
+<footer class="footer"><a href="new-store.html">Back to store</a> · <a href="policies-tr.html">Policies</a> · <a href="customer-service.html">Customer Service</a> · <a href="mailto:info@turkorientalgifts.com">info@turkorientalgifts.com</a></footer>
+<script>
+(()=>{
+"use strict";
+const CART_KEY="tog-new-cart-v1",URL="https://ymwxaeyhbszurvducnnr.supabase.co/functions/v1/create-store-order",KEY="sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa";
+const accounts={
+ USD:[["Bank name","Citibank"],["Bank address","111 Wall Street, New York, NY 10043, USA"],["Routing / ABA number","031100209"],["Account number","70584470002818167"],["Account type","CHECKING"],["SWIFT / BIC","CITIUS33"]],
+ CAD:[["Bank name","Citibank N.A. Canadian Branch"],["Bank address","123 Front St. West, Toronto, ON M5J 2M3, Canada"],["Institution number","0328"],["Transit number","20012"],["Account type","CHECKING"],["Account number","3013211958"]],
+ EUR:[["Bank name","Banking Circle S.A."],["Bank address","2, Boulevard de la Foire, L-1528 Luxembourg"],["IBAN","LU084080000074833059"],["BIC / SWIFT","BCIRLULL"]]
+};
+const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
+let cart=[],lastOrder=null;
+function readCart(){try{const a=JSON.parse(localStorage.getItem(CART_KEY)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.title==="string"&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0):[]}catch(e){return[]}}
+function kgFor(title){const n=String(title||"").toLowerCase();if(n.includes("seven-globe")||n.includes("seven globe")||n.includes("seven-glob")||n.includes("seven globe chandelier"))return 10;if(n.includes("three-globe")||n.includes("three globe")||n.includes("three-glob")||n.includes("five-globe")||n.includes("five globe")||n.includes("five-glob"))return 5;return 1}
+function totals(){let subtotal=0,weight=0,valid=true;for(const x of cart){const p=Number(x.price);if(x.price===null||!Number.isFinite(p)||p<0)valid=false;else subtotal+=p*Number(x.qty);weight+=kgFor(x.title)*Number(x.qty)}weight=Math.max(1,weight);return{subtotal:Number(subtotal.toFixed(2)),weight,shipping:Number((weight*44).toFixed(2)),valid}}
+function render(){const root=$("checkout-items");root.replaceChildren();if(!cart.length){const p=document.createElement("p");p.className="muted";p.textContent="Your basket is empty. Return to the store to add products.";root.append(p);$("submit-order").disabled=true;return}for(const x of cart){const row=document.createElement("div");row.className="order-row";const label=document.createElement("span");label.textContent=x.title+" × "+x.qty;const val=document.createElement("b");val.textContent=x.price===null?"Price to be confirmed":money(Number(x.price)*Number(x.qty));row.append(label,val);root.append(row)}const t=totals();$("subtotal").textContent=t.valid?money(t.subtotal):"Price to be confirmed";$("shipping").textContent=money(t.shipping);$("weight").textContent=t.weight+" kg";$("total").textContent=t.valid?money(t.subtotal+t.shipping):"To be confirmed";$("submit-order").disabled=!t.valid}
+function renderBank(currency){$("bank-heading").textContent="Payoneer receiving account · "+currency;$("bank-details").replaceChildren();for(const [k,v] of accounts[currency]){const a=document.createElement("span"),b=document.createElement("strong");a.textContent=k;b.textContent=v;$("bank-details").append(a,b)}}
+$("checkout-form").addEventListener("submit",async e=>{e.preventDefault();if(!cart.length)return;if(!totals().valid){$("form-status").textContent="A product price must be confirmed before checkout. Please contact us for a quote.";return}const form=e.currentTarget;if(!form.reportValidity())return;const f=new FormData(form),currency=String(f.get("currency")||"USD"),t=totals(),btn=$("submit-order");btn.disabled=true;btn.textContent="Submitting order…";$("form-status").textContent="Saving your order securely…";try{const res=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({name:f.get("name"),email:f.get("email"),country:f.get("country"),city:f.get("city"),address:f.get("address"),currency,items:cart.map(x=>({title:x.title,src:x.src||"",qty:Number(x.qty),price:Number(x.price)}))})});const data=await res.json();if(!res.ok||!data.success)throw new Error(data.error||"Unable to submit your order.");lastOrder={...data,name:f.get("name"),email:f.get("email"),currency};$("order-ref").textContent=data.order_number;$("order-customer").textContent=f.get("name");$("order-email").textContent=f.get("email");$("order-subtotal").textContent=money(data.subtotal_usd);$("order-shipping").textContent=money(data.shipping_usd)+" · "+data.shipping_weight_kg+" kg";$("order-total-usd").textContent=money(data.total_usd);$("order-transfer").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency}).format(data.transfer_total)+" "+currency;renderBank(currency);$("order-result").classList.remove("hidden");localStorage.removeItem(CART_KEY);$("checkout-items").innerHTML='<p class="success notice">Your order has been saved successfully.</p>';$("submit-order").textContent="Order Submitted";$("form-status").textContent="Order reference: "+data.order_number+". Payment is still awaiting confirmation.";window.scrollTo({top:$("order-result").getBoundingClientRect().top+window.scrollY-20,behavior:"smooth"});}catch(err){$("form-status").textContent=err.message||"Something went wrong. Please try again.";btn.disabled=false;btn.textContent="Place Order & View Payoneer Details"}});
+document.querySelectorAll('input[name="currency"]').forEach(el=>el.addEventListener("change",()=>{if(el.checked&&lastOrder===null){} }));
+$("copy-bank").addEventListener("click",async()=>{if(!lastOrder)return;const rows=accounts[lastOrder.currency].map(([k,v])=>k+": "+v).join("\n");const txt="Payoneer · "+lastOrder.currency+"\nBeneficiary: AYMAN MOUSTAFA ELERAKY\n"+rows;try{await navigator.clipboard.writeText(txt);$("copy-bank").textContent="Copied";}catch(e){$("copy-bank").textContent="Select and copy the details manually";}});
+$("whatsapp-followup").addEventListener("click",()=>{if(!lastOrder)return;const msg="Hello Turk Oriental Gifts, I have submitted order "+lastOrder.order_number+". Please confirm the final transfer amount and Payoneer instructions. Email: "+lastOrder.email;window.open("https://wa.me/905344921008?text="+encodeURIComponent(msg),"_blank","noopener")});
+cart=readCart();render();
+})();
 </script></body></html>
