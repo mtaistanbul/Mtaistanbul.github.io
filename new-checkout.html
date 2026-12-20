@@ -98,6 +98,7 @@ $("checkout-form").addEventListener("submit",async e=>{
   $("order-shipping").textContent=money(data.shipping_usd)+" · "+data.shipping_weight_kg+" kg";
   $("order-total-usd").textContent=money(data.total_usd);
   $("order-transfer").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency}).format(data.transfer_total)+" "+currency;
+  lastOrder={currency};
   renderBank(currency);
   $("order-result").classList.remove("hidden");
   localStorage.removeItem(CART_KEY);
