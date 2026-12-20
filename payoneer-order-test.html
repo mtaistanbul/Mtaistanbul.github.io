@@ -63,7 +63,7 @@
 </section>
 <section class="demo-card">
 <h2>4. Review & Create Test Invoice</h2>
-<div class="demo-actions"><button class="demo-btn demo-primary" type="button" id="review-order">Review order & create preview invoice</button><button class="demo-btn demo-secondary" type="button" id="reset-demo">Reset test form</button></div>
+<p id="page-status" role="status" aria-live="polite" style="font-size:14px;color:#805a18;background:#fff9ec;border:1px solid #d8c39b;border-radius:8px;padding:10px;margin:12px 0">Ready. Complete the customer details, then tap Review order.</p><div class="demo-actions"><button class="demo-btn demo-primary" type="button" id="review-order">Review order & create preview invoice</button><button class="demo-btn demo-secondary" type="button" id="reset-demo">Reset test form</button></div>
 <div id="invoice" class="invoice" hidden style="margin-top:16px">
 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><strong style="font-size:22px;color:#9a7437">TURK ORIENTAL GIFTS</strong><div style="font-size:12px;color:var(--demo-muted)">Turkish Gifts • Art • Handcrafted Products</div><div style="margin-top:10px;font-weight:800;font-size:18px">ORDER INVOICE</div><div style="font-size:12px;color:var(--demo-muted)">Invoice / Payment Confirmation Preview</div></div><div style="text-align:right"><span id="invoice-status" class="status-pill">AWAITING PAYMENT</span><div id="paid-stamp" class="invoice-stamp" hidden style="margin-top:12px">PAID · TEST ONLY</div></div></div>
 <hr style="border:0;border-top:1px solid #d8c39b;margin:16px 0">
@@ -89,21 +89,23 @@
 <footer class="footer"><a href="new-store.html">Back to store</a> · <a href="policies-tr.html">Policies</a> · <a href="customer-service.html">Customer Service</a> · info@turkorientalgifts.com</footer>
 <script>
 (()=> {
-  const status = document.getElementById("action-status");
+  const status = document.getElementById("page-status");
+  const show = message => { if (status) status.textContent = message; };
   window.addEventListener("error", e => {
-    if (status) status.textContent = "Page script error: " + (e.message || "unknown JavaScript error") + (e.lineno ? " (line " + e.lineno + ")" : "");
+    show("JavaScript error: " + (e.message || "unknown error") + (e.lineno ? " · line " + e.lineno : ""));
   });
   window.addEventListener("unhandledrejection", e => {
-    if (status) status.textContent = "Page script error: " + String(e.reason || "unhandled promise rejection");
+    show("JavaScript error: " + String(e.reason || "unhandled promise rejection"));
   });
   const review = document.getElementById("review-order");
   if (review) review.addEventListener("click", () => {
+    show("Button press received. Checking the order details…");
     window.setTimeout(() => {
       const invoice = document.getElementById("invoice");
-      if (invoice && invoice.hidden && status && !status.textContent) {
-        status.textContent = "The button received your tap, but the invoice script did not complete. Please send us this message.";
-      }
-    }, 300);
+      if (invoice && !invoice.hidden) show("Preview invoice created successfully. This is a test only.");
+      else if (status && status.textContent === "Button press received. Checking the order details…")
+        show("The button works, but the invoice was not created. Check that all customer fields are completed and valid.");
+    }, 500);
   }, true);
 })();
 </script>
