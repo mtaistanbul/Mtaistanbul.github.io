@@ -72,7 +72,7 @@ $("checkout-form").addEventListener("submit",async e=>{
   if(!field.value && !firstInvalid){
    firstInvalid=field;
    invalidMessage="Please enter your "+fieldName.replace("address","delivery address").replace("city","city / ZIP code").replace("name","full name").replace("email","email address").replace("country","country")+".";
-  }else if(fieldName==="email" && field.value && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(field.value) && !firstInvalid){
+  }else if(fieldName==="email" && field.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(field.value) && !firstInvalid){
    firstInvalid=field;
    invalidMessage="Please enter a valid email address.";
   }
