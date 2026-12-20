@@ -61,15 +61,25 @@ $("checkout-form").addEventListener("submit",async e=>{
  if(!cart.length){$("form-status").textContent="Your basket is empty. Return to the store to add products.";return;}
  if(!totals().valid){$("form-status").textContent="A product price must be confirmed before checkout. Please contact us for a quote.";return;}
  const form=e.currentTarget;
- const requiredFields=[...form.querySelectorAll("[required]")];
- let firstInvalid=null;
- for(const field of requiredFields){
+ // Validate the five named customer fields directly; do not rely on browser
+ // constraint validation or stale customValidity state.
+ const fieldNames=["name","email","country","city","address"];
+ let firstInvalid=null, invalidMessage="";
+ for(const fieldName of fieldNames){
+  const field=form.elements.namedItem(fieldName);
+  if(!field) continue;
   field.value=String(field.value||"").trim();
-  field.setCustomValidity("");
-  if(!field.value){field.setCustomValidity("Please complete this field.");firstInvalid=firstInvalid||field;}
-  else if(field.type==="email"&&!field.validity.valid){field.setCustomValidity("Please enter a valid email address.");firstInvalid=firstInvalid||field;}
+  if(!field.value && !firstInvalid){
+   firstInvalid=field;
+   invalidMessage="Please enter your "+fieldName.replace("address","delivery address").replace("city","city / ZIP code").replace("name","full name").replace("email","email address").replace("country","country")+".";
+  }else if(fieldName==="email" && field.value && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(field.value) && !firstInvalid){
+   firstInvalid=field;
+   invalidMessage="Please enter a valid email address.";
+  }
  }
- if(firstInvalid){firstInvalid.reportValidity();firstInvalid.focus();$("form-status").textContent="Please check the highlighted customer detail: "+(firstInvalid.name||"required field")+".";
+ if(firstInvalid){
+  $("form-status").textContent=invalidMessage;
+  firstInvalid.focus();
   return;
  }
  const f=new FormData(form),currency=String(f.get("currency")||"USD"),t=totals();
