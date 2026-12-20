@@ -98,6 +98,8 @@ const details={
 let selected="USD",currentOrder=null;
 const $=id=>document.getElementById(id);
 function renderAccount(){ $("selected-currency").textContent=labels[selected];$("account-details").replaceChildren();details[selected].forEach(([k,v])=>{const a=document.createElement("span"),b=document.createElement("strong");a.textContent=k;b.textContent=v;$("account-details").append(a,b)});document.querySelectorAll(".currency-option").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.currency===selected))); }
+function shippingKg(){return Math.max(1,Number($("shipclass").value)||1)}
+function shippingCost(){return shippingKg()*44}
 function amount(){const raw=$("price").value,qty=Math.max(1,Number($("qty").value)||1);return raw.trim()===""?null:Number(raw)*qty}
 function money(v){return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(v)}
 function updateSubtotal(){const v=amount(),ship=shippingCost();$("subtotal").textContent=v===null?"To be confirmed":money(v);$("shipping-preview").textContent=money(ship)+" · "+shippingKg()+" kg";$("grand-preview").textContent=v===null?"Product price + "+money(ship):money(v+ship)}
