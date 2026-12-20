@@ -47,9 +47,10 @@ async function loadStoreManagedData(){
   const discounts=discountRow?.value&&typeof discountRow.value==="object"?discountRow.value:{};
   PRODUCTS=PRODUCTS.map(p=>{
    const s=discounts[p.discountKey||p.src];
+   const freeShipping=!!(s?.freeShipping ?? (p.id==="soap"));
    if(s&&s.on&&Number(s.old)>0&&Number(s.sale)>=0&&Number(s.sale)<Number(s.old))
-    return {...p,price:Number(s.sale),originalPrice:Number(s.old),discountActive:true,freeShipping:!!s.freeShipping};
-   return {...p,discountActive:false,originalPrice:null,freeShipping:!!(s&&s.freeShipping)};
+    return {...p,price:Number(s.sale),originalPrice:Number(s.old),discountActive:true,freeShipping};
+   return {...p,discountActive:false,originalPrice:null,freeShipping};
   });
   refreshCartPrices();
  }catch(error){console.warn("Store managed products/discounts could not be loaded; showing the existing catalogue.",error);}
