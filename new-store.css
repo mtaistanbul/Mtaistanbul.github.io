@@ -444,3 +444,7 @@ html[dir="rtl"] .field{text-align:right}
 .product-image{position:relative}
 .free-shipping-badge{position:absolute;top:12px;left:12px;z-index:2;display:inline-flex;align-items:center;padding:7px 10px;border-radius:4px;background:#174d3c;color:#fffdf5;font:700 11px/1 Arial,sans-serif;letter-spacing:.7px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 @media(max-width:520px){.free-shipping-badge{top:8px;left:8px;padding:6px 7px;font-size:9px;letter-spacing:.4px}}
+
+/* Soap free-shipping text shares the price row and sits at the right. */
+.product-price{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.soap-free-shipping{margin-left:auto;color:#c62828;font:700 12px/1 Arial,sans-serif;letter-spacing:.35px;white-space:nowrap}
