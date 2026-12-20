@@ -40,7 +40,7 @@ input[type=search]{flex:1;min-width:180px}.count{margin-left:auto;color:#766957;
 </style>
 </head>
 <body>
-<header><div><strong>Turk Oriental Gifts</strong><small>PRIVATE ADMINISTRATION · PRODUCT DISCOUNTS</small></div><button class="logout" id="logout" hidden>Sign out</button></header>
+<header><div><strong>Turk Oriental Gifts</strong><small>PRIVATE ADMINISTRATION · PRODUCT PRICES & SHIPPING</small></div><button class="logout" id="logout" hidden>Sign out</button></header>
 <section id="login" class="login">
 <h1>Admin sign in</h1>
 <p>This is a private control panel. Sign in using the authorized store administrator email. A one-time sign-in link will be sent to your inbox.</p>
@@ -50,13 +50,13 @@ input[type=search]{flex:1;min-width:180px}.count{margin-left:auto;color:#766957;
 <p class="status" id="loginStatus" role="status" aria-live="polite">Only the authorized store administrator can access saved discounts.</p>
 </section>
 <main id="app" hidden>
-<h1>Product Discounts</h1><p class="intro"><a href="/sale-control.html">＋ Add or edit products</a> · Products created there will also appear in this discount list.</p>
-<p class="intro">Manage original prices, sale prices and discount status for every product in the current catalogue.</p>
-<div class="notice"><b>Private control panel:</b> changes are saved centrally to the protected database. They are NOT connected to storefront prices, product pages or checkout. Nothing is published to customers from this panel.</div>
+<h1>Product Prices & Free Shipping</h1><p class="intro"><a href="/sale-control.html">＋ Add or edit products</a> · Products created there will also appear in this discount list.</p>
+<p class="intro">Manage prices, discounts and free-shipping status for every product in the catalogue.</p>
+<div class="notice"><b>Private control panel:</b> changes are saved centrally to the protected database. Saved prices are verified at checkout. Free-shipping choices are applied automatically to shipping calculations after saving.</div>
 <div class="toolbar">
 <input id="search" type="search" placeholder="Search products by name…">
 <select id="category"><option value="">All categories</option></select>
-<select id="mode"><option value="all">All products</option><option value="discounted">Discount enabled</option><option value="regular">No discount</option></select>
+<select id="mode"><option value="all">All products</option><option value="discounted">Discount enabled</option><option value="regular">No discount</option><option value="freeShipping">Free shipping enabled</option></select>
 <button class="primary" id="save">Save Changes</button>
 <button class="secondary" id="reset">Reset all discounts</button>
 <span class="status" id="saveStatus" role="status" aria-live="polite">Loading saved settings…</span><span class="count" id="count">Loading products…</span>
@@ -77,16 +77,16 @@ let products=[],settings={},loaded=false;
 const labels={'mosaic-lamps':'Mosaic Lamps','turkish-gifts':'Turkish Mugs & Cups','decorative-gifts':'Decorative Gifts & Clocks','turkish-delights':'Turkish Delight','textile':'Textile & Gobelin Cushions','tea-coffee':'Tea & Coffee','handbags':'Handbags','handmade-ceramic':'Handmade Ceramics','stone-art':'Stone Art & Paintings'};
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const getSetting=p=>settings[p.discountKey||p.src]||{on:false,percent:20,old:p.price??0,sale:p.price??0};
+const getSetting=p=>{const v=settings[p.discountKey||p.src]||{};return {...{on:false,percent:20,old:p.price??0,sale:p.price??0},...v,freeShipping:v.freeShipping??(p.id==='soap')};};
 function card(p,i){
  const s=getSetting(p),old=Number(s.old)||0,sale=Number(s.sale)||0,discounted=!!s.on&&old>0&&sale>=0&&sale<old;
- return '<article class="card"><div class="photo"><img loading="lazy" src="'+safe(p.src)+'" alt="'+safe(p.title)+'" onerror="this.style.display=\'none\';this.parentElement.textContent=\'Image unavailable\'"></div><div class="body"><div class="name">'+safe(p.title)+'</div><div class="base">'+safe(labels[p.id]||p.id)+'</div><div class="prices">'+(discounted?'<span class="old">'+money(old)+'</span><span class="new">'+money(sale)+'</span>':'<span class="new" style="color:#30271f">'+(p.price==null?'Price on request':money(p.price))+'</span>')+'</div><div class="controls"><div><label>Original price ($)</label><input type="number" min="0" step=".01" data-field="old" data-key="'+i+'" value="'+(s.old??'')+'"></div><div><label>Sale price ($)</label><input type="number" min="0" step=".01" data-field="sale" data-key="'+i+'" value="'+(s.sale??'')+'"></div><div><label>Discount (%)</label><input type="number" min="0" max="99" step="1" data-field="percent" data-key="'+i+'" value="'+(s.percent??20)+'"></div><div class="toggle"><input type="checkbox" data-field="on" data-key="'+i+'" '+(s.on?'checked':'')+'><span>Enable discount</span></div></div><div class="status">'+(discounted?'Preview: '+Math.round((1-sale/old)*100)+'% off':s.on?'Sale price must be lower than original':'Discount inactive')+'</div></div></article>';
+ return '<article class="card"><div class="photo"><img loading="lazy" src="'+safe(p.src)+'" alt="'+safe(p.title)+'" onerror="this.style.display=\'none\';this.parentElement.textContent=\'Image unavailable\'"></div><div class="body"><div class="name">'+safe(p.title)+'</div><div class="base">'+safe(labels[p.id]||p.id)+'</div><div class="prices">'+(discounted?'<span class="old">'+money(old)+'</span><span class="new">'+money(sale)+'</span>':'<span class="new" style="color:#30271f">'+(p.price==null?'Price on request':money(p.price))+'</span>')+'</div><div class="controls"><div><label>Original price ($)</label><input type="number" min="0" step=".01" data-field="old" data-key="'+i+'" value="'+(s.old??'')+'"></div><div><label>Sale price ($)</label><input type="number" min="0" step=".01" data-field="sale" data-key="'+i+'" value="'+(s.sale??'')+'"></div><div><label>Discount (%)</label><input type="number" min="0" max="99" step="1" data-field="percent" data-key="'+i+'" value="'+(s.percent??20)+'"></div><div class="toggle"><input type="checkbox" data-field="on" data-key="'+i+'" '+(s.on?'checked':'')+'><span>Enable discount</span></div><div class="toggle"><input type="checkbox" data-field="freeShipping" data-key="'+i+'" '+(s.freeShipping?'checked':'')+'><span>Free shipping</span></div></div><div class="status">'+(discounted?'Preview: '+Math.round((1-sale/old)*100)+'% off':s.on?'Sale price must be lower than original':'Discount inactive')+'</div></div></article>';
 }
 function render(){
  const q=search.value.trim().toLowerCase(),cat=category.value,filter=mode.value;
  const shown=products.map((p,i)=>({p,i})).filter(({p})=>{
  const s=getSetting(p),d=s.on&&Number(s.old)>0&&Number(s.sale)<Number(s.old);
- return (!cat||p.id===cat)&&(!q||p.title.toLowerCase().includes(q))&&(filter==='all'||(filter==='discounted'?d:!d));
+ return (!cat||p.id===cat)&&(!q||p.title.toLowerCase().includes(q))&&(filter==='all'||(filter==='discounted'?d:filter==='freeShipping'?s.freeShipping:!d));
  });
  document.getElementById('count').textContent=shown.length+' of '+products.length+' products';
  grid.innerHTML=shown.length?shown.map(({p,i})=>card(p,i)).join(''):'<div class="empty">No products match this filter.</div>';
@@ -140,12 +140,12 @@ supabase.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>showAdmin(sess
 const {data:{session}}=await supabase.auth.getSession();await showAdmin(session);
 grid.addEventListener('input',e=>{
  const el=e.target;if(!el.dataset.field)return;const p=products[Number(el.dataset.key)];if(!p)return;
- const s=getSetting(p);if(el.dataset.field==='on')s.on=el.checked;else s[el.dataset.field]=Number(el.value);
+ const s=getSetting(p);if(el.dataset.field==='on'||el.dataset.field==='freeShipping')s[el.dataset.field]=el.checked;else s[el.dataset.field]=Number(el.value);
  if(el.dataset.field==='percent'){s.sale=Number((Number(s.old)*(1-Number(s.percent)/100)).toFixed(2));const saleInput=grid.querySelector('input[data-key="'+el.dataset.key+'"][data-field="sale"]');if(saleInput)saleInput.value=s.sale;}
  if(el.dataset.field==='sale'&&Number(s.old)>0)s.percent=Math.max(0,Math.round((1-Number(s.sale)/Number(s.old))*100));
  settings[p.discountKey||p.src]=s;
 });
-grid.addEventListener('change',e=>{if(!e.target.dataset.field)return;const p=products[Number(e.target.dataset.key)];if(!p)return;const s=getSetting(p);if(e.target.dataset.field==='on')s.on=e.target.checked;settings[p.discountKey||p.src]=s;render();saveStatus.textContent='Unsaved changes — press Save Changes to store them centrally.';});
+grid.addEventListener('change',e=>{if(!e.target.dataset.field)return;const p=products[Number(e.target.dataset.key)];if(!p)return;const s=getSetting(p);if(e.target.dataset.field==='on'||e.target.dataset.field==='freeShipping')s[e.target.dataset.field]=e.target.checked;settings[p.discountKey||p.src]=s;render();saveStatus.textContent='Unsaved changes — press Save Changes to store them centrally.';});
 search.addEventListener('input',render);category.addEventListener('change',render);mode.addEventListener('change',render);
 document.getElementById('save').addEventListener('click',async()=>{
  if(!loaded){saveStatus.textContent='Settings are not loaded. Sign in again or reload this page.';return;}
@@ -153,7 +153,7 @@ document.getElementById('save').addEventListener('click',async()=>{
  try{
   const {error}=await supabase.from('store_settings').upsert({key:SETTINGS_KEY,value:settings,updated_at:new Date().toISOString()},{onConflict:'key'});
   if(error)throw error;
-  saveStatus.textContent='✓ Saved centrally and securely. Storefront and checkout remain unchanged.';btn.textContent='Saved ✓';
+  saveStatus.textContent='✓ Saved centrally and securely. Checkout will apply these shipping settings.';btn.textContent='Saved ✓';
  }catch(e){saveStatus.textContent='✕ Save failed: '+(e.message||'Database error');btn.textContent='Save failed';}
  finally{setTimeout(()=>{btn.disabled=false;btn.textContent='Save Changes';},1800);}
 });
