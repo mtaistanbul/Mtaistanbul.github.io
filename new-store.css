@@ -451,3 +451,8 @@ html[dir="rtl"] .field{text-align:right}
 
 /* Force the soap FREE SHIPPING label to red, overriding any inherited badge/theme color. */
 .product-info .product-price .soap-free-shipping{color:#e00000!important;-webkit-text-fill-color:#e00000!important}
+
+/* Product-card customer support WhatsApp button */
+.customer-support-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;margin-top:9px;padding:10px 8px;border:0;border-radius:5px;background:#168b50;color:#fff;cursor:pointer;font:700 12px Arial;transition:background .2s}
+.customer-support-btn:hover{background:#117541}
+.customer-support-btn small{font:11px Arial;color:#fff;opacity:.95}
