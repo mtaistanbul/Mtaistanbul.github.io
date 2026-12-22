@@ -97,7 +97,7 @@
       if(error) throw error;
       show("authStatus","A sign-in link has been requested. Check your inbox and spam folder, then open the link in this browser.","success");
     } catch(err) {
-      show("authStatus","Send verification linkilemedi: "+(err.message||"Please try again later"),"error");
+      show("authStatus","Could not send verification link: "+(err.message||"Please try again later"),"error");
     } finally {$("sendLinkBtn").disabled=false;}
   });
   $("caseForm").addEventListener("submit", async e => {
@@ -163,7 +163,8 @@
       const result=await response.json();
       if(!response.ok)throw new Error(result.error||"Could not find the case.");
       const c=result.case;
-      show("lookupStatus","Status: "+c.status+" | Topic: "+c.issue_type+" | Last updated: "+new Date(c.updated_at).toLocaleString("en-US"),"success");\n      const oldThread=document.getElementById("customerThread"); if(oldThread) oldThread.remove(); const thread=document.createElement("div"); thread.id="customerThread"; thread.className="case-result"; const title=document.createElement("strong"); title.textContent="Customer care messages"; thread.append(title); for(const m of (c.messages||[])){const item=document.createElement("p"); item.textContent=(m.sender_type==="admin"?"Customer care: ":"You: ")+m.message+" — "+new Date(m.created_at).toLocaleString("en-US"); thread.append(item);} $("lookupStatus").after(thread);
+      show("lookupStatus","Status: "+c.status+" | Topic: "+c.issue_type+" | Last updated: "+new Date(c.updated_at).toLocaleString("en-US"),"success");
+      const oldThread=document.getElementById("customerThread"); if(oldThread) oldThread.remove(); const thread=document.createElement("div"); thread.id="customerThread"; thread.className="case-result"; const title=document.createElement("strong"); title.textContent="Customer care messages"; thread.append(title); for(const m of (c.messages||[])){const item=document.createElement("p"); item.textContent=(m.sender_type==="admin"?"Customer care: ":"You: ")+m.message+" — "+new Date(m.created_at).toLocaleString("en-US"); thread.append(item);} $("lookupStatus").after(thread);
     } catch(err) {show("lookupStatus",err.message||"Could not check the case.","error");}
   });
   client.auth.onAuthStateChange((_event,session)=>setSignedIn(session));
