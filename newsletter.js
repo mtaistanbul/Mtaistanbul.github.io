@@ -1,0 +1,52 @@
+(()=>{
+"use strict";
+const END=Date.parse("2027-01-08T00:00:00+03:00");
+if(Date.now()>=END||!window.HTMLDialogElement)return;
+const API="https://ymwxaeyhbszurvducnnr.supabase.co/functions/v1/newsletter-subscription";
+const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inltd3hhZXloYnN6dXJ2ZHVjbm5yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczMjgwMjEsImV4cCI6MjExMjkwNDAyMX0.gt7D5YRBLam-GKxvj1N8Mf6UZYrQh6l7r70RctGaxD0";
+const path=location.pathname;
+const source=path.includes("smart-finds")?"smart-finds":path.includes("wooden-boxes")?"wooden-boxes":path.includes("new-store")?"store":"home";
+const dict={
+ tr:{title:"Özel fırsatları kaçırmayın",desc:"Yeni koleksiyonlarımızı ve özel fırsatlarımızı ilk siz öğrenin.",placeholder:"E-posta adresiniz",consent:"Turk Oriental Gifts'ten e-posta ile kampanya ve ürün haberleri almayı kabul ediyorum.",privacy:"Gizlilik bildirimi",cta:"ABONE OL",skip:"Hayır, alışverişe devam et",fine:"Dilediğiniz zaman abonelikten çıkabilirsiniz.",done:"E-postanızı kontrol edin",doneText:"Uygunsa aboneliğinizi onaylamanız için bir e-posta gönderilecektir. Onaylamadan teklifler gönderilmez.",continue:"Alışverişe devam et",err:"Şu anda abone olunamadı. Lütfen daha sonra tekrar deneyin.",close:"Kapat"},
+ en:{title:"Be the first to know",desc:"Get exclusive offers and discover our newest collections.",placeholder:"Your email address",consent:"I agree to receive marketing emails about offers and products from Turk Oriental Gifts.",privacy:"Privacy notice",cta:"SUBSCRIBE",skip:"No thanks, continue shopping",fine:"Unsubscribe anytime.",done:"Check your inbox",doneText:"If eligible, you will receive a confirmation email. Offers are not sent until you confirm.",continue:"Continue shopping",err:"We couldn't complete your request. Please try again later.",close:"Close"},
+ ar:{title:"كن أول من يعرف",desc:"تعرّف على عروضنا الحصرية ومجموعاتنا الجديدة أولاً.",placeholder:"بريدك الإلكتروني",consent:"أوافق على تلقي رسائل تسويقية عن العروض والمنتجات من Turk Oriental Gifts.",privacy:"إشعار الخصوصية",cta:"اشترك الآن",skip:"لا شكراً، متابعة التسوق",fine:"يمكنك إلغاء الاشتراك في أي وقت.",done:"تحقق من بريدك",doneText:"ستصلك رسالة تأكيد إذا كان الطلب مؤهلاً. لن تُرسل العروض قبل تأكيد اشتراكك.",continue:"متابعة التسوق",err:"تعذر إتمام الطلب الآن. حاول مرة أخرى لاحقاً.",close:"إغلاق"}
+};
+function get(storage,k){try{return window[storage].getItem(k)}catch{return null}}
+function set(storage,k,v){try{window[storage].setItem(k,String(v))}catch{}}
+const snoozeKey="tog-newsletter-snooze-until-v1",elapsedKey="tog-newsletter-visible-ms-v1";
+const locale=()=>["tr","en","ar"].includes(document.documentElement.lang)?document.documentElement.lang:"tr";
+const eligible=()=>Date.now()<END&&Date.now()>Number(get("localStorage",snoozeKey)||get("sessionStorage",snoozeKey)||0);
+if(!eligible())return;
+function track(event,lang){try{if(typeof window.gtag==="function")window.gtag("event",event,{newsletter_location:source,newsletter_language:lang})}catch{}}
+function snooze(days){const until=Date.now()+days*86400000;set("localStorage",snoozeKey,until);set("sessionStorage",snoozeKey,until);set("sessionStorage",elapsedKey,0)}
+function busy(){
+ return document.visibilityState!=="visible"||/basket|checkout|cart/i.test(location.hash)||!!document.querySelector(".cart-drawer.open, dialog[open], [role='dialog'][aria-modal='true']")||!!document.activeElement?.matches("input,textarea,select");
+}
+let elapsed=Number(get("sessionStorage",elapsedKey)||0),previous=Date.now(),timer;
+function mount(){
+ const lang=locale(),t=dict[lang];const host=document.createElement("div");host.id="tog-newsletter";const root=host.attachShadow({mode:"open"});
+ root.innerHTML='<style>:host{all:initial}dialog{box-sizing:border-box;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #c9a66b;border-radius:12px;padding:25px 24px 20px;background:#fffcf5;color:#173348;box-shadow:0 15px 70px #0005;font:14px/1.5 Arial,sans-serif;text-align:center}dialog::backdrop{background:rgba(15,27,42,.64)}*{box-sizing:border-box}button,input{font:inherit}button{cursor:pointer}button.close{position:absolute;inset-inline-end:7px;top:7px;width:38px;height:38px;color:#53606a;border:0;background:none;font-size:26px;line-height:1}.ornament{color:#a67d38;font-size:23px;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 8px}.ornament:before,.ornament:after{content:"";height:1px;width:35px;background:#c8a66b}.brand{font:12px Georgia,serif;letter-spacing:1px;color:#8b692f}h2{font:400 29px/1.15 Georgia,serif;margin:13px 0 7px}p{margin:0 0 16px;color:#505c62}input[type=email]{width:100%;min-height:46px;padding:10px 12px;border:1px solid #b8bec4;border-radius:5px;background:#fff;color:#173348;font-size:16px}label{display:flex;gap:8px;align-items:flex-start;text-align:start;margin:12px 0;font-size:12px;color:#48545c}label input{flex-shrink:0;width:17px;height:17px;accent-color:#173348;margin:1px 0}a{color:#173348;text-decoration:underline}button.cta{width:100%;min-height:46px;background:#173348;border:1px solid #173348;border-radius:5px;color:#fff4dc;font-weight:700;letter-spacing:.3px;padding:10px}button.cta:disabled{opacity:.6;cursor:wait}button.skip{min-height:42px;border:0;background:none;color:#54616a;text-decoration:underline;font-size:12px}.fine{font-size:11px;color:#59616a;margin:2px 0 0}.error{font-size:12px;color:#a12222;text-align:start;margin:8px 0 0}[hidden]{display:none!important}@media(max-width:360px){dialog{padding:23px 16px 14px}h2{font-size:25px}}</style><dialog aria-labelledby="newsletter-title"><button type="button" class="close" aria-label=""></button><div class="ornament" aria-hidden="true">✦</div><div class="brand">TURK ORIENTAL GIFTS</div><form><h2 id="newsletter-title"></h2><p class="desc"></p><input type="email" inputmode="email" autocomplete="email" maxlength="254" required><label><input type="checkbox" required><span class="consent"></span></label><p class="fine" style="text-align:start;margin:-4px 0 12px"><a class="privacy" target="_blank" rel="noopener"></a></p><button type="submit" class="cta"></button><p class="error" role="alert" hidden></p><button type="button" class="skip"></button><p class="fine terms"></p></form><section class="success" hidden aria-live="polite"><h2></h2><p></p><button type="button" class="cta"></button></section></dialog>';
+ const q=s=>root.querySelector(s),dialog=q("dialog"),form=q("form"),email=q('input[type="email"]'),checkbox=q('input[type="checkbox"]'),submit=q('form .cta'),error=q(".error");
+ dialog.lang=lang;dialog.dir=lang==="ar"?"rtl":"ltr";q("#newsletter-title").textContent=t.title;q(".desc").textContent=t.desc;email.placeholder=t.placeholder;email.setAttribute("aria-label",t.placeholder);q(".consent").textContent=t.consent;q(".privacy").textContent=t.privacy;q(".privacy").href=lang==="tr"?"/policies-tr.html#privacy":"/policies-en.html#privacy";submit.textContent=t.cta;q(".skip").textContent=t.skip;q(".terms").textContent=t.fine;q(".close").textContent="×";q(".close").setAttribute("aria-label",t.close);q(".success h2").textContent=t.done;q(".success p").textContent=t.doneText;q(".success .cta").textContent=t.continue;
+ let completed=false,closed=false;
+ const close=()=>{if(!closed)dialog.close()};
+ dialog.addEventListener("close",()=>{if(closed)return;closed=true;if(!completed){snooze(7);track("newsletter_popup_dismiss",lang)}host.remove()});
+ q(".close").addEventListener("click",close);q(".skip").addEventListener("click",close);q(".success .cta").addEventListener("click",close);dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}});
+ form.addEventListener("submit",async e=>{
+   e.preventDefault();if(!form.reportValidity()||submit.disabled)return;submit.disabled=true;error.hidden=true;
+   try{
+     const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({action:"subscribe",email:email.value.trim(),consent:checkbox.checked,consent_version:"newsletter-v1",locale:lang,source})});
+     const result=await r.json();if(!r.ok||!result.ok)throw Error("Request failed");
+     completed=true;snooze(30);track("newsletter_subscription_requested",lang);email.value="";form.hidden=true;q(".success").hidden=false;
+   }catch{error.textContent=t.err;error.hidden=false}finally{submit.disabled=false}
+ });
+ document.body.append(host);
+ try{dialog.showModal();q(".close").focus({preventScroll:true});track("newsletter_popup_view",lang)}catch{host.remove()}
+}
+timer=setInterval(()=>{
+ const now=Date.now(),delta=Math.min(1500,now-previous);previous=now;
+ if(!eligible()){clearInterval(timer);return}
+ if(document.visibilityState==="visible"){elapsed+=delta;set("sessionStorage",elapsedKey,elapsed)}
+ if(elapsed>=15000&&!busy()){clearInterval(timer);mount()}
+},500);
+})();
