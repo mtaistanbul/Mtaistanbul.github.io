@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,follow">
 <title>Checkout | Turk Oriental Gifts</title><meta name="description" content="Place an order with Turk Oriental Gifts and request a Payoneer bank transfer.">
 <link rel="canonical" href="https://turkorientalgifts.com/new-checkout.html"><link rel="stylesheet" href="new-store.css">
-<script defer src="new-store.js?v=payoneer-live-dec20-1"></script><script defer src="new-language.js?v=payoneer-live-dec20-1"></script>
+<script defer src="new-store.js?v=shipping-cost-dec24-1"></script><script defer src="new-language.js?v=shipping-cost-dec24-1"></script>
 <style>
 .checkout-wrap{max-width:980px;margin:30px auto;padding:0 16px}.checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.checkout-card{background:#fff;border:1px solid #e5dac8;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #3c2b1608}.checkout-card h2{margin:0 0 14px;color:#493a2a}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:block;font-size:13px;font-weight:700;color:#514536}.field input,.field textarea,.field select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px;border:1px solid #d8cbb8;border-radius:9px;background:#fff;font:inherit;color:#2f2a23}.field.full{grid-column:1/-1}.order-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee7dc;font-size:14px}.order-row b{text-align:right}.totals{margin-top:12px;border-top:1px solid #e9dfd1;padding-top:10px}.total-row{display:flex;justify-content:space-between;padding:7px 0}.total-row.grand{font-size:19px;font-weight:800;color:#493a2a;border-top:1px solid #eee;margin-top:6px;padding-top:12px}.currency-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.currency-options label{border:1px solid #d8c39b;border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-weight:800}.currency-options input{margin-right:5px}.bank-panel{background:#fffaf0;border:1px solid #dfcfad;border-radius:12px;padding:16px;margin-top:12px}.bank-grid{display:grid;grid-template-columns:140px 1fr;gap:8px 12px;font-size:13px}.bank-grid span{color:#766b5b}.bank-grid strong{overflow-wrap:anywhere}.notice{background:#fff8e9;border:1px solid #ead8b5;border-radius:10px;padding:12px;font-size:13px;line-height:1.55;color:#655333}.success{background:#eff8f0;border:1px solid #a9d0af;color:#245d32}.hidden{display:none!important}.primary-action{width:100%;border:0;border-radius:28px;background:#173b5c;color:white;padding:15px;font-weight:800;font-size:15px;cursor:pointer}.primary-action:disabled{opacity:.5;cursor:not-allowed}.muted-small{font-size:12px;color:#786f64;line-height:1.55}.invoice{border:1px solid #d8c39b;border-radius:12px;padding:18px;background:#fffdf8;margin-top:14px}.invoice h3{margin:0 0 8px;color:#493a2a}.status-pill{display:inline-block;border-radius:20px;padding:6px 10px;background:#fff0d6;color:#805a18;font-size:11px;font-weight:800}.footer{text-align:center}
 @media(max-width:700px){.checkout-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.bank-grid{grid-template-columns:1fr;gap:2px}.bank-grid strong{margin-bottom:8px}.checkout-card{padding:16px}}
@@ -13,12 +13,12 @@
 <div class="section-heading"><span class="eyebrow">SECURE ORDER REQUEST</span><h2>Checkout</h2><p>Review your basket, enter delivery details and choose the currency for your Payoneer bank transfer.</p></div>
 <div class="checkout-grid">
 <section class="checkout-card"><h2>Your Order</h2><div id="checkout-items"><p class="muted">Loading basket…</p></div>
-<div class="totals"><div class="total-row"><span>Products subtotal (USD)</span><strong id="subtotal">$0.00</strong></div><div class="total-row"><span>Estimated KargoGO shipping</span><strong id="shipping">$0.00</strong></div><div class="total-row"><span>Estimated parcel weight</span><strong id="weight">1 kg</strong></div><div class="total-row grand"><span>Estimated total (USD)</span><strong id="total">$44.00</strong></div></div>
-<p class="muted-small">Products marked Free Shipping in our control panel ship free. Other products use the shipping estimate of $44 per kg worldwide. Final parcel / volumetric weight and total are confirmed by our team before payment.</p></section>
+<div class="totals"><div class="total-row"><span>Products subtotal (USD)</span><strong id="subtotal">$0.00</strong></div><div class="total-row"><span>Estimated shipping</span><strong id="shipping">$0.00</strong></div><div class="total-row"><span>KargoGO billable weight</span><strong id="weight">1 kg</strong></div><div class="total-row grand"><span>Estimated total (USD)</span><strong id="total">$44.00</strong></div></div>
+<p class="muted-small">Shipping is calculated for each product: free shipping, a saved per-unit rate for your delivery country, or the existing $44/kg KargoGO estimate. Final total will be confirmed before payment.</p></section>
 <section class="checkout-card"><h2>Customer & Delivery Details</h2><form id="checkout-form" novalidate><div class="form-grid">
 <label class="field">Full name<input name="name" autocomplete="name" required maxlength="120"></label>
 <label class="field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
-<label class="field">Country<input name="country" autocomplete="country-name" required maxlength="100"></label>
+<label class="field">Country<input name="country" autocomplete="country-name" required maxlength="100" placeholder="e.g. United States, Canada"></label>
 <label class="field">City / ZIP code<input name="city" required maxlength="120"></label>
 <label class="field full">Full delivery address<textarea name="address" rows="3" required maxlength="1000"></textarea></label>
 </div><p class="muted-small">Your email and order details are stored so we can process your order and contact you about it.</p>
@@ -32,7 +32,7 @@
 </div>
 <section id="order-result" class="checkout-card hidden" aria-live="polite">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Order Request Received</h2><span class="status-pill">AWAITING PAYMENT</span></div>
-<div class="invoice"><h3>TURK ORIENTAL GIFTS</h3><p class="muted-small">Proforma order summary · Not a paid invoice</p><div class="order-row"><span>Order reference</span><b id="order-ref"></b></div><div class="order-row"><span>Customer</span><b id="order-customer"></b></div><div class="order-row"><span>Email</span><b id="order-email"></b></div><div class="order-row"><span>Products subtotal</span><b id="order-subtotal"></b></div><div class="order-row"><span>KargoGO shipping</span><b id="order-shipping"></b></div><div class="order-row"><span>Total (USD reference)</span><b id="order-total-usd"></b></div><div class="order-row"><span>Transfer amount</span><b id="order-transfer"></b></div><p class="notice" style="margin-top:14px">Payment status: AWAITING PAYMENT. No money has been collected or verified. Please wait for the seller to confirm the final payable amount and transfer instructions before sending funds.</p></div>
+<div class="invoice"><h3>TURK ORIENTAL GIFTS</h3><p class="muted-small">Proforma order summary · Not a paid invoice</p><div class="order-row"><span>Order reference</span><b id="order-ref"></b></div><div class="order-row"><span>Customer</span><b id="order-customer"></b></div><div class="order-row"><span>Email</span><b id="order-email"></b></div><div class="order-row"><span>Products subtotal</span><b id="order-subtotal"></b></div><div class="order-row"><span>Estimated shipping</span><b id="order-shipping"></b></div><div class="order-row"><span>Total (USD reference)</span><b id="order-total-usd"></b></div><div class="order-row"><span>Transfer amount</span><b id="order-transfer"></b></div><p class="notice" style="margin-top:14px">Payment status: AWAITING PAYMENT. No money has been collected or verified. Please wait for the seller to confirm the final payable amount and transfer instructions before sending funds.</p></div>
 <div class="bank-panel"><h3 id="bank-heading" style="margin:0 0 10px">Payoneer receiving account</h3><p class="muted-small">Beneficiary: <strong>AYMAN MOUSTAFA ELERAKY</strong></p><div id="bank-details" class="bank-grid"></div><p class="muted-small" style="margin-top:12px">Only transfer after you receive final confirmation from Turk Oriental Gifts. Never send money if the beneficiary or amount differs from the confirmed order instructions.</p><button type="button" class="btn outline" id="copy-bank">Copy bank details</button></div>
 <p class="muted-small">Your order reference has been saved. Our team can review it in the order administration page. This page does not automatically mark an order as paid.</p>
 <div id="email-notice" class="notice" style="margin-top:12px" role="status" aria-live="polite">We will send your order confirmation to the email address you provided.</div>
@@ -48,13 +48,40 @@ const accounts={
  EUR:[["Bank name","Banking Circle S.A."],["Bank address","2, Boulevard de la Foire, L-1528 Luxembourg"],["IBAN","LU084080000074833059"],["BIC / SWIFT","BCIRLULL"]]
 };
 const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
-let cart=[],lastOrder=null,shippingSettings={};
+let cart=[],lastOrder=null,shippingSettings={},shippingLoaded=false;
 function readCart(){try{const a=JSON.parse(localStorage.getItem(CART_KEY)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.title==="string"&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0):[]}catch(e){return[]}}
 function kgFor(title){const n=String(title||"").toLowerCase();if(n.includes("seven-globe")||n.includes("seven globe")||n.includes("seven-glob")||n.includes("seven globe chandelier"))return 10;if(n.includes("three-globe")||n.includes("three globe")||n.includes("three-glob")||n.includes("five-globe")||n.includes("five globe")||n.includes("five-glob"))return 5;return 1}
-function hasFreeShipping(x){const saved=shippingSettings[x.src];const soap=String(x.title||'').toLowerCase().startsWith('handmade soap – design ')||String(x.title||'').toLowerCase().startsWith('handmade soap - design ');return saved&&typeof saved.freeShipping==='boolean'?saved.freeShipping:soap}
-async function loadShippingSettings(){try{const r=await fetch('https://ymwxaeyhbszurvducnnr.supabase.co/rest/v1/store_settings?key=eq.product_discounts_admin&select=value',{headers:{apikey:KEY,Authorization:'Bearer '+KEY}});if(r.ok){const rows=await r.json();shippingSettings=rows?.[0]?.value&&typeof rows[0].value==='object'?rows[0].value:{}}}catch(e){console.warn('Shipping settings unavailable; retaining soap free-shipping default.',e)}}
-function totals(){let subtotal=0,weight=0,valid=true;for(const x of cart){const p=Number(x.price);if(x.price===null||!Number.isFinite(p)||p<0)valid=false;else subtotal+=p*Number(x.qty);if(!hasFreeShipping(x))weight+=kgFor(x.title)*Number(x.qty)}if(weight>0)weight=Math.max(1,weight);return{subtotal:Number(subtotal.toFixed(2)),weight,shipping:Number((weight*44).toFixed(2)),valid}}
-function render(){const root=$("checkout-items");root.replaceChildren();if(!cart.length){const p=document.createElement("p");p.className="muted";p.textContent="Your basket is empty. Return to the store to add products.";root.append(p);$("submit-order").disabled=true;return}for(const x of cart){const row=document.createElement("div");row.className="order-row";const label=document.createElement("span");label.textContent=x.title+" × "+x.qty;const val=document.createElement("b");val.textContent=x.price===null?"Price to be confirmed":money(Number(x.price)*Number(x.qty));row.append(label,val);root.append(row)}const t=totals();$("subtotal").textContent=t.valid?money(t.subtotal):"Price to be confirmed";$("shipping").textContent=t.shipping===0?"FREE":money(t.shipping);$("weight").textContent=t.weight+" kg";$("total").textContent=t.valid?money(t.subtotal+t.shipping):"To be confirmed";$("submit-order").disabled=!t.valid}
+function shippingModeFor(saved, isSoap) {
+  if (saved?.shippingMode === 'free' || saved?.shippingMode === 'manual' || saved?.shippingMode === 'auto') return saved.shippingMode;
+  return (saved?.freeShipping ?? isSoap) ? 'free' : 'auto';
+}
+function rateCents(value) {
+  if ((typeof value !== 'number' && typeof value !== 'string') || String(value).trim() === '') return null;
+  const n = Number(value);
+  if (!Number.isFinite(n) || n < 0 || n > 99999.99 || Math.abs(n * 100 - Math.round(n * 100)) > 0.000001) return null;
+  return Math.round(n * 100);
+}
+function countryCode(country) {
+  const key = String(country || '').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[.\s,_-]+/g,'');
+  if (['us','usa','unitedstates','unitedstatesofamerica','america','amerika','amerikabirlesikdevletleri','abd','الولاياتالمتحدة','الولاياتالمتحدةالأمريكية','امريكا','أمريكا'].includes(key)) return 'US';
+  if (['ca','can','canada','kanada','كندا'].includes(key)) return 'CA';
+  return 'OTHER';
+}
+function shippingLine(saved, isSoap, country, qty, unitKg) {
+  const mode = shippingModeFor(saved, isSoap);
+  if (mode === 'free') return {mode, cents:0, kg:0};
+  if (mode === 'manual') {
+    const base = rateCents(saved?.shippingUSD);
+    if (base === null) return null;
+    const code = countryCode(country);
+    const override = code === 'US' ? rateCents(saved?.shippingUS) : code === 'CA' ? rateCents(saved?.shippingCA) : null;
+    return {mode, cents:(override ?? base)*qty, kg:0};
+  }
+  return {mode:'auto', cents:unitKg*qty*4400, kg:unitKg*qty};
+}
+async function loadShippingSettings(){try{const r=await fetch('https://ymwxaeyhbszurvducnnr.supabase.co/rest/v1/store_settings?key=eq.product_discounts_admin&select=value',{cache:'no-store',headers:{apikey:KEY,Authorization:'Bearer '+KEY}});if(r.ok){const rows=await r.json();shippingSettings=rows?.[0]?.value&&typeof rows[0].value==='object'?rows[0].value:{};shippingLoaded=!!rows?.[0]?.value}}catch(e){console.warn('Shipping settings unavailable; retaining soap free-shipping default.',e)}}
+function totals(){let subtotal=0,weight=0,cents=0,valid=true,shippingValid=shippingLoaded,manual=false;const country=$("checkout-form").elements.namedItem("country").value.trim();for(const x of cart){const p=Number(x.price),qty=Number(x.qty);if(x.price===null||!Number.isFinite(p)||p<0)valid=false;else subtotal+=p*qty;const title=String(x.title||'').toLowerCase(),soap=title.startsWith('handmade soap – design ')||title.startsWith('handmade soap - design '),line=shippingLine(shippingSettings[x.src],soap,country,qty,kgFor(x.title));if(!line){shippingValid=false;continue}if(line.mode==='manual')manual=true;weight+=line.kg;cents+=line.cents}return{subtotal:Number(subtotal.toFixed(2)),weight,shipping:cents/100,valid,shippingValid,manual,country}}
+function render(){const root=$("checkout-items");root.replaceChildren();if(!cart.length){const p=document.createElement("p");p.className="muted";p.textContent="Your basket is empty. Return to the store to add products.";root.append(p);$("submit-order").disabled=true;return}for(const x of cart){const row=document.createElement("div");row.className="order-row";const label=document.createElement("span");label.textContent=x.title+" × "+x.qty;const val=document.createElement("b");val.textContent=x.price===null?"Price to be confirmed":money(Number(x.price)*Number(x.qty));row.append(label,val);root.append(row)}const t=totals();$("subtotal").textContent=t.valid?money(t.subtotal):"Price to be confirmed";const ready=t.shippingValid&&(!t.manual||t.country);$("shipping").textContent=!ready?(t.manual&&!t.country?"Enter delivery country":"To be confirmed"):t.shipping===0?"FREE":money(t.shipping);$("weight").textContent=t.shippingValid?(t.weight>0?t.weight+" kg":"—"):"—";$("total").textContent=t.valid&&ready?money(t.subtotal+t.shipping):"To be confirmed";$("submit-order").disabled=!t.valid}
 function renderBank(currency){$("bank-heading").textContent="Payoneer receiving account · "+currency;$("bank-details").replaceChildren();for(const [k,v] of accounts[currency]){const a=document.createElement("span"),b=document.createElement("strong");a.textContent=k;b.textContent=v;$("bank-details").append(a,b)}}
 $("checkout-form").addEventListener("submit",async e=>{
  e.preventDefault();
@@ -89,7 +116,7 @@ $("checkout-form").addEventListener("submit",async e=>{
  $("form-status").textContent="Saving your order securely…";
  let serverAccepted=false, acceptedOrderNumber="";
  try{
-  const res=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({name:f.get("name"),email:f.get("email"),country:f.get("country"),city:f.get("city"),address:f.get("address"),currency,items:cart.map(x=>({title:x.title,src:x.src||"",qty:Number(x.qty),price:Number(x.price)}))})});
+  const res=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({name:f.get("name"),email:f.get("email"),country:f.get("country"),city:f.get("city"),address:f.get("address"),currency,...(t.shippingValid&&t.country?{expected_shipping_usd:t.shipping}:{}),items:cart.map(x=>({title:x.title,src:x.src||"",qty:Number(x.qty),price:Number(x.price)}))})});
   let data;
   try{data=await res.json();}catch(parseError){throw new Error(res.ok?"The server responded, but the confirmation could not be read. Please contact the store before submitting again.":"The server response was not valid. Please try again.");}
   if(!res.ok||!data.success)throw new Error(data.error||"Unable to submit your order.");
@@ -107,7 +134,7 @@ $("checkout-form").addEventListener("submit",async e=>{
   $("order-customer").textContent=f.get("name");
   $("order-email").textContent=f.get("email");
   $("order-subtotal").textContent=money(data.subtotal_usd);
-  $("order-shipping").textContent=money(data.shipping_usd)+" · "+data.shipping_weight_kg+" kg";
+  $("order-shipping").textContent=money(data.shipping_usd)+(data.shipping_weight_kg>0?" · KargoGO "+data.shipping_weight_kg+" kg":"");
   $("order-total-usd").textContent=money(data.total_usd);
   $("order-transfer").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency}).format(data.transfer_total)+" "+currency;
   lastOrder={currency};
@@ -131,6 +158,6 @@ $("checkout-form").addEventListener("submit",async e=>{
 document.querySelectorAll('input[name="currency"]').forEach(el=>el.addEventListener("change",()=>{if(el.checked&&lastOrder===null){} }));
 $("copy-bank").addEventListener("click",async()=>{if(!lastOrder)return;const rows=accounts[lastOrder.currency].map(([k,v])=>k+": "+v).join("\n");const txt="Payoneer · "+lastOrder.currency+"\nBeneficiary: AYMAN MOUSTAFA ELERAKY\n"+rows;try{await navigator.clipboard.writeText(txt);$("copy-bank").textContent="Copied";}catch(e){$("copy-bank").textContent="Select and copy the details manually";}});
 
-cart=readCart();loadShippingSettings().finally(render);
+cart=readCart();$("checkout-form").elements.namedItem("country").addEventListener("input",()=>{if(!lastOrder&&$('submit-order').dataset.submitting!=='1')render()});loadShippingSettings().finally(render);
 })();
 </script></body></html>

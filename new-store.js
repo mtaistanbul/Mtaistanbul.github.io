@@ -52,6 +52,7 @@ async function loadStoreManagedData(){
     return {...p,price:Number(s.sale),originalPrice:Number(s.old),discountActive:true,freeShipping};
    return {...p,discountActive:false,originalPrice:null,freeShipping};
   });
+  if(PRODUCTS.some(p=>p.id==="soap"&&!p.freeShipping)) CATEGORY_DESCRIPTIONS.soap="Explore handmade Turkish soap bars for everyday bathing and gifting. Shipping is calculated for each product.";
   refreshCartPrices();
  }catch(error){console.warn("Store managed products/discounts could not be loaded; showing the existing catalogue.",error);}
 }
