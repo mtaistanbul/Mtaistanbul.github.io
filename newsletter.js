@@ -20,7 +20,7 @@ if(!eligible())return;
 function track(event,lang){try{if(typeof window.gtag==="function")window.gtag("event",event,{newsletter_location:source,newsletter_language:lang})}catch{}}
 function snooze(days){const until=Date.now()+days*86400000;set("localStorage",snoozeKey,until);set("sessionStorage",snoozeKey,until);set("sessionStorage",elapsedKey,0)}
 function busy(){
- return document.visibilityState!=="visible"||/basket|checkout|cart/i.test(location.hash)||!!document.querySelector(".cart-drawer.open, dialog[open], [role='dialog'][aria-modal='true']")||!!document.activeElement?.matches("input,textarea,select");
+ return document.visibilityState!=="visible"||/basket|checkout|cart/i.test(location.hash)||Array.from(document.querySelectorAll(".cart-drawer.open, dialog[open], [role='dialog'][aria-modal='true']")).some(el=>{const r=el.getBoundingClientRect();const style=getComputedStyle(el);return r.width>0&&r.height>0&&style.display!=="none"&&style.visibility!=="hidden"})||!!document.activeElement?.matches("input,textarea,select");
 }
 let elapsed=Number(get("sessionStorage",elapsedKey)||0),previous=Date.now(),timer;
 function mount(){
