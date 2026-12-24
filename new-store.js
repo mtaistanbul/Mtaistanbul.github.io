@@ -35,24 +35,30 @@ async function loadStoreManagedData(){
   ]);
   if(productsError)throw productsError;if(discountError)throw discountError;
   const existing=new Set(PRODUCTS.flatMap(p=>[p.src,p.imageSrc]).filter(Boolean));
+  const discounts=discountRow?.value&&typeof discountRow.value==="object"?discountRow.value:{};
+  const preparedRate=v=>v!==null&&v!==undefined&&String(v).trim()!==""&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=99999.99&&Math.abs(Number(v)*100-Math.round(Number(v)*100))<1e-6;
+  const preparedShipping=v=>v?.shippingMode==="free"||(v?.shippingMode==="manual"&&preparedRate(v.shippingUSD)&&[v.shippingUS,v.shippingCA].every(n=>n==null||String(n).trim()===""||preparedRate(n)));
   for(const row of (rows||[])){
    const src=Array.isArray(row.images)&&row.images.length?row.images[0]:"";
    if(src&&existing.has(src))continue;
+   if(typeof src==="string"&&src.startsWith("/images/preview-products/")&&(!(Number(row.price_usd)>0)||!preparedShipping(discounts[src])))continue;
    const raw=String(row.category||"Other").trim();
    const id=raw.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"other";
    if(!LABELS[id]){LABELS[id]=raw;CATEGORY_DESCRIPTIONS[id]="Explore products in "+raw+".";DETAILS[id]="Please contact us for product details.";}
    PRODUCTS.push({id,title:row.name_en||row.name_tr||"Turkish product",src,price:Number(row.price_usd),dbProductId:row.id,discountKey:src||("db:"+row.id)});
    if(src)existing.add(src);
   }
-  const discounts=discountRow?.value&&typeof discountRow.value==="object"?discountRow.value:{};
   PRODUCTS=PRODUCTS.map(p=>{
    const s=discounts[p.discountKey||p.src];
    const freeShipping=!!(s?.freeShipping ?? (p.id==="soap"));
-   if(s&&s.on&&Number(s.old)>0&&Number(s.sale)>=0&&Number(s.sale)<Number(s.old))
+   if(s&&s.on&&Number(s.old)>0&&Number(s.sale)>=0&&Number(s.sale)<Number(s.old)&&(!(typeof p.src==="string"&&p.src.startsWith("/images/preview-products/"))||(Number(s.old)===p.price&&Number(s.sale)>0)))
     return {...p,price:Number(s.sale),originalPrice:Number(s.old),discountActive:true,freeShipping};
    return {...p,discountActive:false,originalPrice:null,freeShipping};
   });
   if(PRODUCTS.some(p=>p.id==="soap"&&!p.freeShipping)) CATEGORY_DESCRIPTIONS.soap="Explore handmade Turkish soap bars for everyday bathing and gifting. Shipping is calculated for each product.";
+  for(const [category,title,page] of [["smart-finds","Smart Finds","smart-finds.html"],["wooden-boxes","Wooden Boxes","wooden-boxes.html"]]){
+   if(PRODUCTS.some(p=>p.id===category))document.querySelectorAll('a[href="'+page+'"]').forEach(a=>{const label=a.querySelector(".tog-category-name")||a;if(label===a&&a.children.length)return;label.textContent=title;});
+  }
   refreshCartPrices();
  }catch(error){console.warn("Store managed products/discounts could not be loaded; showing the existing catalogue.",error);}
 }
@@ -60,7 +66,7 @@ function refreshCartPrices(){
  try{
   const cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]");if(!Array.isArray(cart)||!cart.length)return;
   const bySrc=new Map(PRODUCTS.filter(p=>p.src).map(p=>[p.src,p]));let changed=false;
-  for(const item of cart){const p=bySrc.get(item.src);if(!p)continue;item.price=p.price;item.title=p.title;item.originalPrice=p.originalPrice;item.discountActive=p.discountActive;changed=true;}
+  for(const item of cart){const p=bySrc.get(item.src);if(!p){if(typeof item.src==="string"&&item.src.startsWith("/images/preview-products/")){item.price=null;item.discountActive=false;item.originalPrice=null;changed=true;}continue;}item.price=p.price;item.title=p.title;item.originalPrice=p.originalPrice;item.discountActive=p.discountActive;item.freeShipping=p.freeShipping;changed=true;}
   if(changed)localStorage.setItem(CART_KEY,JSON.stringify(cart));
  }catch(e){}
 }
@@ -77,8 +83,8 @@ function renderCart(){const d=document.querySelector("#cart-drawer");if(!d)retur
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function waOrder(){const c=readCart();if(!c.length)return;const lines=c.map((x,i)=>(i+1)+". "+x.title+" | Qty: "+x.qty+" | "+(x.price===null?"Price to confirm":money(x.price*x.qty)));const msg="Hello Turk Oriental Gifts, I would like to order:\n\n"+lines.join("\n")+"\n\nPlease confirm shipping and payment details.";window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(msg),"_blank","noopener")}
 function renderProducts(){const root=document.querySelector("#product-groups");if(!root)return;root.innerHTML=Object.keys(LABELS).map(id=>{const ps=PRODUCTS.filter(p=>p.id===id);if(!ps.length)return"";return '<section class="product-section" id="'+id+'"><div class="section-heading"><span class="eyebrow">COLLECTION</span><h2>'+LABELS[id]+'</h2><p>'+CATEGORY_DESCRIPTIONS[id]+'</p></div>'+(id==="soap"?'<div class="soap-video-wrap"><video class="soap-feature-video" autoplay muted playsinline controls preload="auto" poster="/images/general/1797779498851.webp"><source src="/Product-Images/Soap/gemini_generated_video_5683bf6d.mp4" type="video/mp4">Your browser does not support video playback.</video></div>':'')+'<div class="product-grid">'+ps.map((p)=>'<article class="product-card"><div class="product-image">'+(p.freeShipping&&p.id!=="soap"?'<span class="free-shipping-badge">FREE SHIPPING</span>':'')+((p.imageSrc||p.src)?'<img loading="lazy" src="'+esc(p.imageSrc||p.src)+'" alt="'+esc(p.title)+'">':'<div class="product-image-placeholder">Image coming soon</div>')+'</div><div class="product-info"><h3>'+esc(p.title)+'</h3><button class="text-btn details-toggle" data-details="'+PRODUCTS.indexOf(p)+'">View Details</button><p class="product-description" hidden>'+esc(p.details||DETAILS[p.id]||'Please contact us for product details.')+'</p><div class="product-price">'+priceMarkup(p)+(p.id==="soap"&&p.freeShipping?'<span class="soap-free-shipping">FREE SHIPPING</span>':'')+'</div>'+(p.price===null&&p.id!=="mosaic-lamps"?'<button class="btn outline full" data-wa-product="'+PRODUCTS.indexOf(p)+'">Ask for price on WhatsApp</button>':'<button class="btn primary full" data-add="'+esc(p.id+":"+PRODUCTS.indexOf(p))+'">Add to Basket</button>')+'<button class="customer-support-btn" data-wa-product="'+PRODUCTS.indexOf(p)+'"><span>Customer Help</span><small>Ask for More Details</small></button></div></article>').join("")+'</div></section>'}).join("");}
-document.addEventListener("click",e=>{const detail=e.target.closest("[data-details]");if(detail){const p=detail.nextElementSibling;if(p){p.hidden=!p.hidden;detail.textContent=p.hidden?"View Details":"Hide Details"}return}const add=e.target.closest("[data-add]");if(add){const ix=Number(add.dataset.add.split(":")[1]);const p=PRODUCTS[ix];if(p){const c=readCart(),f=c.find(x=>x.id===ix);if(f)f.qty++;else c.push({...p,id:ix,qty:1});writeCart(c);openCart()}return}const q=e.target.closest("[data-q]");if(q){const c=readCart(),i=Number(q.dataset.i);if(c[i]){c[i].qty=Math.max(1,c[i].qty+Number(q.dataset.q));writeCart(c);renderCart()}return}const rm=e.target.closest("[data-remove]");if(rm){const c=readCart();c.splice(Number(rm.dataset.remove),1);writeCart(c);renderCart();return}if(e.target.closest("[data-close]")){closeCart();return}if(e.target.closest("[data-cart-open]")){openCart();return}if(e.target.closest("[data-wa]")){waOrder();return}if(e.target.closest("[data-clear]")){writeCart([]);renderCart();return}const wp=e.target.closest("[data-wa-product]");if(wp){const p=PRODUCTS[Number(wp.dataset.waProduct)];window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent("Hello Turk Oriental Gifts, please tell me more about "+p.title+"."),"_blank","noopener")}});
-document.addEventListener("DOMContentLoaded",async()=>{try{await window.TOG_STORE_READY}catch(e){}renderProducts();updateCartBadge();if(document.querySelector("#cart-drawer"))renderCart();});
+document.addEventListener("click",e=>{const detail=e.target.closest("[data-details]");if(detail){const p=detail.nextElementSibling;if(p){p.hidden=!p.hidden;detail.textContent=p.hidden?"View Details":"Hide Details"}return}const add=e.target.closest("[data-add]");if(add){const ix=Number(add.dataset.add.split(":")[1]);const p=PRODUCTS[ix];if(p){const c=readCart(),f=c.find(x=>p.src?x.src===p.src:x.id===ix);if(f)f.qty++;else c.push({...p,id:ix,qty:1});writeCart(c);openCart()}return}const q=e.target.closest("[data-q]");if(q){const c=readCart(),i=Number(q.dataset.i);if(c[i]){c[i].qty=Math.max(1,c[i].qty+Number(q.dataset.q));writeCart(c);renderCart()}return}const rm=e.target.closest("[data-remove]");if(rm){const c=readCart();c.splice(Number(rm.dataset.remove),1);writeCart(c);renderCart();return}if(e.target.closest("[data-close]")){closeCart();return}if(e.target.closest("[data-cart-open]")){openCart();return}if(e.target.closest("[data-wa]")){waOrder();return}if(e.target.closest("[data-clear]")){writeCart([]);renderCart();return}const wp=e.target.closest("[data-wa-product]");if(wp){const p=PRODUCTS[Number(wp.dataset.waProduct)];window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent("Hello Turk Oriental Gifts, please tell me more about "+p.title+"."),"_blank","noopener")}});
+document.addEventListener("DOMContentLoaded",async()=>{try{await window.TOG_STORE_READY}catch(e){}renderProducts();updateCartBadge();if(document.querySelector("#cart-drawer")){renderCart();if(location.hash==="#basket")openCart();}});
 
 // Live product search
  document.addEventListener("input",e=>{if(e.target && e.target.id==="store-search-input"){const q=e.target.value.trim().toLocaleLowerCase();document.querySelectorAll(".product-card").forEach(card=>{card.hidden=!!q&&!card.textContent.toLocaleLowerCase().includes(q)});document.querySelectorAll(".product-section").forEach(section=>{section.hidden=!!q&&!section.querySelector(".product-card:not([hidden])")});}});
