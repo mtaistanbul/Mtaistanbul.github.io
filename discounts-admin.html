@@ -59,7 +59,7 @@ input[type=search]{flex:1;min-width:180px}.count{margin-left:auto;color:#766957;
 <main id="app" hidden>
 <h1>Product Prices &amp; Shipping Cost</h1><p class="intro"><a href="/sale-control.html">＋ Add or edit products</a> · Products created there will also appear in this discount list.</p>
 <p class="intro">Manage prices, discounts and individual shipping costs for every product in the catalogue.</p>
-<div class="notice"><b>Private control panel:</b> changes are saved centrally to the protected database. Saved prices are verified at checkout. Choose automatic shipping, free shipping or a manual USD shipping charge per unit. Optional US and Canada rates override the worldwide amount; saved settings apply at checkout.</div>
+<div class="notice"><b>Private control panel:</b> changes are saved centrally to the protected database. Saved prices are verified at checkout. Set Standard shipping per product: free, a manual USD rate per unit, or unavailable. Optional US and Canada rates override the worldwide amount. Express (KargoGO) remains available at $44/kg independently.</div>
 <div class="toolbar">
 <input id="search" type="search" placeholder="Search products by name…">
 <select id="category"><option value="">All categories</option></select>
@@ -99,11 +99,11 @@ function rateCents(value) {
  const rateFields=['shippingUSD','shippingUS','shippingCA'];
  const optionalRateOK=v=>v===undefined||v===null||String(v).trim()===''||rateCents(v)!==null;
  const shippingValid=s=>s.shippingMode!=='manual'||(rateCents(s.shippingUSD)!==null&&optionalRateOK(s.shippingUS)&&optionalRateOK(s.shippingCA));
- const shippingSummary=s=>s.shippingMode==='free'?'Free shipping':s.shippingMode==='manual'?(rateCents(s.shippingUSD)===null?'Manual — enter price':'Manual · '+money(rateCents(s.shippingUSD)/100)+' / unit'):'Automatic · KargoGO';
+ const shippingSummary=s=>s.shippingMode==='free'?'Free Standard shipping':s.shippingMode==='manual'?(rateCents(s.shippingUSD)===null?'Standard — enter price':'Standard · '+money(rateCents(s.shippingUSD)/100)+' / unit'):'Standard not set · Express only';
  function shippingEditor(s,i){
   const option=(v,t)=>'<option value="'+v+'" '+(s.shippingMode===v?'selected':'')+'>'+t+'</option>';
   const field=(k,title,placeholder)=>'<label>'+title+'<input type="number" min="0" max="99999.99" step=".01" inputmode="decimal" data-field="'+k+'" data-key="'+i+'" value="'+safe(s[k]??'')+'" placeholder="'+placeholder+'"></label>';
-  return '<details class="shipping-editor"><summary>Shipping Cost<small class="shipping-summary">'+safe(shippingSummary(s))+'</small></summary><div class="shipping-fields"><label>Shipping method<select data-field="shippingMode" data-key="'+i+'">'+option('auto','Automatic (KargoGO)')+option('free','Free Shipping')+option('manual','Manual shipping cost')+'</select></label><div class="shipping-rates" '+(s.shippingMode==='manual'?'':'hidden')+'>'+field('shippingUSD','Worldwide (USD / unit)','Required')+field('shippingUS','USA (USD / unit)','Optional')+field('shippingCA','Canada (USD / unit)','Optional')+'<p class="hint">USA and Canada override Worldwide. Leave them blank to use Worldwide. Enter 0 for a zero rate.</p></div></div></details>';
+  return '<details class="shipping-editor"><summary>Shipping Cost<small class="shipping-summary">'+safe(shippingSummary(s))+'</small></summary><div class="shipping-fields"><label>Standard shipping<select data-field="shippingMode" data-key="'+i+'">'+option('auto','Not set (Express only)')+option('free','Free Standard Shipping')+option('manual','Manual Standard shipping cost')+'</select></label><div class="shipping-rates" '+(s.shippingMode==='manual'?'':'hidden')+'>'+field('shippingUSD','Worldwide (USD / unit)','Required')+field('shippingUS','USA (USD / unit)','Optional')+field('shippingCA','Canada (USD / unit)','Optional')+'<p class="hint">USA and Canada override Worldwide. Leave them blank to use Worldwide. Enter 0 for a zero rate.</p></div></div></details>';
  }
 function card(p,i){
  const s=getSetting(p),old=Number(s.old)||0,sale=Number(s.sale)||0,discounted=!!s.on&&old>0&&sale>=0&&sale<old;
