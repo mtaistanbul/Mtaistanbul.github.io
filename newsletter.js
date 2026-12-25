@@ -16,14 +16,16 @@ function set(storage,k,v){try{window[storage].setItem(k,String(v))}catch{}}
 const snoozeKey="tog-newsletter-snooze-until-v1",elapsedKey="tog-newsletter-visible-ms-v1";
 const locale=()=>["tr","en","ar"].includes(document.documentElement.lang)?document.documentElement.lang:"tr";
 const eligible=()=>Date.now()<END&&Date.now()>Number(get("localStorage",snoozeKey)||get("sessionStorage",snoozeKey)||0);
-if(!eligible())return;
+if(document.getElementById("tog-newsletter-launcher"))return;
 function track(event,lang){try{if(typeof window.gtag==="function")window.gtag("event",event,{newsletter_location:source,newsletter_language:lang})}catch{}}
 function snooze(days){const until=Date.now()+days*86400000;set("localStorage",snoozeKey,until);set("sessionStorage",snoozeKey,until);set("sessionStorage",elapsedKey,0)}
 function busy(){
  return document.visibilityState!=="visible"||/basket|checkout|cart/i.test(location.hash)||Array.from(document.querySelectorAll(".cart-drawer.open, dialog[open], [role='dialog'][aria-modal='true']")).some(el=>{const r=el.getBoundingClientRect();const style=getComputedStyle(el);return r.width>0&&r.height>0&&style.display!=="none"&&style.visibility!=="hidden"})||!!document.activeElement?.matches("input,textarea,select");
 }
 let elapsed=Number(get("sessionStorage",elapsedKey)||0),previous=Date.now(),timer;
-function mount(){
+function mount(manual=false){
+ if(Date.now()>=END||document.getElementById("tog-newsletter"))return;
+ clearInterval(timer);
  const lang=locale(),t=dict[lang];const host=document.createElement("div");host.id="tog-newsletter";const root=host.attachShadow({mode:"open"});
  root.innerHTML='<style>:host{all:initial}dialog{box-sizing:border-box;width:min(420px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:1px solid #c9a66b;border-radius:12px;padding:25px 24px 20px;background:#fffcf5;color:#173348;box-shadow:0 15px 70px #0005;font:14px/1.5 Arial,sans-serif;text-align:center}dialog::backdrop{background:rgba(15,27,42,.64)}*{box-sizing:border-box}button,input{font:inherit}button{cursor:pointer}button.close{position:absolute;inset-inline-end:7px;top:7px;width:38px;height:38px;color:#53606a;border:0;background:none;font-size:26px;line-height:1}.ornament{color:#a67d38;font-size:23px;display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 8px}.ornament:before,.ornament:after{content:"";height:1px;width:35px;background:#c8a66b}.brand{font:12px Georgia,serif;letter-spacing:1px;color:#8b692f}h2{font:400 29px/1.15 Georgia,serif;margin:13px 0 7px}p{margin:0 0 16px;color:#505c62}input[type=email]{width:100%;min-height:46px;padding:10px 12px;border:1px solid #b8bec4;border-radius:5px;background:#fff;color:#173348;font-size:16px}label{display:flex;gap:8px;align-items:flex-start;text-align:start;margin:12px 0;font-size:12px;color:#48545c}label input{flex-shrink:0;width:17px;height:17px;accent-color:#173348;margin:1px 0}a{color:#173348;text-decoration:underline}button.cta{width:100%;min-height:46px;background:#173348;border:1px solid #173348;border-radius:5px;color:#fff4dc;font-weight:700;letter-spacing:.3px;padding:10px}button.cta:disabled{opacity:.6;cursor:wait}button.skip{min-height:42px;border:0;background:none;color:#54616a;text-decoration:underline;font-size:12px}.fine{font-size:11px;color:#59616a;margin:2px 0 0}.error{font-size:12px;color:#a12222;text-align:start;margin:8px 0 0}[hidden]{display:none!important}@media(max-width:360px){dialog{padding:23px 16px 14px}h2{font-size:25px}}</style><dialog aria-labelledby="newsletter-title"><button type="button" class="close" aria-label=""></button><div class="ornament" aria-hidden="true">✦</div><div class="brand">TURK ORIENTAL GIFTS</div><form><h2 id="newsletter-title"></h2><p class="desc"></p><input type="email" inputmode="email" autocomplete="email" maxlength="254" required><label><input type="checkbox" required><span class="consent"></span></label><p class="fine" style="text-align:start;margin:-4px 0 12px"><a class="privacy" target="_blank" rel="noopener"></a></p><button type="submit" class="cta"></button><p class="error" role="alert" hidden></p><button type="button" class="skip"></button><p class="fine terms"></p></form><section class="success" hidden aria-live="polite"><h2></h2><p></p><button type="button" class="cta"></button></section></dialog>';
  const q=s=>root.querySelector(s),dialog=q("dialog"),form=q("form"),email=q('input[type="email"]'),checkbox=q('input[type="checkbox"]'),submit=q('form .cta'),error=q(".error");
@@ -41,8 +43,15 @@ function mount(){
    }catch{error.textContent=t.err;error.hidden=false}finally{submit.disabled=false}
  });
  document.body.append(host);
- try{dialog.showModal();q(".close").focus({preventScroll:true});track("newsletter_popup_view",lang)}catch{host.remove()}
+ try{dialog.showModal();q(".close").focus({preventScroll:true});track("newsletter_popup_view",lang);if(manual)track("newsletter_manual_open",lang)}catch{host.remove()}
 }
+const launcher=document.createElement("button");launcher.id="tog-newsletter-launcher";launcher.type="button";
+launcher.style.cssText="position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:700;max-width:calc(100vw - 24px);min-height:44px;padding:10px 15px;border:1px solid #c9a66b;border-radius:24px;background:#173348;color:#fff4dc;font:600 13px/1.2 Arial,sans-serif;box-shadow:0 3px 12px #0003;cursor:pointer";
+const launcherWords={tr:"Fırsatlara abone ol",en:"Subscribe to offers",ar:"اشترك في العروض"};
+function updateLauncher(){const lang=locale();launcher.textContent=launcherWords[lang];launcher.lang=lang;launcher.dir=lang==="ar"?"rtl":"ltr";}
+updateLauncher();launcher.addEventListener("click",()=>mount(true));document.body.append(launcher);
+window.addEventListener("tog-language-change",updateLauncher);new MutationObserver(updateLauncher).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+if(!eligible())return;
 timer=setInterval(()=>{
  const now=Date.now(),delta=Math.min(1500,now-previous);previous=now;
  if(!eligible()){clearInterval(timer);return}
