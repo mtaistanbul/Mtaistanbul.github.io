@@ -1,0 +1,9 @@
+(()=>{
+"use strict";
+if(document.getElementById("tog-admin-nav"))return;
+const links=[["/discounts-admin.html","Control panel"],["/sale-control.html","Products"],["/discounts-admin.html#price-shipping","Prices & shipping"],["/special-sale-demo.html","Sale banner"],["/email-subscribers-admin.html","Subscribers"],["/coupons-admin.html","Coupons & referrals"],["/shake-win-admin.html","Shake & Win"],["/store-orders-admin.html","Orders"],["/customer-care-admin.html","Customer support"]];
+const style=document.createElement("style");style.textContent="#tog-admin-nav{display:flex;gap:7px;align-items:center;overflow-x:auto;max-width:100%;padding:10px max(12px,calc((100vw - 1130px)/2));box-sizing:border-box;background:#fffaf0;border-bottom:1px solid #d9c9a8;scrollbar-width:thin;direction:ltr}#tog-admin-nav a{flex:none;min-height:36px;padding:8px 11px;display:inline-flex;align-items:center;box-sizing:border-box;border:1px solid transparent;border-radius:6px;font:600 13px/1.3 Arial,sans-serif;color:#173348;text-decoration:none;white-space:nowrap}#tog-admin-nav a:hover,#tog-admin-nav a:focus-visible{background:#f1e5cd;border-color:#d0b779;outline-offset:1px}#tog-admin-nav a[aria-current=page]{background:#173348;color:#fff4da;border-color:#173348}#tog-admin-nav a:first-child{border-color:#c8ae73}";document.head.append(style);
+const bar=document.createElement("nav");bar.id="tog-admin-nav";bar.setAttribute("aria-label","Store control panel");
+for(const [url,label] of links){const a=document.createElement("a");a.href=url;a.textContent=label;if(new URL(url,location.origin).pathname===location.pathname&&!url.includes("#"))a.setAttribute("aria-current","page");bar.append(a)}
+const header=document.querySelector("header");if(header)header.insertAdjacentElement("afterend",bar);else document.body.prepend(bar);
+})();
