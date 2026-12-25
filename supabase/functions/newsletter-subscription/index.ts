@@ -4,6 +4,18 @@ const copy={
  tr:{subject:"Turk Oriental Gifts e-posta aboneliğinizi onaylayın",lead:"Turk Oriental Gifts özel fırsatlarını ve yeni koleksiyon haberlerini almak istediniz.",confirm:"Aboneliği onayla",cancel:"Talebi iptal et / abonelikten çık",ignore:"Bu talebi siz yapmadıysanız e-postayı dikkate almayın. Onay bağlantısı 48 saat geçerlidir."},
  ar:{subject:"تأكيد اشتراكك في Turk Oriental Gifts",lead:"طلبت تلقي العروض الحصرية وأخبار المجموعات الجديدة من Turk Oriental Gifts.",confirm:"تأكيد الاشتراك",cancel:"إلغاء الطلب أو الاشتراك",ignore:"إذا لم تطلب الاشتراك، تجاهل الرسالة. رابط التأكيد صالح لمدة 48 ساعة."}
 };
+const rewardCopy={
+ en:{offer:"Request your 10% welcome coupon and a link to share with friends. Eligible friends receive their own 10% welcome coupon; an extra referral reward is issued after their first paid purchase.",verify:"Verify your email",subject:"Confirm your Turk Oriental Gifts offer request",ready:"Your Turk Oriental Gifts rewards",code:"Your first-purchase coupon",expires:"Valid until",my:"My coupons and invitation link",terms:"One use per coupon, valid for one month, on regular-priced products only; shipping and existing sale discounts are excluded."},
+ tr:{offer:"İlk alışverişiniz için %10 kupon ve arkadaşlarınızla paylaşabileceğiniz davet bağlantısını isteyin. Uygun arkadaşlarınız kendi %10 kuponlarını alır; ilk ödemeli siparişlerinden sonra ek davet ödülü kazanırsınız.",verify:"E-postanızı doğrulayın",subject:"Turk Oriental Gifts fırsat talebinizi onaylayın",ready:"Turk Oriental Gifts ödülleriniz",code:"İlk alışveriş kuponunuz",expires:"Son kullanım",my:"Kuponlarım ve davet bağlantım",terms:"Her kupon tek kullanımlık, bir ay geçerli; yalnızca normal fiyatlı ürünlerde kullanılır, kargo ve mevcut indirimler hariçtir."},
+ ar:{offer:"اطلب كوبون خصم 10% لأول شراء ورابط دعوة لأصدقائك. يحصل الأصدقاء المؤهلون على كوبونهم الخاص، وتحصل على مكافأة دعوة إضافية بعد أول طلب مدفوع لهم.",verify:"أكد بريدك الإلكتروني",subject:"تأكيد طلب عرض Turk Oriental Gifts",ready:"مكافآت Turk Oriental Gifts",code:"كوبون أول شراء",expires:"صالح حتى",my:"كوبوناتي ورابط الدعوة",terms:"كل كوبون للاستخدام مرة واحدة، صالح لمدة شهر على المنتجات بالسعر العادي فقط، ولا يشمل الشحن أو التخفيضات الحالية."}
+};
+const validUuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const escape=(v:unknown)=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]!));
+const send=async(email:string,subject:string,html:string)=>{
+  const apiKey=Deno.env.get("RESEND_API_KEY");if(!apiKey)return false;
+  const resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[email],reply_to:"info@turkorientalgifts.com",subject,html})});
+  if(!resp.ok)console.error("Newsletter delivery failed",resp.status);return resp.ok;
+};
 const digest=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,"0")).join("");
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");
 Deno.serve(async(req:Request)=>{
@@ -27,34 +39,43 @@ Deno.serve(async(req:Request)=>{
   };
   if(b.action==="subscribe"){
     const email=typeof b.email==="string"?b.email.trim().toLowerCase():"";
-    if(b.consent!==true||b.consent_version!=="newsletter-v1"||email.length>254||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))return json({error:"Invalid email or missing consent"},400);
+    const marketing=b.consent===true&&b.consent_version==="newsletter-v1",reward=b.reward===true&&b.reward_version==="rewards-v1";
+    if(!(marketing||reward)||email.length>254||!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email))return json({error:"Invalid email or missing choice"},400);
     const locale=["tr","en","ar"].includes(b.locale)?b.locale as keyof typeof copy:"tr";
     const source=["home","store","smart-finds","wooden-boxes"].includes(b.source)?b.source:"home";
     const token=randomToken(),hash=await digest(token);
-    const unsubscribe=await db("rpc/newsletter_claim","POST",{p_email:email,p_locale:locale,p_source:source,p_hash:hash});
-    // Generic response avoids disclosing whether another person is already subscribed.
-    if(typeof unsubscribe!=="string")return json({ok:true});
-    const apiKey=Deno.env.get("RESEND_API_KEY");
-    if(!apiKey)return json({error:"Confirmation service temporarily unavailable"},503);
-    const c=copy[locale],link="https://turkorientalgifts.com/newsletter-preferences.html";
-    const confirm=link+"#confirm="+token+"&lang="+locale;
-    const cancel=link+"#unsubscribe="+unsubscribe+"&lang="+locale;
-    const html="<div style='font-family:Arial,sans-serif;line-height:1.6;max-width:540px;margin:auto;color:#173348'"+(locale==="ar"?" dir='rtl'":"")+"><h2>Turk Oriental Gifts</h2><p>"+c.lead+"</p><p><a href='"+confirm+"' style='background:#173348;color:#fff;padding:12px 18px;border-radius:5px;display:inline-block'>"+c.confirm+"</a></p><p>"+c.ignore+"</p><p><a href='"+cancel+"'>"+c.cancel+"</a></p><p>MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye<br>info@turkorientalgifts.com</p></div>";
-    const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[email],reply_to:"info@turkorientalgifts.com",subject:c.subject,html})});
-    if(!response.ok){console.error("Newsletter confirmation delivery failed",response.status);return json({error:"Confirmation service temporarily unavailable"},503)}
+    const choices=await db("rpc/newsletter_claim_choices","POST",{p_email:email,p_locale:locale,p_source:source,p_hash:hash,p_marketing:marketing,p_reward:reward,p_invite:validUuid(b.invite)?b.invite:null});
+    if(!choices||!validUuid(choices.unsubscribe_token))return json({ok:true});
+    const c=copy[locale],r=rewardCopy[locale],link="https://turkorientalgifts.com/newsletter-preferences.html";
+    const confirm=link+"#confirm="+token+"&lang="+locale,cancel=link+"#unsubscribe="+choices.unsubscribe_token+"&lang="+locale;
+    const html="<div style='font-family:Arial,sans-serif;line-height:1.6;max-width:540px;margin:auto;color:#173348'"+(locale==="ar"?" dir='rtl'":"")+"><h2>Turk Oriental Gifts</h2>"+(choices.marketing?"<p>"+c.lead+"</p>":"")+(choices.reward?"<p>"+r.offer+"</p><p>"+r.terms+"</p>":"")+"<p><a href='"+confirm+"' style='background:#173348;color:#fff;padding:12px 18px;border-radius:5px;display:inline-block'>"+r.verify+"</a></p><p>"+c.ignore+"</p><p><a href='"+cancel+"'>"+c.cancel+"</a></p><p>MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye<br>info@turkorientalgifts.com</p></div>";
+    if(!await send(email,choices.reward?r.subject:c.subject,html))return json({error:"Confirmation service temporarily unavailable"},503);
     return json({ok:true});
   }
   if(b.action==="confirm"){
     if(typeof b.token!=="string"||!/^[0-9a-f]{64}$/.test(b.token))return json({error:"Invalid link"},400);
-    const hash=await digest(b.token),now=new Date().toISOString();
-    const q=new URLSearchParams({confirmation_hash:"eq."+hash,status:"eq.pending",confirmation_expires_at:"gt."+now,select:"status"});
-    const updated=await db("email_subscribers?"+q,"PATCH",{status:"confirmed",confirmed_at:now,confirmation_hash:null,confirmation_expires_at:null});
-    return Array.isArray(updated)&&updated.length===1?json({ok:true}):json({error:"Link expired or already used"},400);
+    const result=await db("rpc/newsletter_confirm_choices","POST",{p_hash:await digest(b.token)});
+    if(!result||typeof result.email!=="string")return json({error:"Link expired or already used"},400);
+    let rewardEmailSent=false;
+    if(result.reward&&validUuid(result.rewards_token)){
+      const locale=["tr","en","ar"].includes(result.locale)?result.locale as keyof typeof copy:"en",r=rewardCopy[locale];
+      const rewardsLink="https://turkorientalgifts.com/newsletter-preferences.html#rewards="+result.rewards_token+"&lang="+locale;
+      const date=result.expires_at?new Date(result.expires_at).toLocaleDateString(locale==="ar"?"ar":locale,{timeZone:"Europe/Istanbul"}):"";
+      const mail="<div style='font:15px/1.6 Arial,sans-serif;color:#173348'"+(locale==="ar"?" dir='rtl'":"")+"><h2>Turk Oriental Gifts</h2><p>"+r.offer+"</p>"+(result.coupon_code?"<p>"+r.code+": <strong>"+escape(result.coupon_code)+"</strong><br>"+r.expires+": "+escape(date)+"</p>":"")+"<p><a href='"+rewardsLink+"'>"+r.my+"</a></p><p>"+r.terms+"</p></div>";
+      try{rewardEmailSent=await send(result.email,r.ready,mail)}catch{console.error("Reward email delivery failed")}
+    }
+    return json({ok:true,newsletter_confirmed:result.newsletter,reward:result.reward,coupon_code:result.coupon_code,expires_at:result.expires_at,invite_token:result.invite_token,rewards_token:result.rewards_token,reward_email_sent:rewardEmailSent});
+  }
+  if(b.action==="rewards"){
+    if(!validUuid(b.token))return json({error:"Invalid link"},400);
+    const result=await db("rpc/newsletter_rewards_choices","POST",{p_token:b.token});
+    if(!result)return json({error:"Invalid link"},400);
+    return json({ok:true,invite_token:result.invite_token,coupons:result.coupons});
   }
   if(b.action==="unsubscribe"){
     if(typeof b.token!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(b.token))return json({error:"Invalid link"},400);
     const q=new URLSearchParams({unsubscribe_token:"eq."+b.token,status:"neq.unsubscribed",select:"status"});
-    await db("email_subscribers?"+q,"PATCH",{status:"unsubscribed",unsubscribed_at:new Date().toISOString(),confirmation_hash:null,confirmation_expires_at:null});
+    await db("email_subscribers?"+q,"PATCH",{status:"unsubscribed",unsubscribed_at:new Date().toISOString(),confirmation_hash:null,confirmation_expires_at:null,pending_reward:false,pending_marketing:false});
     return json({ok:true});
   }
   return json({error:"Invalid action"},400);

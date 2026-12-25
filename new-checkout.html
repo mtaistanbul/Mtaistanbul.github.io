@@ -6,6 +6,7 @@
 <style>
 .checkout-wrap{max-width:980px;margin:30px auto;padding:0 16px}.checkout-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.checkout-card{background:#fff;border:1px solid #e5dac8;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #3c2b1608}.checkout-card h2{margin:0 0 14px;color:#493a2a}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:block;font-size:13px;font-weight:700;color:#514536}.field input,.field textarea,.field select{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:12px;border:1px solid #d8cbb8;border-radius:9px;background:#fff;font:inherit;color:#2f2a23}.field.full{grid-column:1/-1}.order-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #eee7dc;font-size:14px}.order-row b{text-align:right}.totals{margin-top:12px;border-top:1px solid #e9dfd1;padding-top:10px}.total-row{display:flex;justify-content:space-between;padding:7px 0}.total-row.grand{font-size:19px;font-weight:800;color:#493a2a;border-top:1px solid #eee;margin-top:6px;padding-top:12px}.currency-options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.currency-options label{border:1px solid #d8c39b;border-radius:10px;padding:12px;text-align:center;cursor:pointer;font-weight:800}.currency-options input{margin-right:5px}.bank-panel{background:#fffaf0;border:1px solid #dfcfad;border-radius:12px;padding:16px;margin-top:12px}.bank-grid{display:grid;grid-template-columns:140px 1fr;gap:8px 12px;font-size:13px}.bank-grid span{color:#766b5b}.bank-grid strong{overflow-wrap:anywhere}.notice{background:#fff8e9;border:1px solid #ead8b5;border-radius:10px;padding:12px;font-size:13px;line-height:1.55;color:#655333}.success{background:#eff8f0;border:1px solid #a9d0af;color:#245d32}.hidden{display:none!important}.primary-action{width:100%;border:0;border-radius:28px;background:#173b5c;color:white;padding:15px;font-weight:800;font-size:15px;cursor:pointer}.primary-action:disabled{opacity:.5;cursor:not-allowed}.muted-small{font-size:12px;color:#786f64;line-height:1.55}.invoice{border:1px solid #d8c39b;border-radius:12px;padding:18px;background:#fffdf8;margin-top:14px}.invoice h3{margin:0 0 8px;color:#493a2a}.status-pill{display:inline-block;border-radius:20px;padding:6px 10px;background:#fff0d6;color:#805a18;font-size:11px;font-weight:800}.footer{text-align:center}
 @media(max-width:700px){.checkout-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.bank-grid{grid-template-columns:1fr;gap:2px}.bank-grid strong{margin-bottom:8px}.checkout-card{padding:16px}}
+#coupon-discount-row[hidden],#order-coupon-row[hidden],#remove-coupon[hidden]{display:none!important}
 </style></head>
 <body><div class="topbar">TURKISH GIFTS • ART • HANDCRAFTED PRODUCTS</div>
 <header class="site-header"><nav class="nav"><a href="new-store.html">Continue Shopping</a></nav><a class="brand" href="new-store.html"><strong>Turk Oriental Gifts</strong><span>ONLINE STORE</span><small>Turkish Gifts • Art • Handcrafted Products</small></a></header>
@@ -13,11 +14,12 @@
 <div class="section-heading"><span class="eyebrow">SECURE ORDER REQUEST</span><h2>Checkout</h2><p>Review your basket, enter delivery details and choose the currency for your Payoneer bank transfer.</p></div>
 <div class="checkout-grid">
 <section class="checkout-card"><h2>Your Order</h2><div id="checkout-items"><p class="muted">Loading basket…</p></div>
-<fieldset id="shipping-choice" style="border:1px solid #d8c39b;border-radius:12px;padding:12px;margin-top:16px"><legend style="font-weight:800;color:#493a2a">Shipping method</legend><label style="display:flex;align-items:center;gap:8px;padding:8px 0"><input form="checkout-form" type="radio" name="shipping_method" value="standard" checked><span style="flex:1">Standard Shipping</span><strong id="standard-quote">—</strong></label><label style="display:flex;align-items:center;gap:8px;padding:8px 0"><input form="checkout-form" type="radio" name="shipping_method" value="express"><span style="flex:1">Express Shipping (KargoGO)</span><strong id="express-quote">—</strong></label><p id="shipping-message" class="muted-small" role="status" aria-live="polite"></p></fieldset><div class="totals"><div class="total-row"><span>Products subtotal (USD)</span><strong id="subtotal">$0.00</strong></div><div class="total-row"><span>Estimated shipping</span><strong id="shipping">$0.00</strong></div><div class="total-row"><span>KargoGO billable weight</span><strong id="weight">—</strong></div><div class="total-row grand"><span>Estimated total (USD)</span><strong id="total">—</strong></div></div>
+<fieldset id="shipping-choice" style="border:1px solid #d8c39b;border-radius:12px;padding:12px;margin-top:16px"><legend style="font-weight:800;color:#493a2a">Shipping method</legend><label style="display:flex;align-items:center;gap:8px;padding:8px 0"><input form="checkout-form" type="radio" name="shipping_method" value="standard" checked><span style="flex:1">Standard Shipping</span><strong id="standard-quote">—</strong></label><label style="display:flex;align-items:center;gap:8px;padding:8px 0"><input form="checkout-form" type="radio" name="shipping_method" value="express"><span style="flex:1">Express Shipping (KargoGO)</span><strong id="express-quote">—</strong></label><p id="shipping-message" class="muted-small" role="status" aria-live="polite"></p></fieldset><div class="totals"><div class="total-row"><span>Products subtotal (USD)</span><strong id="subtotal">$0.00</strong></div><div class="total-row"><span>Estimated shipping</span><strong id="shipping">$0.00</strong></div><div class="total-row"><span>KargoGO billable weight</span><strong id="weight">—</strong></div><div class="total-row" id="coupon-discount-row" hidden><span id="coupon-discount-label">Coupon discount</span><strong id="coupon-discount-value">—</strong></div><div class="total-row grand"><span>Estimated total (USD)</span><strong id="total">—</strong></div></div>
 <p class="muted-small">Standard shipping uses the saved per-unit rate for each product, including free shipping where offered. Express shipping uses the $44/kg KargoGO estimate. Final total will be confirmed before payment.</p></section>
 <section class="checkout-card"><h2>Customer & Delivery Details</h2><form id="checkout-form" novalidate><div class="form-grid">
 <label class="field">Full name<input name="name" autocomplete="name" required maxlength="120"></label>
 <label class="field">Email address<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+<div class="field full"><label for="coupon-code" id="coupon-label">Discount coupon</label><div style="display:flex;gap:8px;align-items:center;"><input id="coupon-code" type="text" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="24" placeholder="TOG-…"><button type="button" id="apply-coupon" style="font:inherit;white-space:nowrap;border:1px solid #c9a66b;background:#493a2a;color:white;border-radius:7px;padding:10px 12px;cursor:pointer;">Apply</button><button type="button" id="remove-coupon" hidden style="font:inherit;border:0;background:none;color:#493a2a;cursor:pointer;text-decoration:underline;">Remove</button></div><p id="coupon-terms" class="muted-small" style="margin:5px 0;">10% on eligible regular-priced products. Not valid on shipping or existing sale prices.</p><p id="coupon-status" role="status" aria-live="polite" class="muted-small"></p></div>
 <label class="field">Country<input name="country" autocomplete="country-name" required maxlength="100" placeholder="e.g. United States, Canada"></label>
 <label class="field">City / ZIP code<input name="city" required maxlength="120"></label>
 <label class="field full">Full delivery address<textarea name="address" rows="3" required maxlength="1000"></textarea></label>
@@ -32,7 +34,7 @@
 </div>
 <section id="order-result" class="checkout-card hidden" aria-live="polite">
 <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">Order Request Received</h2><span class="status-pill">AWAITING PAYMENT</span></div>
-<div class="invoice"><h3>TURK ORIENTAL GIFTS</h3><p class="muted-small">Proforma order summary · Not a paid invoice</p><div class="order-row"><span>Order reference</span><b id="order-ref"></b></div><div class="order-row"><span>Customer</span><b id="order-customer"></b></div><div class="order-row"><span>Email</span><b id="order-email"></b></div><div class="order-row"><span>Products subtotal</span><b id="order-subtotal"></b></div><div class="order-row"><span>Shipping method</span><b id="order-method"></b></div><div class="order-row"><span>Estimated shipping</span><b id="order-shipping"></b></div><div class="order-row"><span>Total (USD reference)</span><b id="order-total-usd"></b></div><div class="order-row"><span>Transfer amount</span><b id="order-transfer"></b></div><p class="notice" style="margin-top:14px">Payment status: AWAITING PAYMENT. No money has been collected or verified. Please wait for the seller to confirm the final payable amount and transfer instructions before sending funds.</p></div>
+<div class="invoice"><h3>TURK ORIENTAL GIFTS</h3><p class="muted-small">Proforma order summary · Not a paid invoice</p><div class="order-row"><span>Order reference</span><b id="order-ref"></b></div><div class="order-row"><span>Customer</span><b id="order-customer"></b></div><div class="order-row"><span>Email</span><b id="order-email"></b></div><div class="order-row"><span>Products subtotal</span><b id="order-subtotal"></b></div><div class="order-row"><span>Shipping method</span><b id="order-method"></b></div><div class="order-row"><span>Estimated shipping</span><b id="order-shipping"></b></div><div class="order-row" id="order-coupon-row" hidden><span id="order-coupon-label">Coupon discount</span><b id="order-coupon-discount"></b></div><div class="order-row"><span>Total (USD reference)</span><b id="order-total-usd"></b></div><div class="order-row"><span>Transfer amount</span><b id="order-transfer"></b></div><p class="notice" style="margin-top:14px">Payment status: AWAITING PAYMENT. No money has been collected or verified. Please wait for the seller to confirm the final payable amount and transfer instructions before sending funds.</p></div>
 <div class="bank-panel"><h3 id="bank-heading" style="margin:0 0 10px">Payoneer receiving account</h3><p class="muted-small">Beneficiary: <strong>AYMAN MOUSTAFA ELERAKY</strong></p><div id="bank-details" class="bank-grid"></div><p class="muted-small" style="margin-top:12px">Only transfer after you receive final confirmation from Turk Oriental Gifts. Never send money if the beneficiary or amount differs from the confirmed order instructions.</p><button type="button" class="btn outline" id="copy-bank">Copy bank details</button></div>
 <p class="muted-small">Your order reference has been saved. Our team can review it in the order administration page. This page does not automatically mark an order as paid.</p>
 <div id="email-notice" class="notice" style="margin-top:12px" role="status" aria-live="polite">We will send your order confirmation to the email address you provided.</div>
@@ -48,7 +50,14 @@ const accounts={
  EUR:[["Bank name","Banking Circle S.A."],["Bank address","2, Boulevard de la Foire, L-1528 Luxembourg"],["IBAN","LU084080000074833059"],["BIC / SWIFT","BCIRLULL"]]
 };
 const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
-let cart=[],lastOrder=null,shippingSettings={},shippingLoaded=false,quoteTimer=null,quoteSeq=0,quoteKey="",quoteOK=false;
+let cart=[],lastOrder=null,shippingSettings={},shippingLoaded=false,quoteTimer=null,quoteSeq=0,quoteKey="",quoteOK=false,activeCoupon="",verifiedDiscount=0,verifiedTotal=0;
+const couponWords={
+en:{label:"Discount coupon",apply:"Apply",remove:"Remove",terms:"10% on eligible regular-priced products. Not valid on shipping or existing sale prices.",discount:"Coupon discount",checking:"Verifying coupon…",applied:"Coupon applied",email:"Enter the email address registered to the coupon.",invalid:"Enter a valid TOG coupon code.",failed:"Coupon could not be verified. Check the email, eligibility and expiry, or remove the code."},
+tr:{label:"İndirim kuponu",apply:"Uygula",remove:"Kaldır",terms:"Normal fiyatlı uygun ürünlerde %10 indirim. Kargo ve mevcut indirimler hariç.",discount:"Kupon indirimi",checking:"Kupon doğrulanıyor…",applied:"Kupon uygulandı",email:"Kupona kayıtlı e-posta adresini girin.",invalid:"Geçerli bir TOG kupon kodu girin.",failed:"Kupon doğrulanamadı. E-posta, uygunluk ve geçerlilik kontrol edin veya kodu kaldırın."},
+ar:{label:"كوبون الخصم",apply:"تطبيق",remove:"إزالة",terms:"خصم 10% للمنتجات المؤهلة بالسعر العادي، لا يشمل الشحن أو التخفيضات الحالية.",discount:"خصم الكوبون",checking:"جارٍ التحقق من الكوبون…",applied:"تم تطبيق الكوبون",email:"أدخل البريد الإلكتروني المسجّل للكوبون.",invalid:"أدخل رمز كوبون TOG صحيحًا.",failed:"تعذر التحقق من الكوبون. تحقق من البريد والصلاحية والأهلية أو أزل الكود."}};
+const cw=()=>couponWords[document.documentElement.lang]||couponWords.en;
+function couponText(){const w=cw();$("coupon-label").textContent=w.label;$("apply-coupon").textContent=w.apply;$("remove-coupon").textContent=w.remove;$("coupon-terms").textContent=w.terms;$("coupon-discount-label").textContent=w.discount;$("order-coupon-label").textContent=w.discount;}
+const registeredEmail=()=>$("checkout-form").elements.namedItem("email").value.trim().toLowerCase();
 const shippingMethod=()=>document.querySelector('input[name="shipping_method"]:checked')?.value||"standard";
 const methodLabel=m=>m==="express"?"Express Shipping (KargoGO)":"Standard Shipping";
 function readCart(){try{const a=JSON.parse(localStorage.getItem(CART_KEY)||"[]");return Array.isArray(a)?a.filter(x=>x&&typeof x.title==="string"&&Number.isInteger(Number(x.qty))&&Number(x.qty)>0):[]}catch(e){return[]}}
@@ -99,21 +108,25 @@ function totals(method=shippingMethod()){
 }
 const quoteItems=()=>cart.map(x=>({title:x.title,src:x.src||"",qty:Number(x.qty),price:x.price===null?null:Number(x.price)}));
 function displayRate(t){return !shippingLoaded?"—":!t.shippingValid?"Not available":!t.country?"Enter delivery country":t.shipping===0?"FREE":money(t.shipping);}
-function activeQuoteKey(t){return JSON.stringify([t.method,t.country,t.shipping,t.subtotal,quoteItems()]);}
+function activeQuoteKey(t){return JSON.stringify([t.method,t.country,t.shipping,t.subtotal,quoteItems(),activeCoupon,activeCoupon?registeredEmail():""]);}
 function verifyQuote(t){
  const key=activeQuoteKey(t);
  if(key===quoteKey&&quoteOK) return;
- quoteKey=key;quoteOK=false;clearTimeout(quoteTimer);const seq=++quoteSeq;
+ quoteKey=key;quoteOK=false;verifiedDiscount=0;clearTimeout(quoteTimer);const seq=++quoteSeq;const code=activeCoupon,email=code?registeredEmail():"";
+  if(code&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $("coupon-status").textContent=cw().email;$("submit-order").disabled=true;return; }
+  if(code){$("coupon-status").textContent=cw().checking;$("coupon-discount-row").hidden=false;$("coupon-discount-value").textContent="—";$("total").textContent="—";}
  $("submit-order").disabled=true;$("shipping-message").textContent="Verifying shipping and product prices…";
  quoteTimer=setTimeout(async()=>{
   try{
-   const res=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({quote_only:true,country:t.country,shipping_method:t.method,expected_shipping_usd:t.shipping,items:quoteItems()})});
+   const res=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({quote_only:true,country:t.country,shipping_method:t.method,expected_shipping_usd:t.shipping,items:quoteItems(),...(code?{coupon_code:code,email}: {})})});
    const data=await res.json();
    if(seq!==quoteSeq)return;
    if(!res.ok||!data.success)throw Error(data.error||"Could not verify the shipping quote.");
-   if(data.shipping_method!==t.method||Math.abs(data.total_usd-(t.subtotal+t.shipping))>0.005)throw Error("Prices have changed. Please reload checkout.");
+   const discount=Number(data.coupon_discount_usd||0);
+    if(data.shipping_method!==t.method||Math.abs(Number(data.subtotal_usd)-t.subtotal)>0.005||Math.abs(Number(data.shipping_usd)-t.shipping)>0.005||!Number.isFinite(discount)||discount<0||(code?discount<=0:discount!==0)||Math.abs(data.total_usd-(t.subtotal+t.shipping-discount))>0.005)throw Error("Prices have changed. Please reload checkout.");
+    verifiedDiscount=discount;verifiedTotal=Number(data.total_usd);$("coupon-discount-row").hidden=!code;$("coupon-discount-value").textContent=code?"−"+money(discount):"—";$("total").textContent=money(verifiedTotal);$("coupon-status").textContent=code?cw().applied:"";
    quoteOK=true;$("shipping-message").textContent="Shipping and product prices verified.";$("submit-order").disabled=false;
-  }catch(err){if(seq!==quoteSeq)return;$("shipping-message").textContent=err.message||"Could not verify shipping. Please reload checkout.";quoteOK=false;$("submit-order").disabled=true;}
+  }catch(err){if(seq!==quoteSeq)return;$("shipping-message").textContent=err.message||"Could not verify shipping. Please reload checkout.";if(code){$("coupon-status").textContent=cw().failed;$("coupon-discount-value").textContent="—";$("total").textContent="—";}quoteOK=false;$("submit-order").disabled=true;}
  },450);
 }
 function render(){
@@ -130,7 +143,10 @@ function render(){
  $("shipping").textContent=displayRate(t);
  $("weight").textContent=t.shippingValid&&t.weight>0?t.weight+" kg":"—";
  const ready=t.valid&&t.shippingValid&&!!t.country;
- $("total").textContent=ready?money(t.subtotal+t.shipping):"To be confirmed";
+ const verified=quoteOK&&activeQuoteKey(t)===quoteKey;
+ $("coupon-discount-row").hidden=!activeCoupon;
+ $("coupon-discount-value").textContent=activeCoupon&&verified?"−"+money(verifiedDiscount):"—";
+ $("total").textContent=ready?(activeCoupon?(verified?money(verifiedTotal):"—"):money(t.subtotal+t.shipping)):"To be confirmed";
  if(!ready){
   quoteOK=false;quoteKey="";clearTimeout(quoteTimer);++quoteSeq;$("submit-order").disabled=true;
   $("shipping-message").textContent=!shippingLoaded?"Loading shipping settings…":!t.valid?"A product price must be confirmed before checkout.":!t.shippingValid?"Standard shipping is not configured for every item. Choose Express shipping or contact us.":"Enter delivery country to view and verify shipping.";
@@ -174,7 +190,7 @@ $("checkout-form").addEventListener("submit",async e=>{
  $("form-status").textContent="Saving your order securely…";
  let serverAccepted=false, acceptedOrderNumber="";
  try{
-  const res=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({name:f.get("name"),email:f.get("email"),country:f.get("country"),city:f.get("city"),address:f.get("address"),currency,shipping_method:t.method,expected_shipping_usd:t.shipping,items:quoteItems()})});
+  const res=await fetch(URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":KEY,"Authorization":"Bearer "+KEY},body:JSON.stringify({name:f.get("name"),email:f.get("email"),country:f.get("country"),city:f.get("city"),address:f.get("address"),currency,shipping_method:t.method,expected_shipping_usd:t.shipping,items:quoteItems(),...(activeCoupon?{coupon_code:activeCoupon,expected_coupon_discount_usd:verifiedDiscount}:{})})});
   let data;
   try{data=await res.json();}catch(parseError){throw new Error(res.ok?"The server responded, but the confirmation could not be read. Please contact the store before submitting again.":"The server response was not valid. Please try again.");}
   if(!res.ok||!data.success)throw new Error(data.error||"Unable to submit your order.");
@@ -194,7 +210,7 @@ $("checkout-form").addEventListener("submit",async e=>{
   $("order-subtotal").textContent=money(data.subtotal_usd);
   $("order-method").textContent=methodLabel(data.shipping_method||t.method);
   $("order-shipping").textContent=money(data.shipping_usd)+(data.shipping_weight_kg>0?" · KargoGO "+data.shipping_weight_kg+" kg":"");
-  $("order-total-usd").textContent=money(data.total_usd);
+  $("order-coupon-row").hidden=!(Number(data.coupon_discount_usd)>0);$("order-coupon-discount").textContent="−"+money(Number(data.coupon_discount_usd)||0);$("order-total-usd").textContent=money(data.total_usd);
   $("order-transfer").textContent=new Intl.NumberFormat("en-US",{style:"currency",currency}).format(data.transfer_total)+" "+currency;
   lastOrder={currency};
   renderBank(currency);
@@ -219,6 +235,12 @@ $("copy-bank").addEventListener("click",async()=>{if(!lastOrder)return;const row
 
 document.addEventListener("DOMContentLoaded",async()=>{
   $("checkout-form").elements.namedItem("country").addEventListener("input",render);
+   couponText();window.addEventListener("tog-language-change",couponText);new MutationObserver(couponText).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+   function clearCoupon(){activeCoupon="";verifiedDiscount=0;quoteOK=false;$("coupon-status").textContent="";$("remove-coupon").hidden=true;render();}
+   $("coupon-code").addEventListener("input",()=>{if(activeCoupon){clearCoupon();}else $("coupon-status").textContent="";});
+   $("remove-coupon").addEventListener("click",()=>{$("coupon-code").value="";clearCoupon()});
+   $("apply-coupon").addEventListener("click",()=>{const code=$("coupon-code").value.trim().toUpperCase();if(!/^TOG-[0-9A-F]{20}$/.test(code)){$("coupon-status").textContent=cw().invalid;return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registeredEmail())){$("coupon-status").textContent=cw().email;$("checkout-form").elements.namedItem("email").focus();return;}activeCoupon=code;$("coupon-code").value=code;$("remove-coupon").hidden=false;quoteOK=false;$("coupon-status").textContent=cw().checking;render()});
+   $("checkout-form").elements.namedItem("email").addEventListener("input",()=>{if(activeCoupon){quoteOK=false;render()}});
   document.querySelectorAll('input[name="shipping_method"]').forEach(el=>el.addEventListener("change",render));
   try {await window.TOG_STORE_READY;} catch(e){}
   cart=readCart();await loadShippingSettings();render();
