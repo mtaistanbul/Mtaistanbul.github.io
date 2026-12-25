@@ -103,8 +103,9 @@ Deno.serve(async(req:Request)=>{
     return json({ok:true,id:rows[0].id,campaigns:await db("rpc/shake_campaign_dashboard","POST",{})});
   }
   if(b.action==="admin_send"){
-    if(!uuid(b.id)||!Number.isInteger(b.limit)||b.limit<1||b.limit>20||typeof b.retry!=="boolean")return json({error:"Invalid batch"},400);
-    const rows=await db("rpc/shake_reserve_invites","POST",{p_campaign:b.id,p_email:null,p_limit:b.limit,p_auto:false,p_retry:b.retry});
+    const locale=b.locale===undefined?"auto":b.locale;
+    if(!uuid(b.id)||!Number.isInteger(b.limit)||b.limit<1||b.limit>20||typeof b.retry!=="boolean"||typeof locale!=="string"||!["auto","en","tr","ar"].includes(locale))return json({error:"Invalid batch or invitation language"},400);
+    const rows=await db("rpc/shake_admin_reserve_invites","POST",{p_campaign:b.id,p_limit:b.limit,p_retry:b.retry,p_locale:locale});
     return json({ok:true,...await sendBatch(rows??[])});
   }
   return json({error:"Invalid action"},400);
