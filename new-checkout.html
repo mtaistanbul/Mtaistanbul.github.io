@@ -137,7 +137,7 @@ function displayRate(t){return !shippingLoaded?"—":!t.shippingValid?"Not avail
 function activeQuoteKey(t){return JSON.stringify([t.method,t.country,t.shipping,t.subtotal,quoteItems(),activeCoupon,activeCoupon?registeredEmail():""]);}
 function verifyQuote(t){
  const key=activeQuoteKey(t);
- if(key===quoteKey&&quoteOK) return;
+ if(key===quoteKey&&(quoteOK||quoteNotice.key==="checking")) return;
  quoteKey=key;quoteOK=false;verifiedDiscount=0;clearTimeout(quoteTimer);const seq=++quoteSeq;if(quoteController)quoteController.abort();const code=activeCoupon,email=code?registeredEmail():"";
   if(code&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ $("coupon-status").textContent=cw().email;$("submit-order").disabled=true;setQuoteNotice("email","error",false,true);return; }
   if(code){$("coupon-status").textContent=cw().checking;$("coupon-discount-row").hidden=false;$("coupon-discount-value").textContent="—";$("total").textContent="—";}
@@ -275,7 +275,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
    const removeAndRequote=()=>{$("coupon-code").value="";clearCoupon()};$("remove-coupon").addEventListener("click",removeAndRequote);$("continue-without-coupon").addEventListener("click",removeAndRequote);
    $("retry-quote").addEventListener("click",async()=>{quoteOK=false;quoteKey="";if(!shippingLoaded){setQuoteNotice("loading");await loadShippingSettings();}render();if(!shippingLoaded&&cart.length)setQuoteNotice("unavailable","error",true,!!activeCoupon);});
    $("apply-coupon").addEventListener("click",()=>{const code=$("coupon-code").value.trim().toUpperCase();if(!/^TOG-[0-9A-F]{20}$/.test(code)){$("coupon-status").textContent=cw().invalid;return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registeredEmail())){$("coupon-status").textContent=cw().email;$("checkout-form").elements.namedItem("email").focus();return;}activeCoupon=code;$("coupon-code").value=code;$("remove-coupon").hidden=false;quoteOK=false;$("coupon-status").textContent=cw().checking;render()});
-   const emailEdited=()=>{if(activeCoupon){quoteOK=false;render()}};$("checkout-form").elements.namedItem("email").addEventListener("input",emailEdited);$("checkout-form").elements.namedItem("email").addEventListener("change",emailEdited);
+   const emailEdited=()=>{if(activeCoupon&&activeQuoteKey(totals())!==quoteKey){quoteOK=false;render()}};$("checkout-form").elements.namedItem("email").addEventListener("input",emailEdited);$("checkout-form").elements.namedItem("email").addEventListener("change",emailEdited);
   document.querySelectorAll('input[name="shipping_method"]').forEach(el=>el.addEventListener("change",render));
   try {await window.TOG_STORE_READY;} catch(e){}
   cart=readCart();await loadShippingSettings();render();
