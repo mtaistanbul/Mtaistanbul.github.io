@@ -45,16 +45,18 @@ Deno.serve(async(req:Request)=>{
   let state="uncertain",provider:string|undefined;
   try{
    const q=new URLSearchParams({email:"eq."+inv.email,select:"status,newsletter_requested,confirmed_at"});
-   const subscribers=await db("email_subscribers?"+q,"GET"),s=subscribers?.[0];
-   if(!s||s.status!=="confirmed"||!s.newsletter_requested||!s.confirmed_at){state="skipped";await setState(inv.token,state);return state;}
+   const subscribers=await db("email_subscribers?"+q,"GET"),s=subscribers?.[0],isPublic=inv.request_type==="public",subscribed=!!s&&s.status==="confirmed"&&s.newsletter_requested&&!!s.confirmed_at;
+   if(!s||(!isPublic&&!subscribed)){state="skipped";await setState(inv.token,state);return state;}
    const k=Deno.env.get("RESEND_API_KEY");if(!k){state="failed";await setState(inv.token,state);return state;}
    const locale=Object.hasOwn(words,inv.locale)?inv.locale as keyof typeof words:"en",w=words[locale];
    const link="https://turkorientalgifts.com/shake-win.html#gift="+inv.token+"&lang="+locale;
    const unsubscribe="https://turkorientalgifts.com/newsletter-preferences.html#unsubscribe="+inv.unsubscribe_token+"&lang="+locale;
    const until=new Date(inv.invite_expires_at).toLocaleDateString(locale,{timeZone:"Europe/Istanbul"});
-   const html="<div"+(locale==="ar"?" dir='rtl'":"")+" style='margin:0;padding:24px 12px;background:#f7f1e6;color:#173348;font-family:Arial,sans-serif;line-height:1.6'><div style='max-width:520px;margin:auto;background:#fffcf5;border:1px solid #c9a66b;border-radius:14px;overflow:hidden;text-align:center'><div style='padding:16px;background:#173348;color:#f4d497;font-family:Georgia,serif;letter-spacing:1px'>TURK ORIENTAL GIFTS</div><div style='padding:28px 20px'><h1 style='font-family:Georgia,serif;font-size:32px;color:#173348;margin:0 0 12px'>"+esc(w.title)+"</h1><p style='font-size:16px'>"+esc(w.lead)+"</p><a href='"+link+"' style='display:block;text-decoration:none;color:#ad8135'><span style='font-size:72px;line-height:1.2;display:block' aria-hidden='true'>🎁</span></a><p style='margin:20px 0'><a href='"+link+"' style='display:inline-block;background:#173348;border:1px solid #c9a66b;padding:14px 24px;color:#fff4dc;text-decoration:none;font-weight:bold;border-radius:6px'>"+esc(w.cta)+"</a></p><p style='font-size:13px'>"+esc(w.until)+" "+esc(until)+"</p><p style='font-size:12px;color:#5c6267'>"+esc(w.fine)+"</p></div><div style='border-top:1px solid #ded3bb;padding:15px;font-size:12px;color:#5c6267'>MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye<br>info@turkorientalgifts.com<br><a href='"+unsubscribe+"' style='color:#173348'>"+esc(w.uns)+"</a></div></div></div>";
-   const text=["Turk Oriental Gifts",w.title,w.lead,w.cta+": "+link,w.until+" "+until,w.fine,w.uns+": "+unsubscribe,"MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye"].join("\n\n");
-   const resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+k,"Content-Type":"application/json","Idempotency-Key":"shake-"+inv.token+"-"+inv.attempts},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[inv.email],reply_to:"info@turkorientalgifts.com",subject:w.subject,html,text,headers:{"List-Unsubscribe":"<"+unsubscribe+">"}})});
+   const requested={en:"You requested a personal gift box. Open the secure link to verify your email and reveal your discount. If you did not request this gift, ignore this email.",tr:"Kişisel hediye kutusu istediniz. E-posta adresinizi doğrulamak ve indiriminizi görmek için güvenli bağlantıyı açın. Bu isteği siz yapmadıysanız e-postayı dikkate almayın.",ar:"لقد طلبت صندوق هديتك الشخصي. افتح الرابط الآمن لتأكيد بريدك واكتشاف خصمك. إذا لم تطلب الهدية، تجاهل هذه الرسالة."};
+   const lead=isPublic?requested[locale]:w.lead,unsubscribeHtml=subscribed?"<br><a href='"+unsubscribe+"' style='color:#173348'>"+esc(w.uns)+"</a>":"";
+   const html="<div"+(locale==="ar"?" dir='rtl'":"")+" style='margin:0;padding:24px 12px;background:#f7f1e6;color:#173348;font-family:Arial,sans-serif;line-height:1.6'><div style='max-width:520px;margin:auto;background:#fffcf5;border:1px solid #c9a66b;border-radius:14px;overflow:hidden;text-align:center'><div style='padding:16px;background:#173348;color:#f4d497;font-family:Georgia,serif;letter-spacing:1px'>TURK ORIENTAL GIFTS</div><div style='padding:28px 20px'><h1 style='font-family:Georgia,serif;font-size:32px;color:#173348;margin:0 0 12px'>"+esc(w.title)+"</h1><p style='font-size:16px'>"+esc(lead)+"</p><a href='"+link+"' style='display:block;text-decoration:none;color:#ad8135'><span style='font-size:72px;line-height:1.2;display:block' aria-hidden='true'>🎁</span></a><p style='margin:20px 0'><a href='"+link+"' style='display:inline-block;background:#173348;border:1px solid #c9a66b;padding:14px 24px;color:#fff4dc;text-decoration:none;font-weight:bold;border-radius:6px'>"+esc(w.cta)+"</a></p><p style='font-size:13px'>"+esc(w.until)+" "+esc(until)+"</p><p style='font-size:12px;color:#5c6267'>"+esc(w.fine)+"</p></div><div style='border-top:1px solid #ded3bb;padding:15px;font-size:12px;color:#5c6267'>MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye<br>info@turkorientalgifts.com"+unsubscribeHtml+"</div></div></div>";
+   const text=["Turk Oriental Gifts",w.title,lead,w.cta+": "+link,w.until+" "+until,w.fine,...(subscribed?[w.uns+": "+unsubscribe]:[]),"MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye"].join("\n\n");
+   const resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+k,"Content-Type":"application/json","Idempotency-Key":"shake-"+inv.token+"-"+inv.attempts},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[inv.email],reply_to:"info@turkorientalgifts.com",subject:w.subject,html,text,...(subscribed?{headers:{"List-Unsubscribe":"<"+unsubscribe+">"}}:{})})});
    if(resp.ok){state="sent";const data=await resp.json().catch(()=>({}));if(typeof data.id==="string")provider=data.id;}else{state=resp.status>=400&&resp.status<500?"failed":"uncertain";console.error("Shake invitation sending failed",resp.status);}
   }catch{console.error("Shake invitation delivery uncertain")}
   try{await setState(inv.token,state,provider)}catch{console.error("Could not record invitation delivery status");return "uncertain";}
@@ -74,6 +76,14 @@ Deno.serve(async(req:Request)=>{
     if(!uuid(b.token))return json({error:"Invalid gift link"},400);
     const gift=await db("rpc/shake_gift","POST",{p_token:b.token,p_open:b.action==="open"});
     return gift?json({ok:true,...gift}):json({error:"Invalid gift link"},404);
+  }
+  if(b.action==="public_available")return json({ok:true,active:await db("rpc/shake_public_available","POST",{})===true});
+  if(b.action==="public_request"){
+    if(!emailOk(b.email)||!["en","tr","ar"].includes(b.locale)||b.gift_requested!==true)return json({error:"Invalid gift request"},400);
+    const data=await db("rpc/shake_public_request","POST",{p_email:b.email.trim().toLowerCase(),p_locale:b.locale});
+    if(!data.active)return json({ok:true,active:false});
+    const outcome=await sendBatch(data.rows??[]);if(outcome.failed||outcome.uncertain)return json({error:"Gift email could not be verified. Try again later."},503);
+    return json({ok:true,active:true});
   }
   if(b.action==="auto"){
     if(!internal)return json({error:"Forbidden"},403);
