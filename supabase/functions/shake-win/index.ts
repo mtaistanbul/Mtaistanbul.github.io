@@ -91,7 +91,7 @@ Deno.serve(async(req:Request)=>{
     const rows=await db("rpc/shake_reserve_invites","POST",{p_campaign:null,p_email:b.email.toLowerCase(),p_limit:1,p_auto:true,p_retry:false});
     return json({ok:true,...await sendBatch(rows??[])});
   }
-  if(!["admin_dashboard","admin_save","admin_send"].includes(b.action))return json({error:"Invalid action"},400);
+  if(!["admin_dashboard","admin_save","admin_send","admin_send_one"].includes(b.action))return json({error:"Invalid action"},400);
   if(!await isAdmin())return json({error:"Administrator sign-in required"},403);
   if(b.action==="admin_dashboard")return json({ok:true,campaigns:await db("rpc/shake_campaign_dashboard","POST",{})});
   if(b.action==="admin_save"){
@@ -101,6 +101,15 @@ Deno.serve(async(req:Request)=>{
     const rows=await db("shake_campaigns"+(b.id?"?"+new URLSearchParams({id:"eq."+b.id}):""),b.id?"PATCH":"POST",input);
     if(!rows?.length)return json({error:"Campaign not found"},404);
     return json({ok:true,id:rows[0].id,campaigns:await db("rpc/shake_campaign_dashboard","POST",{})});
+  }
+  if(b.action==="admin_send_one"){
+    const email=typeof b.email==="string"?b.email.trim().toLowerCase():"",locale=b.locale??"auto";
+    if(!uuid(b.id)||!emailOk(email)||!["auto","en","tr","ar"].includes(locale)||typeof b.customer_requested!=="boolean")return json({error:"Invalid recipient, campaign or language"},400);
+    const data=await db("rpc/shake_admin_reserve_one","POST",{p_campaign:b.id,p_email:email,p_locale:locale,p_customer_requested:b.customer_requested});
+    if(!data||!["reserved","already_invited","request_required","inactive","invalid"].includes(data.reason))return json({error:"Could not reserve invitation"},500);
+    if(data.reason!=="reserved")return json({ok:true,reason:data.reason,send_status:data.send_status??null,reserved:0});
+    if(data.rows?.length!==1||data.rows[0].email!==email)return json({error:"Could not verify recipient"},500);
+    return json({ok:true,reason:"reserved",...await sendBatch(data.rows)});
   }
   if(b.action==="admin_send"){
     const locale=b.locale===undefined?"auto":b.locale;
