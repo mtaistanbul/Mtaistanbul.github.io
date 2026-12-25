@@ -41,9 +41,9 @@
       <div class="recipient-field"><label for="recipientEmail">Recipient email · select above or enter a new email</label><div class="email-row"><input id="recipientEmail" type="email" inputmode="email" autocomplete="off" maxlength="254" placeholder="customer@example.com"><button class="secondary" id="copyEmail" type="button" disabled>Copy email</button></div></div>
       <p class="recipient-summary" id="recipientInfo"></p>
       <div class="switch" id="requestBox" hidden><input id="customerRequested" type="checkbox"><div><label for="customerRequested">The recipient requested this personal gift.</label><p>This is a one-time requested gift, not a newsletter subscription.</p></div></div>
-      <button id="sendOne" type="button" disabled>Send Gift Box</button>
+      <button id="sendOne" type="button" disabled>Send / Resend Gift Box</button>
       <p class="status" id="oneStatus" role="status" aria-live="polite"></p>
-      <p class="fine">One invitation per email per campaign. Only an active, saved campaign can send.</p>
+      <p class="fine">You can resend the same gift to an email. It keeps the original code and expiry; no extra coupon. Only an active, saved campaign can send.</p>
     </section>
     <section class="send-panel" aria-labelledby="bulkHeading"><h3 id="bulkHeading">Bulk invitations · إرسال جماعي</h3>
     <div class="numbers">
@@ -139,17 +139,18 @@ q("copyEmail").onclick=async()=>{
 q("sendOne").onclick=async()=>{
  if(q("sendOne").disabled)return;
  const email=currentEmail(),id=selected.id,locale=q("mailLanguage").value,requested=q("customerRequested").checked;
- if(!confirm("Send ONE personal gift box to "+email+" for ‘"+selected.name+"’ in "+languageNames[locale]+"? This sends a real email."))return;
+ if(!confirm("Send or resend ONE personal gift box to "+email+" for ‘"+selected.name+"’ in "+languageNames[locale]+"? This sends a real email."))return;
  working=true;controls();singleStatus("Sending gift box…");
  try{
    const data=await api("admin_send_one",{id,email,locale,customer_requested:requested});
    let message,kind;
-   if(data.sent===1){message="Gift box accepted by email service for "+email+". Inbox delivery is not guaranteed.";kind="ok";}
-   else if(data.reason==="already_invited"){message="This email already has an invitation for this campaign"+(data.send_status?" ("+data.send_status+")":"")+". No duplicate was sent.";kind="";}
+   if(data.sent===1){message=(data.resent?"Existing gift box resent to ":"New gift box accepted for ")+email+". Email service accepted the message; inbox delivery is not guaranteed.";kind="ok";}
+   else if(data.reason==="busy"||data.reason==="already_invited"){message="This gift is being processed. Wait a few minutes before resending.";kind="error";}
+   else if(data.reason==="expired"){message="The original gift or coupon has expired. A new campaign is required for a new gift.";kind="error";}
    else if(data.reason==="request_required"){message="This address is not a confirmed subscriber. Only send if the recipient requested the gift.";kind="error";}
    else if(data.reason==="inactive"){message="Campaign is no longer active. Refresh before trying again.";kind="error";}
-   else if(data.failed){message="Email service did not accept the invitation. No second gift was created.";kind="error";}
-   else if(data.uncertain){message="Delivery status is unknown. Refresh before retrying; no duplicate will be sent.";kind="error";}
+   else if(data.failed){message="Email service did not accept the message. You can resend the same gift; no extra coupon was created.";kind="error";}
+   else if(data.uncertain){message="Delivery status is unknown. Wait a few minutes, then resend only if needed; the same coupon is kept.";kind="error";}
    else{message="No email sent. Check campaign and recipient status.";kind="error";}
    singleStatus(message,kind);
    try{const dashboard=await api("admin_dashboard");setCampaigns(dashboard.campaigns,id);await loadRecipients()}catch{status("Refresh to update campaign totals.","error")}
