@@ -5,16 +5,17 @@ const copy={
  ar:{subject:"تأكيد اشتراكك في Turk Oriental Gifts",lead:"طلبت تلقي العروض الحصرية وأخبار المجموعات الجديدة من Turk Oriental Gifts.",confirm:"تأكيد الاشتراك",cancel:"إلغاء الطلب أو الاشتراك",ignore:"إذا لم تطلب الاشتراك، تجاهل الرسالة. رابط التأكيد صالح لمدة 48 ساعة."}
 };
 const rewardCopy={
- en:{offer:"Request your 10% welcome coupon and a link to share with friends. Eligible friends receive their own 10% welcome coupon; an extra referral reward is issued after their first paid purchase.",verify:"Verify your email",subject:"Confirm your Turk Oriental Gifts offer request",ready:"Your Turk Oriental Gifts rewards",code:"Your first-purchase coupon",expires:"Valid until",my:"My coupons and invitation link",terms:"One use per coupon, valid for one month, on regular-priced products only; shipping and existing sale discounts are excluded."},
- tr:{offer:"İlk alışverişiniz için %10 kupon ve arkadaşlarınızla paylaşabileceğiniz davet bağlantısını isteyin. Uygun arkadaşlarınız kendi %10 kuponlarını alır; ilk ödemeli siparişlerinden sonra ek davet ödülü kazanırsınız.",verify:"E-postanızı doğrulayın",subject:"Turk Oriental Gifts fırsat talebinizi onaylayın",ready:"Turk Oriental Gifts ödülleriniz",code:"İlk alışveriş kuponunuz",expires:"Son kullanım",my:"Kuponlarım ve davet bağlantım",terms:"Her kupon tek kullanımlık, bir ay geçerli; yalnızca normal fiyatlı ürünlerde kullanılır, kargo ve mevcut indirimler hariçtir."},
- ar:{offer:"اطلب كوبون خصم 10% لأول شراء ورابط دعوة لأصدقائك. يحصل الأصدقاء المؤهلون على كوبونهم الخاص، وتحصل على مكافأة دعوة إضافية بعد أول طلب مدفوع لهم.",verify:"أكد بريدك الإلكتروني",subject:"تأكيد طلب عرض Turk Oriental Gifts",ready:"مكافآت Turk Oriental Gifts",code:"كوبون أول شراء",expires:"صالح حتى",my:"كوبوناتي ورابط الدعوة",terms:"كل كوبون للاستخدام مرة واحدة، صالح لمدة شهر على المنتجات بالسعر العادي فقط، ولا يشمل الشحن أو التخفيضات الحالية."}
+ en:{offer:"Request your 10% welcome coupon and a link to share with friends. Eligible friends receive their own 10% welcome coupon; an extra referral reward is issued after their first paid purchase.",verify:"Verify your email",subject:"Confirm your email to get 10% off – Turk Oriental Gifts",ready:"Your Turk Oriental Gifts rewards",code:"Your first-purchase coupon",expires:"Valid until",my:"My coupons and invitation link",terms:"One use per coupon, valid for one month, on regular-priced products only; shipping and existing sale discounts are excluded."},
+ tr:{offer:"İlk alışverişiniz için %10 kupon ve arkadaşlarınızla paylaşabileceğiniz davet bağlantısını isteyin. Uygun arkadaşlarınız kendi %10 kuponlarını alır; ilk ödemeli siparişlerinden sonra ek davet ödülü kazanırsınız.",verify:"E-postanızı doğrulayın",subject:"%10 indirim için e-postanızı doğrulayın – Turk Oriental Gifts",ready:"Turk Oriental Gifts ödülleriniz",code:"İlk alışveriş kuponunuz",expires:"Son kullanım",my:"Kuponlarım ve davet bağlantım",terms:"Her kupon tek kullanımlık, bir ay geçerli; yalnızca normal fiyatlı ürünlerde kullanılır, kargo ve mevcut indirimler hariçtir."},
+ ar:{offer:"اطلب كوبون خصم 10% لأول شراء ورابط دعوة لأصدقائك. يحصل الأصدقاء المؤهلون على كوبونهم الخاص، وتحصل على مكافأة دعوة إضافية بعد أول طلب مدفوع لهم.",verify:"أكد بريدك الإلكتروني",subject:"أكد بريدك لتحصل على خصم 10% – Turk Oriental Gifts",ready:"مكافآت Turk Oriental Gifts",code:"كوبون أول شراء",expires:"صالح حتى",my:"كوبوناتي ورابط الدعوة",terms:"كل كوبون للاستخدام مرة واحدة، صالح لمدة شهر على المنتجات بالسعر العادي فقط، ولا يشمل الشحن أو التخفيضات الحالية."}
 };
 const validUuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const escape=(v:unknown)=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]!));
-const send=async(email:string,subject:string,html:string)=>{
+const send=async(email:string,subject:string,html:string,text:string)=>{
   const apiKey=Deno.env.get("RESEND_API_KEY");if(!apiKey)return false;
-  const resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[email],reply_to:"info@turkorientalgifts.com",subject,html})});
-  if(!resp.ok)console.error("Newsletter delivery failed",resp.status);return resp.ok;
+  const resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+apiKey,"Content-Type":"application/json"},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[email],reply_to:"info@turkorientalgifts.com",subject,html,text})});
+  if(!resp.ok){console.error("Newsletter delivery failed",resp.status);return false}
+  const result=await resp.json().catch(()=>({}));if(typeof result.id==="string")console.log("Newsletter email accepted",result.id);return true;
 };
 const digest=async(s:string)=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s))),x=>x.toString(16).padStart(2,"0")).join("");
 const randomToken=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");
@@ -49,7 +50,8 @@ Deno.serve(async(req:Request)=>{
     const c=copy[locale],r=rewardCopy[locale],link="https://turkorientalgifts.com/newsletter-preferences.html";
     const confirm=link+"#confirm="+token+"&lang="+locale,cancel=link+"#unsubscribe="+choices.unsubscribe_token+"&lang="+locale;
     const html="<div style='font-family:Arial,sans-serif;line-height:1.6;max-width:540px;margin:auto;color:#173348'"+(locale==="ar"?" dir='rtl'":"")+"><h2>Turk Oriental Gifts</h2>"+(choices.marketing?"<p>"+c.lead+"</p>":"")+(choices.reward?"<p>"+r.offer+"</p><p>"+r.terms+"</p>":"")+"<p><a href='"+confirm+"' style='background:#173348;color:#fff;padding:12px 18px;border-radius:5px;display:inline-block'>"+r.verify+"</a></p><p>"+c.ignore+"</p><p><a href='"+cancel+"'>"+c.cancel+"</a></p><p>MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye<br>info@turkorientalgifts.com</p></div>";
-    if(!await send(email,choices.reward?r.subject:c.subject,html))return json({error:"Confirmation service temporarily unavailable"},503);
+    const text=["Turk Oriental Gifts",choices.marketing?c.lead:"",choices.reward?r.offer:"",choices.reward?r.terms:"",r.verify+": "+confirm,c.ignore,c.cancel+": "+cancel,"MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye","info@turkorientalgifts.com"].filter(Boolean).join("\n\n");
+    if(!await send(email,choices.reward?r.subject:c.subject,html,text))return json({error:"Confirmation service temporarily unavailable"},503);
     return json({ok:true});
   }
   if(b.action==="confirm"){
@@ -62,7 +64,8 @@ Deno.serve(async(req:Request)=>{
       const rewardsLink="https://turkorientalgifts.com/newsletter-preferences.html#rewards="+result.rewards_token+"&lang="+locale;
       const date=result.expires_at?new Date(result.expires_at).toLocaleDateString(locale==="ar"?"ar":locale,{timeZone:"Europe/Istanbul"}):"";
       const mail="<div style='font:15px/1.6 Arial,sans-serif;color:#173348'"+(locale==="ar"?" dir='rtl'":"")+"><h2>Turk Oriental Gifts</h2><p>"+r.offer+"</p>"+(result.coupon_code?"<p>"+r.code+": <strong>"+escape(result.coupon_code)+"</strong><br>"+r.expires+": "+escape(date)+"</p>":"")+"<p><a href='"+rewardsLink+"'>"+r.my+"</a></p><p>"+r.terms+"</p></div>";
-      try{rewardEmailSent=await send(result.email,r.ready,mail)}catch{console.error("Reward email delivery failed")}
+      const text=["Turk Oriental Gifts",r.offer,result.coupon_code?r.code+": "+result.coupon_code:"",date?r.expires+": "+date:"",r.my+": "+rewardsLink,r.terms].filter(Boolean).join("\n\n");
+      try{rewardEmailSent=await send(result.email,r.ready,mail,text)}catch{console.error("Reward email delivery failed")}
     }
     return json({ok:true,newsletter_confirmed:result.newsletter,reward:result.reward,coupon_code:result.coupon_code,expires_at:result.expires_at,invite_token:result.invite_token,rewards_token:result.rewards_token,reward_email_sent:rewardEmailSent});
   }
