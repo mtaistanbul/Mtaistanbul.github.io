@@ -1,0 +1,102 @@
+const origins=new Set(["https://turkorientalgifts.com","https://www.turkorientalgifts.com"]);
+const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const emailOk=(v:unknown)=>typeof v==="string"&&v.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v);
+const esc=(v:unknown)=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]!));
+const validRules=(r:unknown)=>{
+ if(!Array.isArray(r)||r.length<1||r.length>8)return false;
+ const seen=new Set<number>();let total=0;
+ for(const x of r){if(!x||!Number.isInteger(x.percentage)||x.percentage<1||x.percentage>50||!Number.isInteger(x.weight)||x.weight<1||x.weight>100||seen.has(x.percentage))return false;seen.add(x.percentage);total+=x.weight}
+ return total===100;
+};
+const words={
+ en:{subject:"Your surprise gift awaits — Shake & Win | Turk Oriental Gifts",title:"Shake & Win",lead:"We have a surprise gift for you! Open your personal gift box and reveal a discount for our regular-priced products.",cta:"Open my gift box",until:"Open your gift by",fine:"Free to play. One gift per invitation. One coupon per order; shipping and existing sale discounts are excluded. Use the email address that received this invitation.",uns:"Unsubscribe from offers"},
+ tr:{subject:"Sürpriz hediyeniz sizi bekliyor — Salla & Kazan | Turk Oriental Gifts",title:"Salla & Kazan",lead:"Size sürpriz bir hediyemiz var! Kişisel hediye kutunuzu açın ve normal fiyatlı ürünlerimiz için indirim kazanın.",cta:"Hediye kutumu aç",until:"Kutunuzu şu tarihe kadar açın",fine:"Katılım ücretsizdir. Her davet için tek hediye. Sipariş başına tek kupon; kargo ve mevcut kampanya indirimleri hariçtir. Daveti aldığınız e-posta adresini kullanın.",uns:"Fırsat e-postalarından ayrıl"},
+ ar:{subject:"هديتك المفاجئة في انتظارك — هز واكسب | Turk Oriental Gifts",title:"هز واكسب",lead:"عندنا هدية مفاجئة لك! افتح صندوق هديتك الشخصي واكتشف خصمك على منتجاتنا بالسعر العادي.",cta:"افتح صندوق هديتي",until:"افتح صندوقك قبل",fine:"المشاركة مجانية. هدية واحدة لكل دعوة وكوبون واحد لكل طلب. لا يشمل الشحن أو التخفيضات الحالية. استخدم البريد الذي وصلتك عليه الدعوة.",uns:"إلغاء الاشتراك في العروض"}
+};
+Deno.serve(async(req:Request)=>{
+ const base=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+ const origin=req.headers.get("origin")||"";
+ const cors={"Access-Control-Allow-Origin":origins.has(origin)?origin:"https://turkorientalgifts.com","Access-Control-Allow-Methods":"POST, OPTIONS","Access-Control-Allow-Headers":"authorization, apikey, content-type","Vary":"Origin"};
+ const json=(b:unknown,s=200)=>new Response(JSON.stringify(b),{status:s,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
+ if(req.method==="OPTIONS")return new Response(null,{headers:cors});
+ if(req.method!=="POST")return json({error:"Method not allowed"},405);
+ if(!base||!key)return json({error:"Service unavailable"},503);
+ const auth=req.headers.get("authorization")||"", internal=auth==="Bearer "+key;
+ if(origin&&!origins.has(origin)&&!internal)return json({error:"Origin not allowed"},403);
+ async function db(path:string,method:string,body?:unknown){
+   const resp=await fetch(base+"/rest/v1/"+path,{method,headers:{"apikey":key!,"Authorization":"Bearer "+key,"Content-Type":"application/json","Prefer":"return=representation"},...(body===undefined?{}:{body:JSON.stringify(body)})});
+   if(!resp.ok){const e=await resp.json().catch(()=>({}));console.error("Shake database request failed",resp.status,e.code??"");throw new Error(e.code==="23505"?"Only one campaign may be active at a time. Pause the current campaign first.":"Database operation failed")}
+   if(resp.status===204)return null;return await resp.json();
+ }
+ async function isAdmin(){
+   if(!auth.startsWith("Bearer ")||internal)return false;
+   const r=await fetch(base+"/auth/v1/user",{headers:{apikey:key!,Authorization:auth}});
+   if(!r.ok)return false;
+   const u=await r.json();if(u?.email?.toLowerCase()!=="info@turkorientalgifts.com"||!u.email_confirmed_at)return false;
+   const check=await fetch(base+"/rest/v1/rpc/is_store_admin",{method:"POST",headers:{apikey:key!,Authorization:auth,"Content-Type":"application/json"},body:"{}"});
+   return check.ok&&await check.json()===true;
+ }
+ async function setState(token:string,state:string,provider?:string){
+  const q=new URLSearchParams({token:"eq."+token,send_status:"eq.sending"});
+  const update={send_status:state,...(state==="sent"?{sent_at:new Date().toISOString(),provider_id:provider??null}:{})};
+  await db("shake_invites?"+q,"PATCH",update);
+ }
+ async function deliver(inv:any){
+  let state="uncertain",provider:string|undefined;
+  try{
+   const q=new URLSearchParams({email:"eq."+inv.email,select:"status,newsletter_requested,confirmed_at"});
+   const subscribers=await db("email_subscribers?"+q,"GET"),s=subscribers?.[0];
+   if(!s||s.status!=="confirmed"||!s.newsletter_requested||!s.confirmed_at){state="skipped";await setState(inv.token,state);return state;}
+   const k=Deno.env.get("RESEND_API_KEY");if(!k){state="failed";await setState(inv.token,state);return state;}
+   const locale=Object.hasOwn(words,inv.locale)?inv.locale as keyof typeof words:"en",w=words[locale];
+   const link="https://turkorientalgifts.com/shake-win.html#gift="+inv.token+"&lang="+locale;
+   const unsubscribe="https://turkorientalgifts.com/newsletter-preferences.html#unsubscribe="+inv.unsubscribe_token+"&lang="+locale;
+   const until=new Date(inv.invite_expires_at).toLocaleDateString(locale,{timeZone:"Europe/Istanbul"});
+   const html="<div"+(locale==="ar"?" dir='rtl'":"")+" style='margin:0;padding:24px 12px;background:#f7f1e6;color:#173348;font-family:Arial,sans-serif;line-height:1.6'><div style='max-width:520px;margin:auto;background:#fffcf5;border:1px solid #c9a66b;border-radius:14px;overflow:hidden;text-align:center'><div style='padding:16px;background:#173348;color:#f4d497;font-family:Georgia,serif;letter-spacing:1px'>TURK ORIENTAL GIFTS</div><div style='padding:28px 20px'><h1 style='font-family:Georgia,serif;font-size:32px;color:#173348;margin:0 0 12px'>"+esc(w.title)+"</h1><p style='font-size:16px'>"+esc(w.lead)+"</p><a href='"+link+"' style='display:block;text-decoration:none;color:#ad8135'><span style='font-size:72px;line-height:1.2;display:block' aria-hidden='true'>🎁</span></a><p style='margin:20px 0'><a href='"+link+"' style='display:inline-block;background:#173348;border:1px solid #c9a66b;padding:14px 24px;color:#fff4dc;text-decoration:none;font-weight:bold;border-radius:6px'>"+esc(w.cta)+"</a></p><p style='font-size:13px'>"+esc(w.until)+" "+esc(until)+"</p><p style='font-size:12px;color:#5c6267'>"+esc(w.fine)+"</p></div><div style='border-top:1px solid #ded3bb;padding:15px;font-size:12px;color:#5c6267'>MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye<br>info@turkorientalgifts.com<br><a href='"+unsubscribe+"' style='color:#173348'>"+esc(w.uns)+"</a></div></div></div>";
+   const text=["Turk Oriental Gifts",w.title,w.lead,w.cta+": "+link,w.until+" "+until,w.fine,w.uns+": "+unsubscribe,"MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye"].join("\n\n");
+   const resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+k,"Content-Type":"application/json","Idempotency-Key":"shake-"+inv.token+"-"+inv.attempts},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[inv.email],reply_to:"info@turkorientalgifts.com",subject:w.subject,html,text,headers:{"List-Unsubscribe":"<"+unsubscribe+">"}})});
+   if(resp.ok){state="sent";const data=await resp.json().catch(()=>({}));if(typeof data.id==="string")provider=data.id;}else{state=resp.status>=400&&resp.status<500?"failed":"uncertain";console.error("Shake invitation sending failed",resp.status);}
+  }catch{console.error("Shake invitation delivery uncertain")}
+  try{await setState(inv.token,state,provider)}catch{console.error("Could not record invitation delivery status");return "uncertain";}
+  return state;
+ }
+ async function sendBatch(rows:any[]){
+  const tally={reserved:rows.length,sent:0,failed:0,uncertain:0,skipped:0};
+  for(let i=0;i<rows.length;i++){const state=await deliver(rows[i]);if(state==="sent"||state==="failed"||state==="uncertain"||state==="skipped")tally[state]++;if(i<rows.length-1)await new Promise(r=>setTimeout(r,650));}
+  return tally;
+ }
+ try{
+  if(Number(req.headers.get("content-length")||0)>8192)return json({error:"Request too large"},413);
+  const raw=await req.text();if(raw.length>8192)return json({error:"Request too large"},413);
+  let b;try{b=JSON.parse(raw)}catch{return json({error:"Invalid request"},400)}
+  if(!b||typeof b!=="object")return json({error:"Invalid request"},400);
+  if(b.action==="view"||b.action==="open"){
+    if(!uuid(b.token))return json({error:"Invalid gift link"},400);
+    const gift=await db("rpc/shake_gift","POST",{p_token:b.token,p_open:b.action==="open"});
+    return gift?json({ok:true,...gift}):json({error:"Invalid gift link"},404);
+  }
+  if(b.action==="auto"){
+    if(!internal)return json({error:"Forbidden"},403);
+    if(!emailOk(b.email))return json({error:"Invalid email"},400);
+    const rows=await db("rpc/shake_reserve_invites","POST",{p_campaign:null,p_email:b.email.toLowerCase(),p_limit:1,p_auto:true,p_retry:false});
+    return json({ok:true,...await sendBatch(rows??[])});
+  }
+  if(!["admin_dashboard","admin_save","admin_send"].includes(b.action))return json({error:"Invalid action"},400);
+  if(!await isAdmin())return json({error:"Administrator sign-in required"},403);
+  if(b.action==="admin_dashboard")return json({ok:true,campaigns:await db("rpc/shake_campaign_dashboard","POST",{})});
+  if(b.action==="admin_save"){
+    const name=typeof b.name==="string"?b.name.trim():"";
+    if(!name||name.length>100||!["draft","active","paused"].includes(b.status)||typeof b.auto_send!=="boolean"||!validRules(b.rules)||!Number.isInteger(b.coupon_days)||b.coupon_days<1||b.coupon_days>90||!Number.isInteger(b.invite_days)||b.invite_days<1||b.invite_days>90||!(b.id==null||uuid(b.id)))return json({error:"Check campaign name, percentages, chances (total 100%) and expiry."},400);
+    const input={name,status:b.status,auto_send:b.auto_send,rules:b.rules,coupon_days:b.coupon_days,invite_days:b.invite_days,updated_at:new Date().toISOString()};
+    const rows=await db("shake_campaigns"+(b.id?"?"+new URLSearchParams({id:"eq."+b.id}):""),b.id?"PATCH":"POST",input);
+    if(!rows?.length)return json({error:"Campaign not found"},404);
+    return json({ok:true,id:rows[0].id,campaigns:await db("rpc/shake_campaign_dashboard","POST",{})});
+  }
+  if(b.action==="admin_send"){
+    if(!uuid(b.id)||!Number.isInteger(b.limit)||b.limit<1||b.limit>20||typeof b.retry!=="boolean")return json({error:"Invalid batch"},400);
+    const rows=await db("rpc/shake_reserve_invites","POST",{p_campaign:b.id,p_email:null,p_limit:b.limit,p_auto:false,p_retry:b.retry});
+    return json({ok:true,...await sendBatch(rows??[])});
+  }
+  return json({error:"Invalid action"},400);
+ }catch(e){const message=e instanceof Error?e.message:"Unknown error";console.error("Shake & Win request failed",message);return json({error:message.startsWith("Only one campaign")?message:"Please try again later"},500);}
+});

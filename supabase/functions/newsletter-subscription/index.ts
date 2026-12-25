@@ -67,6 +67,7 @@ Deno.serve(async(req:Request)=>{
       const text=["Turk Oriental Gifts",r.offer,result.coupon_code?r.code+": "+result.coupon_code:"",date?r.expires+": "+date:"",r.my+": "+rewardsLink,r.terms].filter(Boolean).join("\n\n");
       try{rewardEmailSent=await send(result.email,r.ready,mail,text)}catch{console.error("Reward email delivery failed")}
     }
+    if(result.newsletter===true){try{const gift=await fetch(base+"/functions/v1/shake-win",{method:"POST",headers:{"Content-Type":"application/json","apikey":key,"Authorization":"Bearer "+key},body:JSON.stringify({action:"auto",email:result.email})});if(!gift.ok)console.error("Shake invitation request failed",gift.status);}catch{console.error("Shake invitation request unavailable");}}
     return json({ok:true,newsletter_confirmed:result.newsletter,reward:result.reward,coupon_code:result.coupon_code,expires_at:result.expires_at,invite_token:result.invite_token,rewards_token:result.rewards_token,reward_email_sent:rewardEmailSent});
   }
   if(b.action==="rewards"){

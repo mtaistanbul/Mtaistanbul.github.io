@@ -137,18 +137,18 @@ Deno.serve(async (req: Request) => {
       // Older checkout clients may omit this. Never trust a buyer-supplied shipping charge.
       if(expected===null || expected!==shippingCents) return reply({error:"Shipping cost has changed. Please reload checkout to review the updated total before submitting."},409);
     }
-    let couponDiscount=0;
+    let couponDiscount=0,couponPercentage=0;
     if(couponCode){
       const {data:c,error:couponError}=await admin.from("store_coupons").select("email,kind,percentage,expires_at,claimed_order_id").eq("code",couponCode).maybeSingle();
       if(couponError)throw new Error("Coupon service is temporarily unavailable.");
-      if(!c||c.email!==email||Date.parse(c.expires_at)<=Date.now()||c.claimed_order_id||Number(c.percentage)!==10)
+      if(!c||c.email!==email||Date.parse(c.expires_at)<=Date.now()||c.claimed_order_id||!((c.kind==='shake'&&Number.isInteger(c.percentage)&&c.percentage>=1&&c.percentage<=50)||(['welcome','referral'].includes(c.kind)&&Number(c.percentage)===10)))
         return reply({error:"Coupon is invalid, expired, reserved, or not registered to this email."},409);
       if(c.kind==="welcome"){
         const {count,error:paidError}=await admin.from("store_orders").select("id",{count:"exact",head:true}).eq("customer_email",email).eq("payment_status","paid");
         if(paidError)throw new Error("Coupon service is temporarily unavailable.");
         if((count??0)>0)return reply({error:"The welcome coupon is only valid for a first purchase."},409);
       }
-      couponDiscount=Math.round(eligibleCents*Number(c.percentage)/100)/100;
+      couponPercentage=Number(c.percentage);couponDiscount=Math.round(eligibleCents*couponPercentage/100)/100;
       if(couponDiscount<=0)return reply({error:"This coupon applies only to regular-priced products, not shipping or existing sale items."},409);
       if(!quoteOnly && (typeof body.expected_coupon_discount_usd!=="number"||Math.round(body.expected_coupon_discount_usd*100)!==Math.round(couponDiscount*100)))
         return reply({error:"Coupon discount changed. Please verify your updated total before placing the order."},409);
@@ -158,7 +158,7 @@ Deno.serve(async (req: Request) => {
     const total=Number((subtotal+shipping-couponDiscount).toFixed(2));
     const shippingMethod=method==="legacy"?(items.every(item=>item.shipping_method===items[0].shipping_method)?items[0].shipping_method:"mixed"):method;
     const shippingLabel=shippingMethod==="standard"?"Standard Shipping":shippingMethod==="express"?"Express Shipping (KargoGO)":"Mixed shipping";
-    if(quoteOnly) return reply({success:true,shipping_method:shippingMethod,subtotal_usd:subtotal,shipping_usd:shipping,shipping_weight_kg:weight,coupon_discount_usd:couponDiscount,coupon_code:couponCode||null,total_usd:total});
+    if(quoteOnly) return reply({success:true,shipping_method:shippingMethod,subtotal_usd:subtotal,shipping_usd:shipping,shipping_weight_kg:weight,coupon_discount_usd:couponDiscount,coupon_percentage:couponPercentage,coupon_code:couponCode||null,total_usd:total});
     let fx=1;
     if(currency!=="USD"){
       const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols="+currency,{headers:{"accept":"application/json"}});
@@ -181,14 +181,14 @@ Deno.serve(async (req: Request) => {
     }).select("order_number,created_at").single();
     if(error){if(couponCode)return reply({error:"The coupon could not be reserved. Please verify the coupon and total again."},409);throw error;}
     const itemRows = items.map((item) => "<tr><td>" + htmlEscape(item.title) + "</td><td>" + item.qty + "</td><td>$" + item.unit_price_usd.toFixed(2) + "</td><td>$" + item.line_total_usd.toFixed(2) + "</td></tr>").join("");
-    const couponSummary=couponDiscount>0?"<p>Coupon discount (10%): <b>−$"+couponDiscount.toFixed(2)+" USD</b></p>":"";
+    const couponSummary=couponDiscount>0?"<p>Coupon discount ("+couponPercentage+"%): <b>−$"+couponDiscount.toFixed(2)+" USD</b></p>":"";
     const customerHtml = "<div style='font-family:Arial,sans-serif;background:#f7f2e9;padding:24px;color:#403629'><div style='max-width:680px;margin:auto;background:#fffdf8;border:1px solid #e5dac8;border-radius:14px;overflow:hidden'><div style='background:#493a2a;color:white;padding:22px;text-align:center'><h1>Turk Oriental Gifts</h1><p>Turkish Gifts · Art · Handcrafted Products</p></div><div style='padding:22px'><h2>Thank you for your order, " + htmlEscape(name) + "!</h2><p>We have received your order request.</p><p><b>Order reference:</b> " + htmlEscape(orderNumber) + "</p><p><b>Status:</b> ORDER RECEIVED · AWAITING PAYMENT</p><p><i>Proforma order summary — not a paid invoice.</i></p><table style='width:100%;border-collapse:collapse'><tr><th align='left'>Product</th><th>Qty</th><th>Unit</th><th>Line total</th></tr>" + itemRows + "</table><hr><p>Products subtotal: <b>$" + subtotal.toFixed(2) + " USD</b></p><p>Estimated shipping · " + shippingLabel + " " + (weight>0?" (KargoGO billable weight: "+weight+" kg)":"") + ": <b>$" + shipping.toFixed(2) + " USD</b></p>" + couponSummary + "<h2>Estimated total: $" + total.toFixed(2) + " USD</h2><p>Requested transfer: " + transferTotal.toFixed(2) + " " + htmlEscape(currency) + "</p><h3>Delivery details</h3><p>" + htmlEscape(address) + "<br>" + htmlEscape(city) + "<br>" + htmlEscape(country) + "</p><p style='background:#fff8e9;padding:14px'>No payment has been received or verified. Please do not transfer money yet. Our team will confirm the final amount and transfer instructions by email.</p><p>Thank you for choosing Turk Oriental Gifts!</p></div><div style='padding:14px;text-align:center;background:#f7f2e9'>info@turkorientalgifts.com</div></div></div>";
     const storeHtml = "<h2>New order " + htmlEscape(orderNumber) + "</h2><p>" + htmlEscape(name) + " · " + htmlEscape(email) + "</p><p>" + htmlEscape(address) + ", " + htmlEscape(city) + ", " + htmlEscape(country) + "</p><table>" + itemRows + "</table><p>Subtotal $" + subtotal.toFixed(2) + " · " + shippingLabel + " $" + shipping.toFixed(2) + (couponDiscount>0?" · Coupon −$"+couponDiscount.toFixed(2):"") + " · Total $" + total.toFixed(2) + " USD</p><p>Transfer " + transferTotal.toFixed(2) + " " + htmlEscape(currency) + "</p><p>pending_payment / awaiting_payment</p>";
     const customerEmailStatus = await sendOrderEmail(email, "We received your order " + orderNumber + " | Turk Oriental Gifts", customerHtml);
     const storeEmailStatus = await sendOrderEmail("info@turkorientalgifts.com", "New store order " + orderNumber, storeHtml);
     return reply({success:true,order_number:data.order_number,created_at:data.created_at,
       currency,fx_rate:fx,shipping_method:shippingMethod,subtotal_usd:subtotal,shipping_weight_kg:weight,shipping_usd:shipping,
-      total_usd:total,coupon_discount_usd:couponDiscount,coupon_code:couponCode||null,transfer_total:transferTotal,email_status:{customer:customerEmailStatus,store:storeEmailStatus},
+      total_usd:total,coupon_discount_usd:couponDiscount,coupon_percentage:couponPercentage,coupon_code:couponCode||null,transfer_total:transferTotal,email_status:{customer:customerEmailStatus,store:storeEmailStatus},
       message:"Your order request has been recorded. Payment is not yet received or verified. Wait for the seller to confirm the final amount and transfer instructions."},201);
   } catch(e) {
     return reply({error:e instanceof Error?e.message:"We could not submit your order. Please try again."},500);
