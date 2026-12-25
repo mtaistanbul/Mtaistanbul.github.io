@@ -16,6 +16,7 @@
 .status.ok{color:#216445}.status.error{color:#a12626}
 @media(max-width:770px){.grid{display:flex;flex-direction:column}.grid>section{width:100%}.grid>section.send-card{order:-1}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:430px){.send-panel{padding:11px}.email-row button{padding-inline:10px}}
+.preview img{display:block;width:100%;max-width:370px;height:auto;border-radius:8px;margin:0 auto 12px;background:#f8ead4}.preview .official-site{margin:7px 0 0;font-size:12px;font-weight:bold;color:#173348;direction:ltr}
 </style><script defer src="/admin-navigation.js?v=dec25-1"></script></head><body><header><strong>Turk Oriental Gifts · Store Control</strong></header><main>
 <div class="top"><div><h1>Shake &amp; Win · هز واكسب</h1><p>Control surprise gift discounts and send personal gift box invitations.</p></div><a class="btn secondary" id="topGiftPreview" href="/shake-win.html#lang=en" target="_blank" rel="noopener">Preview gift box</a></div>
 <section id="signedOut" class="card"><h2>Administrator access</h2><p>Sign in to the existing <a href="/discounts-admin.html">store control panel</a> and return here to manage campaigns. The public preview does not create a coupon.</p></section>
@@ -57,7 +58,7 @@
 <div class="send-actions"><button id="send" disabled type="button">Send to remaining subscribers</button><button id="retry" class="secondary" disabled type="button">Retry failed emails (up to 20)</button></div><progress id="progress" class="progress" hidden value="0" max="100"></progress><p id="sendStatus" class="status" role="status" aria-live="polite"></p>
 
     </section>
-    <hr><div id="giftPreview" class="preview"><div class="preview-icon" aria-hidden="true">🎁</div><h3 id="previewHeading">Your surprise gift awaits</h3><p id="previewLead">Open your personal gift box and reveal a discount on our regular-priced products.</p><a class="btn" id="previewLink" href="/shake-win.html#lang=en" target="_blank" rel="noopener">Open gift preview</a></div>
+    <hr><div id="giftPreview" class="preview"><img alt="Red gift box with golden ribbon" src="/shake-win-email-gift.jpg" width="800" height="600"><h3 id="previewHeading">Your surprise gift awaits</h3><p id="previewLead">Open your personal gift box and reveal a discount on our regular-priced products.</p><a class="btn" id="previewLink" href="/shake-win.html#lang=en" target="_blank" rel="noopener">Open gift preview</a><p class="official-site">turkorientalgifts.com</p></div>
     <p class="fine">Preview is a demonstration, not an invitation. The gift itself opens securely on the website.</p>
   </section>
  </div>

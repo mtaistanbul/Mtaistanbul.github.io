@@ -1,3 +1,4 @@
+import { GIFT_IMAGE_BASE64 } from "./gift-image.ts";
 const origins=new Set(["https://turkorientalgifts.com","https://www.turkorientalgifts.com"]);
 const uuid=(v:unknown)=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const emailOk=(v:unknown)=>typeof v==="string"&&v.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(v);
@@ -9,7 +10,7 @@ const validRules=(r:unknown)=>{
  return total===100;
 };
 const words={
- en:{subject:"Your surprise gift awaits — Shake & Win | Turk Oriental Gifts",title:"Shake & Win",lead:"We have a surprise gift for you! Open your personal gift box and reveal a discount for our regular-priced products.",cta:"Open my gift box",until:"Open your gift by",fine:"Free to play. One gift per invitation. One coupon per order; shipping and existing sale discounts are excluded. Use the email address that received this invitation.",uns:"Unsubscribe from offers"},
+ en:{subject:"Your surprise gift awaits — Shake & Win | Turk Oriental Gifts",title:"Shake & Win",lead:"We have a surprise gift for you! Open your personal gift box and reveal a discount for our regular-priced products.",cta:"Open My Gift Box",until:"Open your gift by",fine:"Free to play. One gift per invitation. One coupon per order; shipping and existing sale discounts are excluded. Use the email address that received this invitation.",uns:"Unsubscribe from offers"},
  tr:{subject:"Sürpriz hediyeniz sizi bekliyor — Salla & Kazan | Turk Oriental Gifts",title:"Salla & Kazan",lead:"Size sürpriz bir hediyemiz var! Kişisel hediye kutunuzu açın ve normal fiyatlı ürünlerimiz için indirim kazanın.",cta:"Hediye kutumu aç",until:"Kutunuzu şu tarihe kadar açın",fine:"Katılım ücretsizdir. Her davet için tek hediye. Sipariş başına tek kupon; kargo ve mevcut kampanya indirimleri hariçtir. Daveti aldığınız e-posta adresini kullanın.",uns:"Fırsat e-postalarından ayrıl"},
  ar:{subject:"هديتك المفاجئة في انتظارك — هز واكسب | Turk Oriental Gifts",title:"هز واكسب",lead:"عندنا هدية مفاجئة لك! افتح صندوق هديتك الشخصي واكتشف خصمك على منتجاتنا بالسعر العادي.",cta:"افتح صندوق هديتي",until:"افتح صندوقك قبل",fine:"المشاركة مجانية. هدية واحدة لكل دعوة وكوبون واحد لكل طلب. لا يشمل الشحن أو التخفيضات الحالية. استخدم البريد الذي وصلتك عليه الدعوة.",uns:"إلغاء الاشتراك في العروض"}
 };
@@ -55,9 +56,37 @@ Deno.serve(async(req:Request)=>{
    const until=new Date(inv.invite_expires_at).toLocaleDateString(locale,{timeZone:"Europe/Istanbul"});
    const requested={en:"You requested a personal gift box. Open the secure link to verify your email and reveal your discount. If you did not request this gift, ignore this email.",tr:"Kişisel hediye kutusu istediniz. E-posta adresinizi doğrulamak ve indiriminizi görmek için güvenli bağlantıyı açın. Bu isteği siz yapmadıysanız e-postayı dikkate almayın.",ar:"لقد طلبت صندوق هديتك الشخصي. افتح الرابط الآمن لتأكيد بريدك واكتشاف خصمك. إذا لم تطلب الهدية، تجاهل هذه الرسالة."};
    const lead=isPublic?requested[locale]:w.lead,unsubscribeHtml=subscribed?"<br><a href='"+unsubscribe+"' style='color:#173348'>"+esc(w.uns)+"</a>":"";
-   const html="<div"+(locale==="ar"?" dir='rtl'":"")+" style='margin:0;padding:24px 12px;background:#f7f1e6;color:#173348;font-family:Arial,sans-serif;line-height:1.6'><div style='max-width:520px;margin:auto;background:#fffcf5;border:1px solid #c9a66b;border-radius:14px;overflow:hidden;text-align:center'><div style='padding:16px;background:#173348;color:#f4d497;font-family:Georgia,serif;letter-spacing:1px'>TURK ORIENTAL GIFTS</div><div style='padding:28px 20px'><h1 style='font-family:Georgia,serif;font-size:32px;color:#173348;margin:0 0 12px'>"+esc(w.title)+"</h1><p style='font-size:16px'>"+esc(lead)+"</p><a href='"+link+"' style='display:block;text-decoration:none;color:#ad8135'><span style='font-size:72px;line-height:1.2;display:block' aria-hidden='true'>🎁</span></a><p style='margin:20px 0'><a href='"+link+"' style='display:inline-block;background:#173348;border:1px solid #c9a66b;padding:14px 24px;color:#fff4dc;text-decoration:none;font-weight:bold;border-radius:6px'>"+esc(w.cta)+"</a></p><p style='font-size:13px'>"+esc(w.until)+" "+esc(until)+"</p><p style='font-size:12px;color:#5c6267'>"+esc(w.fine)+"</p></div><div style='border-top:1px solid #ded3bb;padding:15px;font-size:12px;color:#5c6267'>MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye<br>info@turkorientalgifts.com"+unsubscribeHtml+"</div></div></div>";
-   const text=["Turk Oriental Gifts",w.title,lead,w.cta+": "+link,w.until+" "+until,w.fine,...(subscribed?[w.uns+": "+unsubscribe]:[]),"MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye"].join("\n\n");
-   const resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+k,"Content-Type":"application/json","Idempotency-Key":"shake-"+inv.token+"-"+inv.attempts},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[inv.email],reply_to:"info@turkorientalgifts.com",subject:w.subject,html,text,...(subscribed?{headers:{"List-Unsubscribe":"<"+unsubscribe+">"}}:{})})});
+   const trust={
+    en:{alt:"Red gift box with a gold ribbon",line:"This gift opens on our official website. No payment is needed to reveal your discount."},
+    tr:{alt:"Altın kurdeleli kırmızı hediye kutusu",line:"Hediyeniz resmi web sitemizde açılır. İndiriminizi görmek için ödeme yapmanız gerekmez."},
+    ar:{alt:"صندوق هدايا أحمر بشريط ذهبي",line:"يفتح صندوقك على موقعنا الرسمي. لا يلزم الدفع لاكتشاف خصمك."}
+   }[locale];
+   const direction=locale==="ar"?"rtl":"ltr";
+   const safeLink=esc(link);
+   const html=`<!doctype html><html lang="${locale}" dir="${direction}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+   <body style="margin:0;background:#f5eee2;font-family:Arial,sans-serif;color:#173348;">
+   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f5eee2;"><tr><td align="center" style="padding:22px 10px;">
+   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:540px;background:#fffdf8;border:1px solid #d2b579;">
+   <tr><td align="center" style="padding:18px 12px;background:#173348;color:#f5d79a;font:600 18px Georgia,serif;letter-spacing:1px;">TURK ORIENTAL GIFTS</td></tr>
+   <tr><td align="center" style="padding:24px 20px 10px;">
+   <h1 style="margin:0 0 8px;font:600 31px Georgia,serif;color:#173348;">${esc(w.title)}</h1>
+   <p style="margin:0;font:16px/1.6 Arial,sans-serif;color:#44535c;">${esc(lead)}</p></td></tr>
+   <tr><td align="center" style="padding:10px 20px 4px;">
+   <a href="${safeLink}" style="display:block;text-decoration:none;color:#173348;"><img src="cid:shake-win-gift" width="440" alt="${esc(trust.alt)}" style="display:block;width:100%;max-width:440px;height:auto;border:0;border-radius:8px;margin:auto;background:#f8ead4;color:#173348;" /></a>
+   </td></tr>
+   <tr><td align="center" style="padding:14px 20px 7px;">
+   <table role="presentation" cellspacing="0" cellpadding="0"><tr><td align="center" bgcolor="#173348" style="border-radius:7px;border:1px solid #c7a360;">
+   <a href="${safeLink}" style="display:inline-block;padding:15px 28px;color:#fff5db;text-decoration:none;font:700 16px Arial,sans-serif;border-radius:7px;">${esc(w.cta)}</a>
+   </td></tr></table></td></tr>
+   <tr><td align="center" style="padding:4px 22px 22px;">
+   <p style="margin:8px 0 2px;font:700 13px Arial,sans-serif;color:#173348;" dir="ltr">turkorientalgifts.com</p>
+   <p style="margin:4px 0 12px;font:13px/1.55 Arial,sans-serif;color:#53616b;">${esc(trust.line)}</p>
+   <p style="margin:8px 0;font:13px/1.45 Arial,sans-serif;color:#173348;">${esc(w.until)} ${esc(until)}</p>
+   <p style="margin:10px 0 0;font:12px/1.55 Arial,sans-serif;color:#5c6267;">${esc(w.fine)}</p></td></tr>
+   <tr><td align="center" style="background:#f7f1e6;border-top:1px solid #dfd2bd;padding:15px 18px;font:12px/1.65 Arial,sans-serif;color:#53616b;">MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye<br><span dir="ltr">info@turkorientalgifts.com</span>${unsubscribeHtml}</td></tr>
+   </table></td></tr></table></body></html>`;
+   const text=["Turk Oriental Gifts",w.title,lead,trust.line,"turkorientalgifts.com",w.cta+": "+link,w.until+" "+until,w.fine,...(subscribed?[w.uns+": "+unsubscribe]:[]),"MTA İstanbul İç ve Dış Ticaret Limited Şirketi · İstanbul, Türkiye"].join("\n\n");
+   const resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+k,"Content-Type":"application/json","Idempotency-Key":"shake-"+inv.token+"-"+inv.attempts},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[inv.email],reply_to:"info@turkorientalgifts.com",subject:w.subject,html,text,attachments:[{filename:"shake-win-gift.jpg",content:GIFT_IMAGE_BASE64,content_type:"image/jpeg",content_id:"shake-win-gift"}],...(subscribed?{headers:{"List-Unsubscribe":"<"+unsubscribe+">"}}:{})})});
    if(resp.ok){state="sent";const data=await resp.json().catch(()=>({}));if(typeof data.id==="string")provider=data.id;}else{state=resp.status>=400&&resp.status<500?"failed":"uncertain";console.error("Shake invitation sending failed",resp.status);}
   }catch{console.error("Shake invitation delivery uncertain")}
   try{await setState(inv.token,inv.attempts,state,provider)}catch{console.error("Could not record invitation delivery status");return "uncertain";}
