@@ -2,6 +2,20 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f3eb;color:#173348;font:15px/1.45 Arial,sans-serif}header{background:#173348;color:#f7e4c1;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}header a{color:#f7e4c1;text-decoration:none}header nav{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}main{max-width:1080px;margin:24px auto;padding:0 16px 36px}h1{font:32px Georgia,serif;margin:0 0 8px}h2{font:24px Georgia,serif;margin:0 0 14px}p{margin:8px 0;color:#53616b}a{color:#173348}button,input,select{font:inherit;min-height:42px;border-radius:6px}button,.btn{background:#173348;color:#fff3da;border:1px solid #173348;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block;border-radius:6px;font-weight:600}button.secondary,.btn.secondary{background:#fffdf7;color:#173348;border:1px solid #c6a86b}button:disabled{opacity:.45;cursor:not-allowed}input,select{background:white;border:1px solid #c5bda9;padding:9px 10px;width:100%;min-width:0;color:#173348}input:focus,select:focus{outline:2px solid #bd9d61;outline-offset:1px}input[type=checkbox]{width:19px;min-height:19px;accent-color:#173348;flex:none}.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px;flex-wrap:wrap}.card{background:#fffcf6;padding:18px;border:1px solid #dfd4be;border-radius:10px;margin-bottom:15px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toolbar select{max-width:360px;flex:1}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}.fields label,.field-label{display:block;font-weight:600;font-size:13px}.fields label span{display:block;margin:0 0 5px}.switch{display:flex;gap:10px;align-items:flex-start;margin:12px 0}.switch label{font-weight:600}.switch p{font-size:12px;margin:3px 0}.odds{border:1px solid #deceb0;border-radius:8px;overflow:hidden}.odds-head,.rule{display:grid;grid-template-columns:minmax(80px,1fr) minmax(80px,1fr) 46px;gap:10px;padding:9px;align-items:center}.odds-head{background:#f2e8d3;font-size:13px;font-weight:700}.rule:not(:last-child){border-bottom:1px solid #eee4d3}.rule button{background:transparent;color:#8b4141;border:0;font-size:22px;min-height:40px;padding:0}.total{display:flex;justify-content:space-between;align-items:center;margin:9px 0 5px;font-size:14px}.total strong{font-variant-numeric:tabular-nums}.fine{font-size:12px}.numbers{display:grid;grid-template-columns:repeat(4,minmax(110px,1fr));gap:9px;margin:12px 0}.stat{background:#fff;border:1px solid #e2d7c2;border-radius:8px;padding:11px;font-size:12px;color:#5c6870}.stat b{display:block;font-size:24px;color:#173348;margin:3px 0 0}.tag{padding:5px 9px;border:1px solid #d2c5aa;border-radius:20px;background:#f7f0e2;font-size:12px;font-weight:700;display:inline-block}.tag.active{background:#e8f4e9;border-color:#a9d0b7;color:#23643f}.status{font-size:14px;min-height:22px;margin:8px 0;overflow-wrap:anywhere}.status.error{color:#a12626}.status.ok{color:#216445}.row-flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:14px}.notice{background:#f5ebd6;border:1px solid #dfc99d;border-radius:7px;padding:10px 12px;font-size:12px;color:#69512a;margin-top:10px}.preview{padding:18px 13px;border:1px solid #d5bd8b;border-radius:9px;text-align:center;background:#fff9ed}.preview-icon{font-size:54px;line-height:1.2}.preview h3{font:25px Georgia,serif;margin:4px 0}.preview p{font-size:13px}.send-actions{display:grid;gap:8px;margin:13px 0}.send-actions button{width:100%}.progress{height:8px;width:100%;accent-color:#173348}hr{border:0;border-top:1px solid #e7dbc1;margin:16px 0}[hidden]{display:none!important}@media(max-width:770px){.grid{grid-template-columns:1fr}.numbers{grid-template-columns:repeat(2,minmax(90px,1fr))}}@media(max-width:430px){.fields{grid-template-columns:1fr}.card{padding:14px}.top h1{font-size:28px}.toolbar select{max-width:none;width:100%;flex:auto}}
 .mail-language{margin:14px 0 8px;padding:12px;border:1px solid #d9c8a3;border-radius:8px;background:#fffaf0}.mail-language label{margin-bottom:6px}.mail-language select{font-weight:600}.mail-language .fine{margin:6px 0 0}
+
+.grid{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
+.card{min-width:0}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+.send-panel h3{font:600 17px Arial,sans-serif;margin:0 0 10px;color:#173348}
+.send-panel{border:1px solid #e0d5bd;border-radius:9px;background:#fff;padding:14px;margin-top:14px}
+.send-panel.single{border-color:#c7a360;background:#fffaf0}
+.recipient-field{margin:10px 0}.recipient-field label{display:block;margin-bottom:5px;font-size:13px;font-weight:600}
+#recipientList{min-height:124px;padding:7px;font-size:13px}
+#recipientList option{padding:7px 4px}
+.email-row{display:flex;align-items:stretch;gap:7px}.email-row input{flex:1;min-width:0}.email-row button{flex:none}
+#sendOne{width:100%;margin-top:8px;background:#173348}.recipient-summary{min-height:21px;font-size:13px;overflow-wrap:anywhere}.mail-language{margin-top:12px}
+.status.ok{color:#216445}.status.error{color:#a12626}
+@media(max-width:770px){.grid{display:flex;flex-direction:column}.grid>section{width:100%}.grid>section.send-card{order:-1}.numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.send-panel{padding:11px}.email-row button{padding-inline:10px}}
 </style><script defer src="/admin-navigation.js?v=dec25-1"></script></head><body><header><strong>Turk Oriental Gifts · Store Control</strong></header><main>
 <div class="top"><div><h1>Shake &amp; Win · هز واكسب</h1><p>Control surprise gift discounts and send personal gift box invitations.</p></div><a class="btn secondary" id="topGiftPreview" href="/shake-win.html#lang=en" target="_blank" rel="noopener">Preview gift box</a></div>
 <section id="signedOut" class="card"><h2>Administrator access</h2><p>Sign in to the existing <a href="/discounts-admin.html">store control panel</a> and return here to manage campaigns. The public preview does not create a coupon.</p></section>
@@ -19,15 +33,30 @@
     <p class="fine">Discounts 1–50%. Chances must total exactly 100%; use equal chances if preferred. Each invited customer receives one server-generated result. Changes apply only to invitations issued after saving.</p>
     <div class="notice">One coupon per order. Discount is calculated on regular-priced items only, not shipping or existing sale prices.</div><button id="save" style="margin-top:14px" type="submit">Save campaign</button>
    </form></section>
-  <section class="card"><div class="row-flex" style="justify-content:space-between"><h2 style="margin:0">Send invitations</h2><span id="stateBadge" class="tag">Draft</span></div>
+  <section class="card send-card"><div class="row-flex" style="justify-content:space-between"><h2 style="margin:0">Send invitations</h2><span id="stateBadge" class="tag">Draft</span></div>
+    <div class="mail-language"><label class="field-label" for="mailLanguage">Email &amp; gift language · لغة الرسالة</label><select id="mailLanguage"><option value="auto">Automatic — subscriber’s language</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ar">العربية</option></select><p class="fine" id="languageHelp">Automatic uses each subscriber’s language. A selected language overrides it for this manual send only.</p></div><section class="send-panel single" aria-labelledby="singleHeading">
+      <h3 id="singleHeading">Send one gift box · إرسال صندوق لعميل</h3>
+      <div class="recipient-field"><label for="recipientSearch">Search email list</label><input id="recipientSearch" type="search" placeholder="Search customer emails" autocomplete="off"></div>
+      <div class="recipient-field"><label for="recipientList">Registered emails</label><select id="recipientList" size="5" aria-describedby="listStatus"><option value="" disabled>Loading email list…</option></select><p class="fine" id="listStatus" role="status" aria-live="polite"></p></div>
+      <div class="recipient-field"><label for="recipientEmail">Recipient email · select above or enter a new email</label><div class="email-row"><input id="recipientEmail" type="email" inputmode="email" autocomplete="off" maxlength="254" placeholder="customer@example.com"><button class="secondary" id="copyEmail" type="button" disabled>Copy email</button></div></div>
+      <p class="recipient-summary" id="recipientInfo"></p>
+      <div class="switch" id="requestBox" hidden><input id="customerRequested" type="checkbox"><div><label for="customerRequested">The recipient requested this personal gift.</label><p>This is a one-time requested gift, not a newsletter subscription.</p></div></div>
+      <button id="sendOne" type="button" disabled>Send Gift Box</button>
+      <p class="status" id="oneStatus" role="status" aria-live="polite"></p>
+      <p class="fine">One invitation per email per campaign. Only an active, saved campaign can send.</p>
+    </section>
+    <section class="send-panel" aria-labelledby="bulkHeading"><h3 id="bulkHeading">Bulk invitations · إرسال جماعي</h3>
     <div class="numbers">
       <div class="stat">Confirmed subscribers<b id="eligible">0</b></div><div class="stat">Not invited<b id="remaining">0</b></div>
       <div class="stat">Email accepted<b id="sent">0</b></div><div class="stat">Gifts opened<b id="won">0</b></div>
       <div class="stat">Codes reserved/used<b id="used">0</b></div><div class="stat">Failed sends<b id="failed">0</b></div>
       <div class="stat">Pending/unknown<b id="uncertain">0</b></div><div class="stat">Retryable failures<b id="retryable">0</b></div>
     </div>
-    <p class="fine">Only confirmed, opted-in subscribers receive promotional emails. Each subscriber can receive one invitation per campaign.</p>
-    <div class="mail-language"><label class="field-label" for="mailLanguage">Email &amp; gift language · لغة الرسالة</label><select id="mailLanguage"><option value="auto">Automatic — subscriber’s language</option><option value="en">English</option><option value="tr">Türkçe</option><option value="ar">العربية</option></select><p class="fine" id="languageHelp">Automatic uses each subscriber’s language. A selected language overrides it for this manual send only.</p></div><div class="send-actions"><button id="send" disabled type="button">Send to remaining subscribers</button><button id="retry" class="secondary" disabled type="button">Retry failed emails (up to 20)</button></div><progress id="progress" class="progress" hidden value="0" max="100"></progress><p id="sendStatus" class="status" role="status" aria-live="polite"></p>
+
+    <p class="fine">Only confirmed, opted-in subscribers receive bulk promotional emails.</p>
+<div class="send-actions"><button id="send" disabled type="button">Send to remaining subscribers</button><button id="retry" class="secondary" disabled type="button">Retry failed emails (up to 20)</button></div><progress id="progress" class="progress" hidden value="0" max="100"></progress><p id="sendStatus" class="status" role="status" aria-live="polite"></p>
+
+    </section>
     <hr><div id="giftPreview" class="preview"><div class="preview-icon" aria-hidden="true">🎁</div><h3 id="previewHeading">Your surprise gift awaits</h3><p id="previewLead">Open your personal gift box and reveal a discount on our regular-priced products.</p><a class="btn" id="previewLink" href="/shake-win.html#lang=en" target="_blank" rel="noopener">Open gift preview</a></div>
     <p class="fine">Preview is a demonstration, not an invitation. The gift itself opens securely on the website.</p>
   </section>
@@ -36,7 +65,7 @@
 </main><script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.89.0";
 const base="https://ymwxaeyhbszurvducnnr.supabase.co",publicKey="sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa",db=createClient(base,publicKey,{auth:{persistSession:true,autoRefreshToken:true}}),q=id=>document.getElementById(id),stats=["eligible","remaining","sent","won","used","failed","uncertain","retryable"];
-let campaigns=[],selected=null,working=false,dirty=false,authenticated=false;
+let campaigns=[],selected=null,working=false,dirty=false,authenticated=false,recipients=[],recipientEpoch=0,loadingRecipients=false;
 const languageNames={auto:"Automatic (subscriber’s language)",en:"English",tr:"Türkçe",ar:"العربية"};
 const previews={
  en:{title:"Your surprise gift awaits",lead:"Open your personal gift box and reveal a discount on our regular-priced products.",cta:"Open gift preview"},
@@ -52,6 +81,82 @@ async function api(action,payload={}){
  const resp=await fetch(base+"/functions/v1/shake-win",{method:"POST",headers:{"Content-Type":"application/json","apikey":publicKey,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({action,...payload})});
  const data=await resp.json().catch(()=>({}));if(!resp.ok||!data.ok)throw Error(data.error||"Request failed");return data;
 }
+
+const currentEmail=()=>q("recipientEmail").value.trim().toLowerCase();
+const validEmail=email=>email.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email);
+const optedIn=r=>!!r&&r.status==="confirmed"&&r.newsletter_requested===true&&!!r.confirmed_at;
+const recipientLabel=r=>optedIn(r)?"Confirmed":!r.newsletter_requested?"Gift only":r.status==="pending"?"Awaiting confirmation":r.status==="unsubscribed"?"Unsubscribed":"Not confirmed";
+function selectedRecipient(){const email=currentEmail();return recipients.find(r=>r.email===email);}
+function singleStatus(message,kind=""){q("oneStatus").textContent=message;q("oneStatus").className="status "+kind;}
+function singleControls(){
+ const email=currentEmail(),record=selectedRecipient(),valid=validEmail(email),confirmed=optedIn(record),consent=q("customerRequested").checked;
+ const active=selected?.id&&!dirty&&selected.status==="active"&&authenticated&&!working;
+ q("recipientSearch").disabled=!authenticated||working;
+ q("recipientList").disabled=!authenticated||working||loadingRecipients;
+ q("recipientEmail").disabled=!authenticated||working;
+ q("copyEmail").disabled=!authenticated||!valid||working;
+ q("requestBox").hidden=!valid||confirmed;
+ q("customerRequested").disabled=working;
+ q("recipientInfo").textContent=!email?"Choose an address or enter a new one.":!valid?"Enter a valid email address.":confirmed?"Confirmed marketing subscriber · "+(languageNames[record.locale]||"English"):record?recipientLabel(record)+" · send a requested gift only.":loadingRecipients?"Checking subscriber list…":"New or unlisted email · send a requested gift only.";
+ q("sendOne").disabled=!(active&&valid&&(confirmed||consent)&&!loadingRecipients);
+}
+function renderRecipients(){
+ const filter=q("recipientSearch").value.trim().toLowerCase(),list=q("recipientList"),email=currentEmail(),visible=recipients.filter(r=>r.email.includes(filter)),frag=document.createDocumentFragment();
+ if(!visible.length){const opt=document.createElement("option");opt.value="";opt.disabled=true;opt.textContent=loadingRecipients?"Loading email list…":filter?"No matching emails":"No registered emails";frag.append(opt);}
+ for(const row of visible){const opt=document.createElement("option");opt.value=row.email;opt.textContent=row.email+" · "+recipientLabel(row);frag.append(opt);}
+ list.replaceChildren(frag);list.value=email;
+ q("listStatus").textContent=loadingRecipients?"Loading registered emails…":visible.length+" of "+recipients.length+" registered emails";
+ singleControls();
+}
+async function loadRecipients(){
+ const stamp=++recipientEpoch;loadingRecipients=true;renderRecipients();
+ try{
+   let all=[],last="";
+   while(true){
+    let request=db.from("email_subscribers").select("email,status,locale,newsletter_requested,confirmed_at").order("email").limit(500);
+    if(last)request=request.gt("email",last);
+    const {data,error}=await request;if(error)throw error;
+    if(stamp!==recipientEpoch||!authenticated)return;
+    const rows=data||[];all.push(...rows);if(rows.length<500)break;last=rows[rows.length-1].email;
+   }
+   if(stamp!==recipientEpoch||!authenticated)return;
+   recipients=all;loadingRecipients=false;renderRecipients();
+ }catch{
+   if(stamp!==recipientEpoch||!authenticated)return;
+   recipients=[];loadingRecipients=false;renderRecipients();q("listStatus").textContent="Could not load registered emails. Use Refresh to retry.";
+ }
+}
+function chooseEmail(value){q("recipientEmail").value=value;q("customerRequested").checked=false;singleStatus("");q("recipientList").value=currentEmail();singleControls();}
+q("recipientSearch").addEventListener("input",renderRecipients);
+q("recipientList").onchange=()=>{if(q("recipientList").value)chooseEmail(q("recipientList").value)};
+q("recipientEmail").addEventListener("input",()=>{q("customerRequested").checked=false;singleStatus("");q("recipientList").value=currentEmail();singleControls()});
+q("customerRequested").onchange=singleControls;
+q("copyEmail").onclick=async()=>{
+ const email=currentEmail();if(!validEmail(email))return;
+ try{await navigator.clipboard.writeText(email);singleStatus("Email copied.","ok")}
+ catch{q("recipientEmail").focus();q("recipientEmail").select();singleStatus("Email selected. Use your device’s Copy command.")}
+};
+q("sendOne").onclick=async()=>{
+ if(q("sendOne").disabled)return;
+ const email=currentEmail(),id=selected.id,locale=q("mailLanguage").value,requested=q("customerRequested").checked;
+ if(!confirm("Send ONE personal gift box to "+email+" for ‘"+selected.name+"’ in "+languageNames[locale]+"? This sends a real email."))return;
+ working=true;controls();singleStatus("Sending gift box…");
+ try{
+   const data=await api("admin_send_one",{id,email,locale,customer_requested:requested});
+   let message,kind;
+   if(data.sent===1){message="Gift box accepted by email service for "+email+". Inbox delivery is not guaranteed.";kind="ok";}
+   else if(data.reason==="already_invited"){message="This email already has an invitation for this campaign"+(data.send_status?" ("+data.send_status+")":"")+". No duplicate was sent.";kind="";}
+   else if(data.reason==="request_required"){message="This address is not a confirmed subscriber. Only send if the recipient requested the gift.";kind="error";}
+   else if(data.reason==="inactive"){message="Campaign is no longer active. Refresh before trying again.";kind="error";}
+   else if(data.failed){message="Email service did not accept the invitation. No second gift was created.";kind="error";}
+   else if(data.uncertain){message="Delivery status is unknown. Refresh before retrying; no duplicate will be sent.";kind="error";}
+   else{message="No email sent. Check campaign and recipient status.";kind="error";}
+   singleStatus(message,kind);
+   try{const dashboard=await api("admin_dashboard");setCampaigns(dashboard.campaigns,id);await loadRecipients()}catch{status("Refresh to update campaign totals.","error")}
+ }catch(e){singleStatus("Stopped: "+e.message+". Refresh before trying again.","error")}
+ finally{working=false;q("customerRequested").checked=false;controls()}
+};
+
 function ruleRow(pct,weight){
  const row=document.createElement("div");row.className="rule";
  const p=document.createElement("input"),w=document.createElement("input"),remove=document.createElement("button");
@@ -68,7 +173,7 @@ function valid(){
 }
 function controls(){
  const saved=selected?.id&&!dirty&&selected.status==="active"&&authenticated&&!working;
- q("send").disabled=!(saved&&selected.remaining>0);q("retry").disabled=!(saved&&selected.retryable>0);q("save").disabled=!authenticated||working||!valid();q("new").disabled=working;q("refresh").disabled=working;q("campaigns").disabled=working;q("mailLanguage").disabled=working;q("add").disabled=working||q("rules").children.length>=8;
+ q("send").disabled=!(saved&&selected.remaining>0);q("retry").disabled=!(saved&&selected.retryable>0);q("save").disabled=!authenticated||working||!valid();q("new").disabled=working;q("refresh").disabled=working;q("campaigns").disabled=working;q("mailLanguage").disabled=working;q("add").disabled=working||q("rules").children.length>=8;singleControls();
 }
 function markDirty(){dirty=true;controls()}
 function choose(c){
@@ -86,10 +191,10 @@ function setCampaigns(rows,id){
  for(const c of campaigns){const o=document.createElement("option");o.value=c.id;o.textContent=c.name+" · "+c.status;q("campaigns").append(o)}
  choose(campaigns.find(c=>c.id===id)||(id===null?draft():campaigns.find(c=>c.status==="active")||campaigns[0]||draft()));
 }
-async function refresh(){if(working)return;working=true;status("Loading campaign settings…");controls();try{const data=await api("admin_dashboard");setCampaigns(data.campaigns,selected?.id);status("Campaign settings loaded.","ok")}catch(e){status(e.message,"error")}finally{working=false;controls()}}
+async function refresh(){if(working)return;working=true;status("Loading campaign settings…");controls();try{const data=await api("admin_dashboard");setCampaigns(data.campaigns,selected?.id);status("Campaign settings loaded.","ok");await loadRecipients()}catch(e){status(e.message,"error")}finally{working=false;controls()}}
 q("form").addEventListener("input",markDirty);q("form").addEventListener("change",markDirty);
 q("add").onclick=()=>{if(q("rules").children.length<8){ruleRow("", "");markDirty()}};
-q("campaigns").onchange=()=>{if(dirty&&!confirm("Discard unsaved campaign changes?")){q("campaigns").value=selected?.id||"";return}choose(campaigns.find(c=>c.id===q("campaigns").value)||draft());q("sendStatus").textContent=""};
+q("campaigns").onchange=()=>{if(dirty&&!confirm("Discard unsaved campaign changes?")){q("campaigns").value=selected?.id||"";return}choose(campaigns.find(c=>c.id===q("campaigns").value)||draft());q("sendStatus").textContent="";singleStatus("")};
 q("new").onclick=()=>{if(dirty&&!confirm("Discard unsaved campaign changes?"))return;choose(draft());status("New campaign: not saved or active.");q("sendStatus").textContent=""};
 q("refresh").onclick=()=>{if(!dirty||confirm("Discard unsaved campaign changes and reload?"))refresh()};
 q("form").onsubmit=async e=>{
@@ -112,6 +217,6 @@ async function dispatch(retry){
  finally{working=false;controls()}
 }
 q("send").onclick=()=>dispatch(false);q("retry").onclick=()=>dispatch(true);
-function auth(session){const allowed=session?.user?.email?.toLowerCase()==="info@turkorientalgifts.com";if(allowed===authenticated&&allowed)return;authenticated=allowed;q("signedOut").hidden=allowed;q("dashboard").hidden=!allowed;if(allowed){refresh()}else{campaigns=[];selected=null;status(session?"Administrator access denied.":"");}}
+function auth(session){const allowed=session?.user?.email?.toLowerCase()==="info@turkorientalgifts.com";if(allowed===authenticated&&allowed)return;authenticated=allowed;q("signedOut").hidden=allowed;q("dashboard").hidden=!allowed;if(allowed){refresh()}else{campaigns=[];selected=null;recipientEpoch++;recipients=[];loadingRecipients=false;q("recipientSearch").value="";chooseEmail("");renderRecipients();status(session?"Administrator access denied.":"");}}
 db.auth.onAuthStateChange((_event,session)=>setTimeout(()=>auth(session),0));const {data:{session}}=await db.auth.getSession();auth(session);
 </script></body></html>
