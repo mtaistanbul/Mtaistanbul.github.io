@@ -36,18 +36,19 @@ Deno.serve(async(req:Request)=>{
    const check=await fetch(base+"/rest/v1/rpc/is_store_admin",{method:"POST",headers:{apikey:key!,Authorization:auth,"Content-Type":"application/json"},body:"{}"});
    return check.ok&&await check.json()===true;
  }
- async function setState(token:string,state:string,provider?:string){
-  const q=new URLSearchParams({token:"eq."+token,send_status:"eq.sending"});
+ async function setState(token:string,attempts:number,state:string,provider?:string){
+  const q=new URLSearchParams({token:"eq."+token,attempts:"eq."+attempts,send_status:"eq.sending"});
   const update={send_status:state,...(state==="sent"?{sent_at:new Date().toISOString(),provider_id:provider??null}:{})};
-  await db("shake_invites?"+q,"PATCH",update);
+  const changed=await db("shake_invites?"+q,"PATCH",update);
+  if(!Array.isArray(changed)||changed.length!==1)throw new Error("Invitation attempt is no longer current");
  }
  async function deliver(inv:any){
   let state="uncertain",provider:string|undefined;
   try{
    const q=new URLSearchParams({email:"eq."+inv.email,select:"status,newsletter_requested,confirmed_at"});
    const subscribers=await db("email_subscribers?"+q,"GET"),s=subscribers?.[0],isPublic=inv.request_type==="public",subscribed=!!s&&s.status==="confirmed"&&s.newsletter_requested&&!!s.confirmed_at;
-   if(!s||(!isPublic&&!subscribed)){state="skipped";await setState(inv.token,state);return state;}
-   const k=Deno.env.get("RESEND_API_KEY");if(!k){state="failed";await setState(inv.token,state);return state;}
+   if(!s||(!isPublic&&!subscribed)){state="skipped";await setState(inv.token,inv.attempts,state);return state;}
+   const k=Deno.env.get("RESEND_API_KEY");if(!k){state="failed";await setState(inv.token,inv.attempts,state);return state;}
    const locale=Object.hasOwn(words,inv.locale)?inv.locale as keyof typeof words:"en",w=words[locale];
    const link="https://turkorientalgifts.com/shake-win.html#gift="+inv.token+"&lang="+locale;
    const unsubscribe="https://turkorientalgifts.com/newsletter-preferences.html#unsubscribe="+inv.unsubscribe_token+"&lang="+locale;
@@ -59,7 +60,7 @@ Deno.serve(async(req:Request)=>{
    const resp=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":"Bearer "+k,"Content-Type":"application/json","Idempotency-Key":"shake-"+inv.token+"-"+inv.attempts},body:JSON.stringify({from:"Turk Oriental Gifts <no-reply@turkorientalgifts.com>",to:[inv.email],reply_to:"info@turkorientalgifts.com",subject:w.subject,html,text,...(subscribed?{headers:{"List-Unsubscribe":"<"+unsubscribe+">"}}:{})})});
    if(resp.ok){state="sent";const data=await resp.json().catch(()=>({}));if(typeof data.id==="string")provider=data.id;}else{state=resp.status>=400&&resp.status<500?"failed":"uncertain";console.error("Shake invitation sending failed",resp.status);}
   }catch{console.error("Shake invitation delivery uncertain")}
-  try{await setState(inv.token,state,provider)}catch{console.error("Could not record invitation delivery status");return "uncertain";}
+  try{await setState(inv.token,inv.attempts,state,provider)}catch{console.error("Could not record invitation delivery status");return "uncertain";}
   return state;
  }
  async function sendBatch(rows:any[]){
@@ -106,10 +107,10 @@ Deno.serve(async(req:Request)=>{
     const email=typeof b.email==="string"?b.email.trim().toLowerCase():"",locale=b.locale??"auto";
     if(!uuid(b.id)||!emailOk(email)||!["auto","en","tr","ar"].includes(locale)||typeof b.customer_requested!=="boolean")return json({error:"Invalid recipient, campaign or language"},400);
     const data=await db("rpc/shake_admin_reserve_one","POST",{p_campaign:b.id,p_email:email,p_locale:locale,p_customer_requested:b.customer_requested});
-    if(!data||!["reserved","already_invited","request_required","inactive","invalid"].includes(data.reason))return json({error:"Could not reserve invitation"},500);
+    if(!data||!["reserved","already_invited","busy","expired","request_required","inactive","invalid"].includes(data.reason))return json({error:"Could not reserve invitation"},500);
     if(data.reason!=="reserved")return json({ok:true,reason:data.reason,send_status:data.send_status??null,reserved:0});
     if(data.rows?.length!==1||data.rows[0].email!==email)return json({error:"Could not verify recipient"},500);
-    return json({ok:true,reason:"reserved",...await sendBatch(data.rows)});
+    return json({ok:true,reason:"reserved",resent:data.resent===true,...await sendBatch(data.rows)});
   }
   if(b.action==="admin_send"){
     const locale=b.locale===undefined?"auto":b.locale;
