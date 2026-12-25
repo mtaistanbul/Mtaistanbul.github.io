@@ -1,0 +1,39 @@
+-- Manual one-recipient reservation. Only the server-side service role may call this.
+-- Existing newsletter consent is never changed. For other addresses the administrator
+-- must attest that this recipient requested a gift; this is a gift-only invitation.
+create function public.shake_admin_reserve_one(p_campaign uuid,p_email text,p_locale text,p_customer_requested boolean)
+returns jsonb language plpgsql security invoker set search_path=public as $$
+declare c public.shake_campaigns%rowtype; s public.email_subscribers%rowtype; i public.shake_invites%rowtype; subscribed boolean; chosen_locale text;
+begin
+ if p_email is null or p_email<>lower(btrim(p_email)) or length(p_email) not between 5 and 254 or p_email !~ '^[^[:space:]@<>]+@[^[:space:]@<>]+\.[^[:space:]@<>]+$'
+ or p_locale is null or p_locale not in ('auto','en','tr','ar') then
+   return jsonb_build_object('reason','invalid','rows','[]'::jsonb);
+ end if;
+ -- Serialize with public gift requests using their existing lock order.
+ perform pg_advisory_xact_lock(73192453);
+ select * into c from public.shake_campaigns where id=p_campaign and status='active' for update;
+ if not found then return jsonb_build_object('reason','inactive','rows','[]'::jsonb); end if;
+ select * into i from public.shake_invites where campaign_id=c.id and email=p_email;
+ if found then return jsonb_build_object('reason','already_invited','send_status',i.send_status,'rows','[]'::jsonb); end if;
+ select * into s from public.email_subscribers where email=p_email;
+ subscribed:=coalesce(s.status='confirmed' and s.newsletter_requested and s.confirmed_at is not null,false);
+ if not subscribed and p_customer_requested is distinct from true then
+   return jsonb_build_object('reason','request_required','rows','[]'::jsonb);
+ end if;
+ chosen_locale:=case when p_locale in ('en','tr','ar') then p_locale when s.locale in ('en','tr','ar') then s.locale else 'en' end;
+ if s.email is null then
+   insert into public.email_subscribers(email,status,locale,source,consent_version,newsletter_requested,pending_marketing,pending_reward,reward_opt_in)
+   values(p_email,'unsubscribed',chosen_locale,'home','shake-request-v1',false,false,false,false)
+   on conflict(email) do nothing;
+   select * into strict s from public.email_subscribers where email=p_email;
+ end if;
+ insert into public.shake_invites(campaign_id,email,locale,rules,coupon_days,invite_expires_at,request_type)
+ values(c.id,p_email,chosen_locale,c.rules,c.coupon_days,now()+make_interval(days=>c.invite_days),case when subscribed then 'subscriber' else 'public' end)
+ on conflict(campaign_id,email) do nothing returning * into i;
+ if i.token is null then return jsonb_build_object('reason','already_invited','rows','[]'::jsonb); end if;
+ return jsonb_build_object('reason','reserved','rows',jsonb_build_array(jsonb_build_object(
+  'token',i.token,'campaign_id',i.campaign_id,'email',i.email,'locale',i.locale,
+  'unsubscribe_token',s.unsubscribe_token,'invite_expires_at',i.invite_expires_at,'attempts',i.attempts,'request_type',i.request_type)));
+end $$;
+revoke all on function public.shake_admin_reserve_one(uuid,text,text,boolean) from public,anon,authenticated;
+grant execute on function public.shake_admin_reserve_one(uuid,text,text,boolean) to service_role;
