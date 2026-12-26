@@ -17,6 +17,8 @@ Object.assign(words.tr,{"Smart Finds":"Akıllı Fırsatlar","Smart Finds – Com
 Object.assign(words.ar,{"Smart Finds":"اكتشافات ذكية","Smart Finds – Coming Soon":"اكتشافات ذكية – قريبًا"});
 Object.assign(words.tr,{"Wooden Boxes":"Ahşap Kutular","Wooden Boxes – Coming Soon":"Ahşap Kutular – Çok Yakında"});
 Object.assign(words.ar,{"Wooden Boxes":"الصناديق الخشبية","Wooden Boxes – Coming Soon":"الصناديق الخشبية – قريبًا"});
+Object.assign(words.tr,{"Handmade Rugs":"El Yapımı Halılar","Handmade Rugs – Coming Soon":"El Yapımı Halılar – Çok Yakında"});
+Object.assign(words.ar,{"Handmade Rugs":"سجاد مصنوع يدويًا","Handmade Rugs – Coming Soon":"سجاد مصنوع يدويًا – قريبًا"});
 
 const langs=["en","tr","ar"], names={en:"EN",tr:"TR",ar:"AR"};
 if(localStorage.getItem("tog-language-default-v2")!=="1"){localStorage.setItem("tog-language","tr");localStorage.setItem("tog-language-default-v2","1")}let lang=localStorage.getItem("tog-language");
