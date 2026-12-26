@@ -41,7 +41,7 @@ def git_files():
     out = subprocess.check_output(["git", "ls-files", "-z"])
     return [Path(p.decode()) for p in out.split(b"\0") if p]
 
-files = [p for p in git_files() if p.suffix.lower() in IMAGE_EXTS]
+# The email JPEG is intentionally retained in its original format for mail clients.\nEMAIL_ASSETS = {"images/general/shake-win-email-gift.jpg"}\nfiles = [p for p in git_files() if p.suffix.lower() in IMAGE_EXTS and p.as_posix() not in EMAIL_ASSETS]
 mapping = {}
 for src in files:
     dest = Path("images") / category(src) / (src.stem + ".webp")
