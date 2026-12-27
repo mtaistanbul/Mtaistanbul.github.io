@@ -15,6 +15,7 @@ header{background:var(--paper);border-bottom:1px solid var(--line);padding:17px 
 .preview-label{font-size:11px;letter-spacing:2px;color:#8a6b36;text-align:center;margin:28px 0 12px}
 .preview-languages{display:flex;justify-content:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}.preview-languages button{background:#eee6d9;color:#594b39;padding:8px 14px}.preview-languages button.active{background:var(--ink);color:#fff}
 .sale-strip{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,auto) minmax(0,1fr);align-items:center;justify-items:center;gap:clamp(12px,3vw,30px);min-height:112px;padding:20px 18px;background:linear-gradient(105deg,#043f30,#075f43 48%,#043f30);border:1px solid #f0cf83;box-shadow:0 8px 28px #6f153b35,inset 0 0 22px #ffe1a522;color:#fff7e8;text-align:center}
+.sale-countdown{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;width:min(100%,340px);justify-self:center;direction:ltr;color:#ffe4a5;z-index:1;margin:1px 0 3px}.sale-countdown[hidden]{display:none!important}.sale-countdown [data-sale-unit]{min-width:0;padding:8px 2px 7px;border:1px solid #eac27885;border-radius:8px;background:#001b1666;text-align:center}.sale-countdown strong{display:block;font:700 clamp(23px,4vw,31px)/1.05 Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:1px;color:#ffe9b5}.sale-countdown small{display:block;margin-top:5px;font:700 clamp(9px,2vw,10px)/1.2 Arial,sans-serif;letter-spacing:.2px;color:#fff6e5;white-space:nowrap}@media(max-width:350px){.sale-countdown{gap:4px}.sale-countdown small{letter-spacing:0;font-size:8px}}
 .sale-strip:before{content:"";position:absolute;inset:7px;border:1px solid #d3b16e66;pointer-events:none}
 .sale-title{font:700 clamp(26px,5vw,43px) Georgia,serif;letter-spacing:2px;color:#ffe4a5;text-shadow:0 0 5px #ffdb86,0 0 13px #f4c46b,0 0 27px #e6a947;animation:titleAlternate var(--flash-speed,1.2s) steps(1,end) infinite}
 .sale-sub{font:700 13px Arial;letter-spacing:2px;color:#fff5df;text-align:center;width:100%;justify-self:center}.sale-percent{font:700 clamp(27px,5vw,40px) Georgia,serif;color:#ff1010;text-shadow:0 0 5px #ff5555,0 0 14px #ff2020,0 0 28px #ff1010,0 0 44px #ff0000;animation:percentAlternate var(--flash-speed,1.2s) steps(1,end) infinite}@keyframes titleAlternate{0%,49.99%{opacity:1;text-shadow:0 0 5px #ffdb86,0 0 13px #f4c46b,0 0 27px #e6a947}50%,100%{opacity:0;text-shadow:none}}
@@ -40,7 +41,7 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 <section class="intro"><h1>إدارة يافطة SPECIAL SALE</h1><p>عدّل اليافطة واحفظ التغييرات لتظهر على الصفحة الرئيسية.<br>التغييرات التي تحفظها هنا تُنشر على يافطة الصفحة الرئيسية مباشرة.</p></section>
 <div class="preview-label">LIVE PREVIEW · STORE ANNOUNCEMENT</div>
 <div class="preview-languages" role="group" aria-label="Preview language"><button type="button" data-preview-lang="tr" class="active">Türkçe</button><button type="button" data-preview-lang="en">English</button><button type="button" data-preview-lang="ar">العربية</button></div>
-<section id="salePreview" class="sale-strip"><div class="sale-title" id="previewTitle">SPECIAL SALE</div><div class="sale-sub" id="previewMessage">LIMITED TIME OFFER</div><div class="sale-percent" id="previewPercent">UP TO 30% OFF</div></section>
+<section id="salePreview" class="sale-strip"><div class="sale-title" id="previewTitle">SPECIAL SALE</div><div class="sale-sub" id="previewMessage">LIMITED TIME OFFER</div><div class="sale-percent" id="previewPercent">UP TO 30% OFF</div><div class="sale-countdown" role="timer" aria-live="off" aria-label="Time remaining" dir="ltr" hidden><div data-sale-unit="days"><strong>00</strong><small>DAYS</small></div><div data-sale-unit="hours"><strong>00</strong><small>HOURS</small></div><div data-sale-unit="minutes"><strong>00</strong><small>MINUTES</small></div><div data-sale-unit="seconds"><strong>00</strong><small>SECONDS</small></div></div></section>
 <section class="panel">
 <h2>لوحة إدارة العرض</h2><p class="hint">غيّر البيانات وشاهد النتيجة فورًا في المعاينة بالأعلى.</p>
 <div class="field"><label class="checkline"><input id="enabled" type="checkbox" checked> تشغيل العرض في المعاينة</label></div>
@@ -48,8 +49,10 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 <div class="field" style="grid-column:1/-1"><label>عنوان اليافطة حسب اللغة</label><div class="grid"><div><label for="title_tr">Türkçe</label><input id="title_tr" maxlength="40" value="ÖZEL İNDİRİM"></div><div><label for="title_en">English</label><input id="title_en" maxlength="40" value="SPECIAL SALE"></div><div><label for="title_ar">العربية</label><input id="title_ar" maxlength="40" value="عرض خاص"></div></div></div>
 <div class="field" style="grid-column:1/-1"><label>رسالة اليافطة حسب اللغة</label><div class="grid"><div><label for="message_tr">Türkçe</label><input id="message_tr" maxlength="60" value="SINIRLI SÜRELİ FIRSAT"></div><div><label for="message_en">English</label><input id="message_en" maxlength="60" value="LIMITED TIME OFFER"></div><div><label for="message_ar">العربية</label><input id="message_ar" maxlength="60" value="عرض لفترة محدودة"></div></div></div>
 <div class="field"><label for="discount">نسبة الخصم</label><select id="discount"><option>5</option><option>10</option><option>15</option><option>20</option><option selected>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option><option>60</option><option>65</option><option>70</option></select></div>
-<div class="field"><label for="speed">سرعة الفلاش</label><select id="speed"><option value="0.4s">سريع جدًا · 0.4 ثانية</option><option value="0.6s">سريع · 0.6 ثانية</option><option value="0.8s">متوسط سريع · 0.8 ثانية</option><option value="1s">هادئ · ثانية واحدة</option><option value="1.2s" selected>متبادل · 1.2 ثانية</option></select></div>\n<div class="field"><label for="start">بداية العرض</label><input id="start" type="datetime-local"></div>
-<div class="field"><label for="end">نهاية العرض</label><input id="end" type="datetime-local"></div>
+<div class="field"><label for="speed">سرعة الفلاش</label><select id="speed"><option value="0.4s">سريع جدًا · 0.4 ثانية</option><option value="0.6s">سريع · 0.6 ثانية</option><option value="0.8s">متوسط سريع · 0.8 ثانية</option><option value="1s">هادئ · ثانية واحدة</option><option value="1.2s" selected>متبادل · 1.2 ثانية</option></select></div>
+<div class="field" style="grid-column:1/-1;background:#eaf2e9;border:1px solid #c5d8bf;border-radius:10px;padding:15px"><label for="durationDays">مدة العرض بالأيام</label><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="durationDays" type="number" min="1" max="365" step="1" value="2" inputmode="numeric" style="width:95px"><button id="startCountdown" type="button" class="save" style="background:#075f43">ابدأ العداد واحفظ العرض</button></div><p class="hint" style="margin:9px 0 0">اختر عدد الأيام لبدء العد التنازلي فورًا. عند انتهاء الوقت تختفي اليافطة تلقائيًا.</p></div>
+<div class="field"><label for="start">بداية العرض (توقيت إسطنبول)</label><input id="start" type="datetime-local" step="1"></div>
+<div class="field"><label for="end">نهاية العرض (توقيت إسطنبول)</label><input id="end" type="datetime-local" step="1"></div>
 </div>
 <div class="actions"><button class="save" id="save">حفظ التغييرات على الموقع</button><button class="reset" id="reset">استعادة الإعدادات الافتراضية</button></div>
 <div class="status" id="status" role="status" aria-live="polite"></div>
@@ -57,20 +60,21 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 </section>
 </main>
 <footer>Turk Oriental Gifts · Special Sale Control</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/sale-countdown.js?v=dec27-1"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
+const timer=window.TogSaleCountdown;
 const URL='https://ymwxaeyhbszurvducnnr.supabase.co';
 const KEY='sb_publishable_q0i7V81Llj7dJPG5cUOH1Q_lyYTJrNa';
 const DEFAULTS={enabled:true,title_tr:'ÖZEL İNDİRİM',title_en:'SPECIAL SALE',title_ar:'عرض خاص',message_tr:'SINIRLI SÜRELİ FIRSAT',message_en:'LIMITED TIME OFFER',message_ar:'عرض لفترة محدودة',discount:'30',speed:'1.2s',start:'',end:''};
 const keys=Object.keys(DEFAULTS);
 function normalize(data){const d={...DEFAULTS,...(data||{})};if(data?.translations){for(const l of ['tr','en','ar']){if(data.translations[l]?.title)d['title_'+l]=data.translations[l].title;if(data.translations[l]?.message)d['message_'+l]=data.translations[l].message}}if(data?.title){d.title_en=data.title;d.title_tr=d.title_tr||'ÖZEL İNDİRİM';d.title_ar=d.title_ar||'عرض خاص'}if(data?.message){d.message_en=data.message;if(data.message==='Grand opening sale'){d.message_tr='Açılışa Özel Kampanya';d.message_ar='عرض الافتتاح الكبير'}else{d.message_tr=d.message_tr||'SINIRLI SÜRELİ FIRSAT';d.message_ar=d.message_ar||'عرض لفترة محدودة'}}return d}
-function toPayload(){const d=formData();return {enabled:d.enabled,discount:d.discount,speed:d.speed,start:d.start,end:d.end,translations:{tr:{title:d.title_tr,message:d.message_tr},en:{title:d.title_en,message:d.message_en},ar:{title:d.title_ar,message:d.message_ar}}}}
+function toPayload(){const d=formData();return {enabled:d.enabled,discount:d.discount,speed:d.speed,start:timer.toISO(d.start),end:timer.toISO(d.end),translations:{tr:{title:d.title_tr,message:d.message_tr},en:{title:d.title_en,message:d.message_en},ar:{title:d.title_ar,message:d.message_ar}}}}
 let sb=null,authorized=false;
 function showStatus(message,ok=false){$('status').textContent=message;$('status').style.color=ok?'#326143':'#8a2e1d'}
 function formData(){const data={};keys.forEach(k=>data[k]=$(k).type==='checkbox'?$(k).checked:$(k).value);return data}
-function fill(data){const d=normalize(data);keys.forEach(k=>{if(d[k]!==undefined){if($(k).type==='checkbox')$(k).checked=!!d[k];else $(k).value=d[k]}});render()}
+function fill(data){const d=normalize(data);for(const k of ['start','end'])d[k]=timer.toInput(timer.parse(d[k]));keys.forEach(k=>{if(d[k]!==undefined){if($(k).type==='checkbox')$(k).checked=!!d[k];else $(k).value=d[k]}});render()}
 let previewLang='tr';
 function render(){
  $('salePreview').style.setProperty('--flash-speed',$('speed').value||'1.2s');
@@ -83,11 +87,30 @@ function render(){
  $('previewPercent').textContent=defaults[lang].percent;
  document.querySelectorAll('[data-preview-lang]').forEach(button=>button.classList.toggle('active',button.dataset.previewLang===lang));
  $('salePreview').dir=lang==='ar'?'rtl':'ltr';
+ renderCountdown();
+}
+function renderCountdown(){
+ const now=Date.now();
+ const data=formData();
+ timer.render($('salePreview').querySelector('.sale-countdown'),timer.parse(data.end),previewLang,timer.visible(data,now),now);
+}
+function startCountdown(){
+ if(!authorized){showStatus('سجّل الدخول أولًا من لوحة الإدارة ثم ارجع إلى هنا.');return}
+ const days=Number($('durationDays').value);
+ if(!Number.isInteger(days)||days<1||days>365){showStatus('اختر عدد أيام صحيحًا من 1 إلى 365.');return}
+ const start=Math.floor(Date.now()/1000)*1000;
+ $('enabled').checked=true;
+ $('start').value=timer.toInput(start);
+ $('end').value=timer.toInput(start+days*timer.DAY);
+ render();
+ saveSettings();
 }
 async function saveSettings(){
  if(!authorized){showStatus('سجّل الدخول أولًا من لوحة الإدارة ثم ارجع إلى هنا.');return}
- const button=$('save');button.disabled=true;showStatus('جارٍ حفظ التغييرات على الموقع…');
  const data=toPayload();
+ if(($('start').value&&!data.start)||($('end').value&&!data.end)){showStatus('تأكد من صحة تاريخ بداية ونهاية العرض.');return}
+ if(data.start&&data.end&&timer.parse(data.end)<=timer.parse(data.start)){showStatus('يجب أن تكون نهاية العرض بعد بدايته.');return}
+ const button=$('save');button.disabled=true;$('startCountdown').disabled=true;$('reset').disabled=true;showStatus('جارٍ حفظ التغييرات على الموقع…');
  try{
   const {error}=await sb.from('store_settings').upsert({key:'homepage_banner',value:data,updated_at:new Date().toISOString()},{onConflict:'key'});
   if(error)throw error;
@@ -105,14 +128,17 @@ async function saveSettings(){
    String(savedValue.start||'')===String(data.start||'')&&
    String(savedValue.end||'')===String(data.end||'');
   if(!settingsMatch||!translationsMatch)throw new Error('لم تتطابق كل الإعدادات بعد إعادة القراءة. راجع الاتصال وحاول مرة أخرى.');
-  showStatus('تم الحفظ والتحقق: كل لغة محفوظة في خانتها الصحيحة. حدّث الصفحة الرئيسية لمراجعة النتيجة.',true);
+  showStatus('تم الحفظ والتحقق. '+(data.end?'نهاية العرض بتوقيت إسطنبول: '+timer.toInput(timer.parse(data.end)).replace('T',' ')+'. ':'')+'حدّث الصفحة الرئيسية لمراجعة النتيجة.',true);
  }catch(error){showStatus('لم يتم الحفظ: '+(error.message||'حدث خطأ غير معروف'))}
- finally{button.disabled=false}
+ finally{button.disabled=false;$('startCountdown').disabled=false;$('reset').disabled=false}
 }
 async function init(){
+ if(!timer){showStatus('تعذر تحميل العداد. حدّث الصفحة وحاول مرة أخرى.');return}
  keys.forEach(k=>$(k).addEventListener('input',render));
  document.querySelectorAll('[data-preview-lang]').forEach(button=>button.addEventListener('click',()=>{previewLang=button.dataset.previewLang;render()}));
  $('save').addEventListener('click',saveSettings);
+ $('startCountdown').addEventListener('click',startCountdown);
+ setInterval(renderCountdown,1000);
  $('reset').addEventListener('click',()=>{fill(DEFAULTS);saveSettings()});
  if(!window.supabase?.createClient){showStatus('تعذر تحميل خدمة الحفظ. حدّث الصفحة وحاول مرة أخرى.');return}
  sb=window.supabase.createClient(URL,KEY);
