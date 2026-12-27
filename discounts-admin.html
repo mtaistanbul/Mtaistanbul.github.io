@@ -346,11 +346,11 @@ document.getElementById('save').addEventListener('click',async()=>{
   if((String(raw??'').trim()!==''&&rateCents(raw)===null)||(active&&price<=0)){saveStatus.textContent='✕ Set a valid positive regular price before activating '+p.title;return;}
   if(active&&s.shippingMode==='auto'){saveStatus.textContent='✕ Set Standard shipping (free or manual) before activating '+p.title;return;}
   if(s.on&&(rateCents(s.sale)===null||Number(s.sale)<=0||Number(s.sale)>=price)){saveStatus.textContent='✕ Set a positive sale price lower than the regular price for '+p.title;return;}
-  if(Object.hasOwn(payload,p.src)||price!==p.price||active!==p.active){
-   s.old=price;s.sale=Number(s.sale||0);s.freeShipping=s.shippingMode==='free';
-   for(const k of rateFields){if(String(s[k]??'').trim()!==''&&rateCents(s[k])!==null)s[k]=rateCents(s[k])/100;}
-   payload[p.src]=s;
-  }
+  // Keep a public regular-price snapshot for every prepared product, including hidden previews.
+  // This must remain correct after clearing discounts or entering a zero price.
+  s.old=price;s.sale=Number(s.sale||0);s.freeShipping=s.shippingMode==='free';
+  for(const k of rateFields){if(String(s[k]??'').trim()!==''&&rateCents(s[k])!==null)s[k]=rateCents(s[k])/100;}
+  payload[p.src]=s;
   if(price!==p.price||active!==p.active)updates.push({id:p.dbProductId,price_usd:price,is_active:active,expected_updated_at:p.updatedAt});
  }
  const now=Date.now();
