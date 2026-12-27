@@ -19,7 +19,7 @@
   return true;
  }
  const labels={en:['Time left','DAYS · HRS · MIN · SEC'],tr:['Kalan süre','GÜN · SAAT · DAK · SAN'],ar:['الوقت المتبقي','يوم · ساعة · دقيقة · ثانية']};
- const lang=()=>labels[document.documentElement.lang]||labels.tr;
+ const lang=()=>{let chosen;try{chosen=localStorage.getItem('tog-language')}catch(e){}return labels[chosen]||labels[document.documentElement.lang]||labels.tr;};
  function markup(setting,now=Date.now()){
   const end=deadline(setting),time=remaining(end,now);
   return time?'<span class="product-sale-clock" data-product-sale-end="'+end+'" role="timer" aria-live="off" dir="ltr"><span class="clock-digits">'+time+'</span><span class="clock-label">'+lang()[1]+'</span></span>':'';
