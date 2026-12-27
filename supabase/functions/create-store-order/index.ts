@@ -16,7 +16,7 @@ function itemWeight(name: string) {
   return 1;
 }
 
-type ShippingSetting = {on?:boolean,old?:number|string,sale?:number|string,freeShipping?:boolean,shippingMode?:string,shippingUSD?:number|string,shippingUS?:number|string,shippingCA?:number|string};
+type ShippingSetting = {on?:boolean,old?:number|string,sale?:number|string,saleEndsAt?:string|null,freeShipping?:boolean,shippingMode?:string,shippingUSD?:number|string,shippingUS?:number|string,shippingCA?:number|string};
 function shippingModeFor(saved: ShippingSetting | undefined, isSoap: boolean) {
   if (saved?.shippingMode === 'free' || saved?.shippingMode === 'manual' || saved?.shippingMode === 'auto') return saved.shippingMode;
   return (saved?.freeShipping ?? isSoap) ? 'free' : 'auto';
@@ -101,6 +101,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const items=[];
+    const priceCheckedAt=Date.now();
     let subtotal=0,weight=0,shippingCents=0,eligibleCents=0;
     for(const raw of body.items){
       const src=clean(raw?.src,500);
@@ -112,8 +113,12 @@ Deno.serve(async (req: Request) => {
       const title=product.title, isSoap=product.category==="soap";
       const configured=Object.prototype.hasOwnProperty.call(discounts,src)?discounts[src]:undefined;
       const sale=Number(configured?.sale), old=Number(configured?.old);
-      const discountActive=!!(configured?.on && old>0 && sale>=0 && sale<old);
-      const authoritativePrice=discountActive?sale:product.price;
+      const deadline=configured?.saleEndsAt;
+      const hasDeadline=typeof deadline==="string"&&deadline!==""&&Number.isFinite(Date.parse(deadline));
+      const offerLive=deadline===undefined||deadline===null||deadline===""||(hasDeadline&&priceCheckedAt<Date.parse(deadline!));
+      const configuredDiscount=!!(configured?.on && Number.isFinite(old) && old>0 && Number.isFinite(sale) && sale>=0 && sale<old);
+      const discountActive=configuredDiscount&&offerLive;
+      const authoritativePrice=discountActive?sale:(configuredDiscount&&hasDeadline?old:product.price);
       if(authoritativePrice===null || !Number.isFinite(authoritativePrice) || authoritativePrice<0)
         return reply({error:"A product price must be confirmed before checkout. Please contact us for a quote."},409);
       const delivery=shippingLine(configured,isSoap,country,qty,itemWeight(title),method);
