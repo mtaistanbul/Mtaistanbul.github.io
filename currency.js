@@ -58,6 +58,9 @@
     }
   };
 
+  // Preview pages can reuse the same rates without adding a widget or rewriting other text.
+  if (document.currentScript?.hasAttribute('data-rates-only')) return;
+
   function installWidget() {
     if (!document.body) return;
     const existing = document.getElementById('mta-fx-widget');
