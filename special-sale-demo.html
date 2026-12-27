@@ -53,12 +53,12 @@ footer{text-align:center;color:#817767;font-size:11px;padding:18px}
 <div class="field" style="grid-column:1/-1"><label>رسالة اليافطة حسب اللغة</label><div class="grid"><div><label for="message_tr">Türkçe</label><input id="message_tr" maxlength="60" value="SINIRLI SÜRELİ FIRSAT"></div><div><label for="message_en">English</label><input id="message_en" maxlength="60" value="LIMITED TIME OFFER"></div><div><label for="message_ar">العربية</label><input id="message_ar" maxlength="60" value="عرض لفترة محدودة"></div></div></div>
 <div class="field"><label for="discount">نسبة الخصم</label><select id="discount"><option>5</option><option>10</option><option>15</option><option>20</option><option selected>30</option><option>35</option><option>40</option><option>45</option><option>50</option><option>55</option><option>60</option><option>65</option><option>70</option></select></div>
 <div class="field"><label for="speed">سرعة الفلاش</label><select id="speed"><option value="0.4s">سريع جدًا · 0.4 ثانية</option><option value="0.6s">سريع · 0.6 ثانية</option><option value="0.8s">متوسط سريع · 0.8 ثانية</option><option value="1s">هادئ · ثانية واحدة</option><option value="1.2s" selected>متبادل · 1.2 ثانية</option></select></div>
-<div class="field" style="grid-column:1/-1;background:#eaf2e9;border:1px solid #c5d8bf;border-radius:10px;padding:15px"><label for="durationDays">مدة العرض بالأيام</label><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="durationDays" type="number" min="1" max="365" step="1" value="2" inputmode="numeric" style="width:95px"><button id="startCountdown" type="button" class="save" style="background:#075f43">ابدأ العداد واحفظ العرض</button></div><p class="hint" style="margin:9px 0 0">اختر عدد الأيام لبدء العد التنازلي فورًا. عند انتهاء الوقت تختفي اليافطة تلقائيًا.</p></div>
+<div class="field" style="grid-column:1/-1;background:#eaf2e9;border:1px solid #c5d8bf;border-radius:10px;padding:15px"><label for="durationDays">مدة العرض بالأيام</label><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input id="durationDays" type="number" min="1" max="365" step="1" value="2" inputmode="numeric" style="width:95px"><button id="startCountdown" type="button" class="save" style="background:#075f43" aria-describedby="countdownStatus">ابدأ العداد واحفظ العرض</button></div><div id="countdownStatus" role="status" aria-live="polite" class="status" style="min-height:20px;margin:10px 0 0;font-size:14px;font-weight:700;line-height:1.6"></div><p class="hint" style="margin:9px 0 0">اختر عدد الأيام لبدء العد التنازلي فورًا. عند انتهاء الوقت تختفي اليافطة تلقائيًا.</p></div>
 <div class="field"><label for="start">بداية العرض (توقيت إسطنبول)</label><input id="start" type="datetime-local" step="1"></div>
 <div class="field"><label for="end">نهاية العرض (توقيت إسطنبول)</label><input id="end" type="datetime-local" step="1"></div>
 </div>
 <div class="actions"><button class="save" id="save">حفظ التغييرات على الموقع</button><button class="reset" id="reset">استعادة الإعدادات الافتراضية</button></div>
-<div class="status" id="status" role="status" aria-live="polite"></div>
+<div class="status" id="status"></div>
 <div class="note"><b>مهم:</b> التعديلات هنا تتحكم في يافطة الصفحة الرئيسية فقط. لا تغيّر أسعار المنتجات ولا إعدادات خصومات المنتجات. يلزم تسجيل الدخول كمدير من لوحة الإدارة أولًا.</div>
 </section>
 </main>
@@ -75,7 +75,20 @@ const keys=Object.keys(DEFAULTS);
 function normalize(data){const d={...DEFAULTS,...(data||{})};if(data?.translations){for(const l of ['tr','en','ar']){if(data.translations[l]?.title)d['title_'+l]=data.translations[l].title;if(data.translations[l]?.message)d['message_'+l]=data.translations[l].message}}if(data?.title){d.title_en=data.title;d.title_tr=d.title_tr||'ÖZEL İNDİRİM';d.title_ar=d.title_ar||'عرض خاص'}if(data?.message){d.message_en=data.message;if(data.message==='Grand opening sale'){d.message_tr='Açılışa Özel Kampanya';d.message_ar='عرض الافتتاح الكبير'}else{d.message_tr=d.message_tr||'SINIRLI SÜRELİ FIRSAT';d.message_ar=d.message_ar||'عرض لفترة محدودة'}}return d}
 function toPayload(){const d=formData();return {enabled:d.enabled,discount:d.discount,speed:d.speed,start:timer.toISO(d.start),end:timer.toISO(d.end),translations:{tr:{title:d.title_tr,message:d.message_tr},en:{title:d.title_en,message:d.message_en},ar:{title:d.title_ar,message:d.message_ar}}}}
 let sb=null,authorized=false;
-function showStatus(message,ok=false){$('status').textContent=message;$('status').style.color=ok?'#326143':'#8a2e1d'}
+function showStatus(message,ok=false){
+ for(const id of ['status','countdownStatus']){
+  const el=$(id);
+  if(el){el.textContent=message;el.style.color=ok?'#245a39':'#8a2e1d'}
+ }
+}
+function savedNotice(data){
+ const end=timer.parse(data.end),start=timer.parse(data.start),now=Date.now();
+ if(data.enabled===false)return 'تم الحفظ: اليافطة متوقفة.';
+ if(end!==null&&end<=now)return 'انتهت مدة العرض، واليافطة مخفية.';
+ if(start!==null&&start>now)return 'تم حفظ موعد بداية العرض: '+timer.toInput(start).replace('T',' ')+' (توقيت إسطنبول).';
+ if(end!==null&&timer.visible(data,now))return '✓ العداد يعمل الآن على اليافطة! ينتهي العرض في '+timer.toInput(end).replace('T',' ')+' (توقيت إسطنبول).';
+ return 'تم حفظ إعدادات اليافطة. لم يتم تحديد مدة للعداد بعد.';
+}
 function formData(){const data={};keys.forEach(k=>data[k]=$(k).type==='checkbox'?$(k).checked:$(k).value);return data}
 function fill(data){const d=normalize(data);for(const k of ['start','end'])d[k]=timer.toInput(timer.parse(d[k]));keys.forEach(k=>{if(d[k]!==undefined){if($(k).type==='checkbox')$(k).checked=!!d[k];else $(k).value=d[k]}});render()}
 let previewLang='tr';
@@ -131,7 +144,7 @@ async function saveSettings(){
    String(savedValue.start||'')===String(data.start||'')&&
    String(savedValue.end||'')===String(data.end||'');
   if(!settingsMatch||!translationsMatch)throw new Error('لم تتطابق كل الإعدادات بعد إعادة القراءة. راجع الاتصال وحاول مرة أخرى.');
-  showStatus('تم الحفظ والتحقق. '+(data.end?'نهاية العرض بتوقيت إسطنبول: '+timer.toInput(timer.parse(data.end)).replace('T',' ')+'. ':'')+'حدّث الصفحة الرئيسية لمراجعة النتيجة.',true);
+  showStatus(savedNotice(savedValue),true);
  }catch(error){showStatus('لم يتم الحفظ: '+(error.message||'حدث خطأ غير معروف'))}
  finally{button.disabled=false;$('startCountdown').disabled=false;$('reset').disabled=false}
 }
@@ -152,7 +165,7 @@ async function init(){
  authorized=true;
  const {data,error:readError}=await sb.from('store_settings').select('value').eq('key','homepage_banner').maybeSingle();
  if(readError){showStatus('تعذر تحميل إعدادات البانر: '+readError.message);return}
- if(data?.value&&typeof data.value==='object'){fill(data.value);showStatus('تم تحميل إعدادات البانر المحفوظة من الموقع.',true);}
+ if(data?.value&&typeof data.value==='object'){fill(data.value);showStatus(savedNotice(data.value),true);}
  else{
   let previous=null;try{previous=JSON.parse(localStorage.getItem('tog-special-sale-demo')||'null')}catch(e){}
   if(previous&&typeof previous==='object'){
