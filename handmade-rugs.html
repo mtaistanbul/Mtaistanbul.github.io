@@ -27,11 +27,11 @@ dialog{border:1px solid var(--line);border-radius:13px;padding:16px;max-width:mi
 button:focus-visible,a:focus-visible{outline:3px solid #ad8036;outline-offset:3px}[dir=rtl] .hero h1,[dir=rtl] .section-heading h2,[dir=rtl] .rug-info h3{font-family:Arial,sans-serif;letter-spacing:0}[dir=rtl] .room-label{right:14px;left:auto}
 @media(max-width:1050px){.rug-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:800px){.hero{grid-template-columns:1fr}.hero-copy{padding:30px;text-align:center;align-items:center}.room img{height:auto;min-height:0}.rug-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.inspiration-note{margin-bottom:28px}}@media(max-width:535px){.rug-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.wrap{padding:18px 13px 28px}.hero-copy{padding:26px 17px}.hero h1{font-size:40px;margin:13px 0 12px}.hero p{font-size:14px}.rug-info{padding:10px 9px 11px;min-height:89px}.rug-info h3{font-size:16px}.rug-meta{font-size:10px}.rug-image{padding:5px}.section-heading h2{font-size:25px}.section-heading .coming{font-size:10px;padding:4px 9px}.preview{font-size:13px}.inspiration-note{font-size:11px}.zoom-mark{width:23px;height:23px;font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rug-card{transition:none}}
-</style></head>
+</style><link rel="stylesheet" href="/collection-inquiry.css?v=dec30-2"></head>
 <body>
 <header class="header"><a class="brand" href="/">Turk Oriental Gifts</a><div class="languages" role="group" aria-label="Language"><button type="button" data-lang="tr" aria-label="Türkçe">TR</button><button type="button" data-lang="en" aria-label="English">EN</button><button type="button" data-lang="ar" aria-label="العربية">AR</button></div></header>
 <main class="wrap">
-<a class="back" href="/#collections" data-copy="back">Koleksiyonlara dön</a>
+<div class="rug-inquiry-nav"><a class="back" href="/#collections" data-copy="back">Koleksiyonlara dön</a><a class="inquiry-link" data-inquiry-cart href="/collection-inquiry.html">Talep sepeti (0)</a></div>
 <section class="hero" aria-labelledby="hero-title"><div class="hero-copy"><span class="coming" data-copy="label">Çok yakında</span><h1 id="hero-title" data-copy="title">El Yapımı Halılar</h1><p data-copy="subtitle">Zamansız oryantal desenlerden modern, heykelsi formlara: yaşam alanlarına karakter katan seçkin halılar.</p></div>
 <figure class="room"><img src="/images/rugs/room-inspiration.webp" alt="Klasik ve modern halı dekorasyon ilhamı" width="1500" height="1000" fetchpriority="high"><figcaption class="room-label" data-copy="room">Ev dekorasyonu ilhamı</figcaption></figure></section>
 <p class="inspiration-note" data-copy="roomNote">Temsili, yapay zekâ ile hazırlanmış yaşam alanı görselleri. Aşağıdaki ürün fotoğrafları katalogdan alınmıştır.</p>
@@ -107,5 +107,6 @@ button:focus-visible,a:focus-visible{outline:3px solid #ad8036;outline-offset:3p
  setLang(lang);
 })();
 </script>
+<script defer src="/collection-inquiry.js?v=dec30-2"></script>
 <script defer src="/newsletter.js?v=dec25-auto-2"></script><script defer src="/shake-win-launcher.js?v=dec25-red-gift-1"></script>
 </body></html>
