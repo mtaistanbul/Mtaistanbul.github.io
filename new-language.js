@@ -20,6 +20,8 @@ Object.assign(words.ar,{"Wooden Boxes":"الصناديق الخشبية","Wooden
 Object.assign(words.tr,{"Handmade Rugs":"El Yapımı Halılar","Handmade Rugs – Coming Soon":"El Yapımı Halılar – Çok Yakında"});
 Object.assign(words.ar,{"Handmade Rugs":"سجاد مصنوع يدويًا","Handmade Rugs – Coming Soon":"سجاد مصنوع يدويًا – قريبًا"});
 
+Object.assign(words.tr,{"Woven & Crossbody Bags":"Örgü ve Çapraz Çantalar","Decorative Lighting":"Dekoratif Aydınlatma"});
+Object.assign(words.ar,{"Woven & Crossbody Bags":"الحقائب المنسوجة والكروس","Decorative Lighting":"الإضاءة الديكورية"});
 const langs=["en","tr","ar"], names={en:"EN",tr:"TR",ar:"AR"};
 if(localStorage.getItem("tog-language-default-v2")!=="1"){localStorage.setItem("tog-language","tr");localStorage.setItem("tog-language-default-v2","1")}let lang=localStorage.getItem("tog-language");
 if(!langs.includes(lang))lang="tr";
