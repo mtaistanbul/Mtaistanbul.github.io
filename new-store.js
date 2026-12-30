@@ -42,7 +42,7 @@ async function loadStoreManagedData(){
   for(const row of (rows||[])){
    const src=Array.isArray(row.images)&&row.images.length?row.images[0]:"";
    if(src&&existing.has(src))continue;
-   if(typeof src==="string"&&src.startsWith("/images/preview-products/")&&(!(Number(row.price_usd)>0)||!preparedShipping(discounts[src])))continue;
+   if(typeof src==="string"&&(src.startsWith("/images/preview-products/")||src.startsWith("/images/cj-collection/"))&&(!(Number(row.price_usd)>0)||!preparedShipping(discounts[src])))continue;
    const raw=String(row.category||"Other").trim();
    const id=raw.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"other";
    if(!LABELS[id]){LABELS[id]=raw;CATEGORY_DESCRIPTIONS[id]="Explore products in "+raw+".";DETAILS[id]="Please contact us for product details.";}
@@ -52,7 +52,7 @@ async function loadStoreManagedData(){
   PRODUCTS=PRODUCTS.map(p=>{
    const s=discounts[p.discountKey||p.src];
    const freeShipping=!!(s?.freeShipping ?? (p.id==="soap"));
-   const validDiscount=!!(s?.on&&Number.isFinite(Number(s.old))&&Number(s.old)>0&&Number.isFinite(Number(s.sale))&&Number(s.sale)>=0&&Number(s.sale)<Number(s.old)&&(!(typeof p.src==="string"&&p.src.startsWith("/images/preview-products/"))||(Number(s.old)===p.price&&Number(s.sale)>0)));
+   const validDiscount=!!(s?.on&&Number.isFinite(Number(s.old))&&Number(s.old)>0&&Number.isFinite(Number(s.sale))&&Number(s.sale)>=0&&Number(s.sale)<Number(s.old)&&(!(typeof p.src==="string"&&(p.src.startsWith("/images/preview-products/")||p.src.startsWith("/images/cj-collection/")))||(Number(s.old)===p.price&&Number(s.sale)>0)));
    const deadline=s?.saleEndsAt?Date.parse(s.saleEndsAt):null;
    const timed=validDiscount&&Number.isFinite(deadline);
    const regularPrice=timed?Number(s.old):p.price;
@@ -71,7 +71,7 @@ function refreshCartPrices(){
  try{
   const cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]");if(!Array.isArray(cart)||!cart.length)return;
   const bySrc=new Map(PRODUCTS.filter(p=>p.src).map(p=>[p.src,p]));let changed=false;
-  for(const item of cart){const p=bySrc.get(item.src);if(!p){if(typeof item.src==="string"&&item.src.startsWith("/images/preview-products/")){item.price=null;item.discountActive=false;item.originalPrice=null;item.saleEndsAt=null;changed=true;}continue;}item.price=p.price;item.title=p.title;item.originalPrice=p.originalPrice;item.discountActive=p.discountActive;item.saleEndsAt=p.saleEndsAt||null;item.regularPrice=p.regularPrice;item.freeShipping=p.freeShipping;changed=true;}
+  for(const item of cart){const p=bySrc.get(item.src);if(!p){if(typeof item.src==="string"&&(item.src.startsWith("/images/preview-products/")||item.src.startsWith("/images/cj-collection/"))){item.price=null;item.discountActive=false;item.originalPrice=null;item.saleEndsAt=null;changed=true;}continue;}item.price=p.price;item.title=p.title;item.originalPrice=p.originalPrice;item.discountActive=p.discountActive;item.saleEndsAt=p.saleEndsAt||null;item.regularPrice=p.regularPrice;item.freeShipping=p.freeShipping;changed=true;}
   if(changed)localStorage.setItem(CART_KEY,JSON.stringify(cart));
  }catch(e){}
 }
