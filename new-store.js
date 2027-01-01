@@ -31,7 +31,7 @@ async function loadStoreManagedData(){
   const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2.89.0");
   const sb=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
   const [{data:rows,error:productsError},{data:discountRow,error:discountError}]=await Promise.all([
-   sb.from("store_products").select("*").eq("is_active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
+   sb.from("store_products").select("*").eq("is_active",true).not("category","like","Framed Wall Art / %").order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
    sb.from("store_settings").select("value").eq("key","product_discounts_admin").maybeSingle()
   ]);
   if(productsError)throw productsError;if(discountError)throw discountError;
@@ -64,6 +64,7 @@ async function loadStoreManagedData(){
   for(const [category,title,page] of [["smart-finds","Smart Finds","smart-finds.html"],["wooden-boxes","Wooden Boxes","wooden-boxes.html"]]){
    if(PRODUCTS.some(p=>p.id===category))document.querySelectorAll('a[href="'+page+'"]').forEach(a=>{const label=a.querySelector(".tog-category-name")||a;if(label===a&&a.children.length)return;label.textContent=title;});
   }
+  await window.TogFramesCommerce?.refreshCart(discounts);
   refreshCartPrices();
  }catch(error){console.warn("Store managed products/discounts could not be loaded; showing the existing catalogue.",error);}
 }
