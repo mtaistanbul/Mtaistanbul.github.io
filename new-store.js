@@ -164,8 +164,8 @@ setInterval(expireStoreOffers,1000);document.addEventListener('visibilitychange'
     section.hidden=active?section.id!==active:!q||!match;
    });
    if(back)back.hidden=!active;
-   nav.querySelectorAll("a[href^='#']").forEach(a=>{
-    a.setAttribute("aria-current",active&&a.getAttribute("href")==="#"+active?"page":"false");
+   nav.querySelectorAll("a[href^='#'],a[data-seo-category]").forEach(a=>{
+    a.setAttribute("aria-current",active&&(a.dataset.seoCategory===active||a.getAttribute("href")==="#"+active)?"page":"false");
    });
   }
   function open(id,scroll){
@@ -179,8 +179,8 @@ setInterval(expireStoreOffers,1000);document.addEventListener('visibilitychange'
    if(scroll)requestAnimationFrame(()=>nav.scrollIntoView({behavior:"smooth",block:"start"}));
   }
   nav.addEventListener("click",e=>{
-   const a=e.target.closest("a[href^='#']");if(!a)return;
-   const id=decodeURIComponent(a.getAttribute("href").slice(1));
+   const a=e.target.closest("a[href^='#'],a[data-seo-category]");if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+   const id=a.dataset.seoCategory||decodeURIComponent(a.getAttribute("href").slice(1));
    if(sections().some(s=>s.id===id)){e.preventDefault();history.pushState(null,"","#"+id);open(id,true);}
   });
   window.addEventListener("hashchange",()=>{
