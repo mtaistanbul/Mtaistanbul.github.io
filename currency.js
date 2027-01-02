@@ -13,7 +13,7 @@
   let rates = {};
   try { rates = JSON.parse(read(STORAGE.rates, '{}')) || {}; } catch (_) { rates = {}; }
   let rateDate = read(STORAGE.date, '');
-  const language = () => read('tog-language', read('mta-language-v5', 'tr'));
+  const language = () => document.documentElement.lang || read('tog-language', read('mta-language-v5', 'tr'));
   const isTRY = () => language() === 'tr';
   const format = (value, currency, locale) => new Intl.NumberFormat(locale, {
     style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2
@@ -58,6 +58,7 @@
     }
   };
 
+  const displayOnly = document.currentScript?.hasAttribute('data-display-only');
   // Preview pages can reuse the same rates without adding a widget or rewriting other text.
   if (document.currentScript?.hasAttribute('data-rates-only')) return;
 
@@ -137,13 +138,16 @@
     while ((node = walker.nextNode())) {
       const parent = node.parentElement;
       if (!parent || parent.closest('script,style,noscript,textarea,input,#mta-fx-widget')) continue;
-      if (!originals.has(node)) originals.set(node, node.nodeValue);
-      const original = originals.get(node);
+      const prior = originals.get(node);
+      if (!prior || node.nodeValue !== prior.output) originals.set(node, {original: node.nodeValue, output: node.nodeValue});
+      const record = originals.get(node);
+      const original = record.original;
       if (!original.includes('$')) continue;
       const output = isTRY() && Number(rates.TRY) > 0
         ? original.replace(/\$\s*([\d,]+(?:\.\d{1,2})?)/g, (_, raw) =>
             format(Number(raw.replace(/,/g, '')) * Number(rates.TRY), 'TRY', 'tr-TR'))
         : original;
+      record.output = output;
       if (node.nodeValue !== output) node.nodeValue = output;
     }
   }
@@ -161,6 +165,7 @@
     return raw;
   }
   const nativeOpen = window.open;
+  if (!displayOnly) {
   window.open = function(url, ...args) {
     return nativeOpen.call(window, convertWhatsAppUrl(url), ...args);
   };
@@ -173,9 +178,10 @@
       nativeOpen.call(window, updated, '_blank', 'noopener');
     }
   }, true);
+  }
   const observer = new MutationObserver(updatePriceText);
   function start() {
-    installWidget();
+    if (!displayOnly) installWidget();
     updatePriceText();
     observer.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
